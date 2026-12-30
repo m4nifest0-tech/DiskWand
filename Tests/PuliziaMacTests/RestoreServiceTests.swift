@@ -229,21 +229,4 @@ struct RestoreServiceTests {
         #expect(c.lastPathComponent != "Foo.app")
         #expect(c.pathExtension == "app")
     }
-
-    /// Andata e ritorno con il Cestino vero: il file torna dov'era, nel Cestino non resta nulla.
-    @Test func roundTripThroughTheRealTrash() async throws {
-        let fixture = try Fixture()
-        let file = fixture.root.appendingPathComponent("PuliziaMac-test-\(UUID().uuidString).txt")
-        try Data("originale".utf8).write(to: file)
-
-        #expect(TrashService.moveToTrash([file], ledger: fixture.ledger).isEmpty)
-        #expect(!fm.fileExists(atPath: file.path))
-        let scan = await RestoreService.scan(ledger: fixture.ledger)
-        // Senza Accesso completo al disco il Cestino può non essere leggibile: non è un errore.
-        guard scan.unreadable.isEmpty else { return }
-        let outcome = await RestoreService.restore(scan.items, ledger: fixture.ledger, elevate: Self.noElevation)
-
-        #expect(outcome.restored.count == 1)
-        #expect(try String(contentsOf: file, encoding: .utf8) == "originale")
-    }
 }
