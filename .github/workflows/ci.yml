@@ -66,6 +66,35 @@ jobs:
           fi
           pkill -x DiskWand
 
+      # Con l'icona nel Dock nascosta, l'app deve avere comunque i suoi menù finché la
+      # finestra è aperta, anche dopo averla chiusa e riaperta.
+      - name: Barra dei menù
+        run: |
+          app="$RUNNER_TEMP/avvio/DiskWand.app"
+          id="$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")"
+          swiftc Scripts/check_menu_bar.swift -o "$RUNNER_TEMP/check"
+          failed=0
+          for hidden in false true; do
+            echo "== Icona nascosta: $hidden"
+            defaults write "$id" appHideDockIcon -bool "$hidden"
+            open -a TextEdit
+            sleep 5
+            open "$app"
+            sleep 10
+            "$RUNNER_TEMP/check" "$id" open || failed=1
+            if [ "$hidden" = true ]; then
+              osascript -e 'tell application "System Events" to tell process "DiskWand" to click (first button of window 1 whose subrole is "AXCloseButton")'
+              sleep 5
+              "$RUNNER_TEMP/check" "$id" closed || failed=1
+              open "$app"
+              sleep 5
+              "$RUNNER_TEMP/check" "$id" open || failed=1
+            fi
+            pkill -x DiskWand || true
+            sleep 2
+          done
+          exit $failed
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: DiskWand
