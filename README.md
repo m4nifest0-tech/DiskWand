@@ -1,7 +1,7 @@
-# PuliziaMac
+# DiskWand
 
 A native macOS app that frees up disk space and keeps your Mac clean, in the style of
-CleanMyMac. The interface is available in English and Italian.
+CleanMyMac. The interface is in English by default and also available in Italian.
 
 See the [CHANGELOG](CHANGELOG.md) (in Italian) for the version history.
 
@@ -9,16 +9,25 @@ See the [CHANGELOG](CHANGELOG.md) (in Italian) for the version history.
 
 Requires macOS 14 Sonoma or later on a Mac with Apple silicon.
 
-Download `PuliziaMac.app.zip` from the latest
-[release](https://github.com/m4nifest0-tech/MacCleaner/releases/latest), unzip it and move
-`PuliziaMac.app` to Applications.
+Download `DiskWand.app.zip` from the latest
+[release](https://github.com/m4nifest0-tech/DiskWand/releases/latest), unzip it and move
+`DiskWand.app` to Applications.
+
+Up to version 1.7.0 the app was named PuliziaMac, and so were its downloads. When you update
+from one of those versions:
+
+1. Quit PuliziaMac, also from the menu bar.
+2. Move `PuliziaMac.app` from Applications to the Trash. Do not delete its preferences:
+   DiskWand keeps using them, so your settings, statistics and Restore list carry over.
+3. Open DiskWand and check that it is enabled in Full Disk Access (see
+   [Required permissions](#required-permissions)).
 
 The app is not signed with an Apple Developer account or notarized, so macOS blocks it the
 first time you open it, warning that it cannot verify where it comes from. Only if you
 downloaded it from the release page above, allow it as follows:
 
 - **macOS 15 Sequoia and later**
-  1. Open PuliziaMac once and close the warning without moving the app to the Trash.
+  1. Open DiskWand once and close the warning without moving the app to the Trash.
   2. Go to System Settings → **Privacy & Security** and scroll down to **Security**.
   3. Click **Open Anyway**, then confirm and enter your password. The button stays
      available for about an hour after you try to open the app.
@@ -31,7 +40,7 @@ You only need to do this once. Apple also
 ## Features
 
 1. **Overview**: disk space (used/free, with a ring gauge), total space freed by
-   PuliziaMac over time, quick access to every other section, and PDF report export with a
+   DiskWand over time, quick access to every other section, and PDF report export with a
    preview before saving. The sidebar has a search field that finds a feature by name or
    synonym (for example, "copies" finds Duplicate Files).
 2. **Menu bar**: an icon showing free and freed space at a glance, with quick access to the
@@ -89,14 +98,14 @@ You only need to do this once. Apple also
     internal format that Apple does not document.
 16. **Updates**: checks for and installs updates for Homebrew packages and Mac App Store
     apps (through `mas-cli`, if installed). There is no generic, reliable way to check other
-    apps for updates: use each app's own menu. It also reports new versions of PuliziaMac by
+    apps for updates: use each app's own menu. It also reports new versions of DiskWand by
     reading the latest release from GitHub; downloading stays manual.
 17. **Settings**: language (Italian/English, applied to the whole interface without
     restarting), theme (System/Light/Dark plus a choice of 8 accent colors), folders
-    excluded from scans, low disk space alert threshold, daily check for new PuliziaMac
+    excluded from scans, low disk space alert threshold, daily check for new DiskWand
     versions, and an option to hide the Dock icon (the app stays accessible from the menu
     bar).
-18. **Restore**: lists the items PuliziaMac moved to the Trash and puts them back where they
+18. **Restore**: lists the items DiskWand moved to the Trash and puts them back where they
     were, until the Trash is emptied. It never overwrites: if something else is now in the
     original location, you can restore the item under another name. Only items cleaned with a
     version that includes this feature are listed.
@@ -130,9 +139,9 @@ Keep an up-to-date backup and review the list before confirming.
 ## Required permissions
 
 macOS blocks access to protected folders (Desktop, Documents, Downloads, Mail and others)
-until you grant PuliziaMac **Full Disk Access**:
+until you grant DiskWand **Full Disk Access**:
 
-System Settings → Privacy & Security → Full Disk Access → enable PuliziaMac. The app also
+System Settings → Privacy & Security → Full Disk Access → enable DiskWand. The app also
 shows a banner linking to this setting when it finds folders it cannot read.
 
 ## Security
@@ -142,7 +151,7 @@ public issue.
 
 ## License
 
-PuliziaMac is proprietary software: the source code is public for reference, but it is
+DiskWand is proprietary software: the source code is public for reference, but it is
 **not open source**. You may run the official releases for personal, non-commercial use.
 Commercial use, modification, code reuse and redistribution require prior written
 permission. See [LICENSE](LICENSE) for the full terms.

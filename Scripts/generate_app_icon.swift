@@ -3,7 +3,7 @@ import AppKit
 import CoreGraphics
 
 // Genera l'icona dell'app: sfondo squircle con gradiente blu/turchese in stile macOS
-// e simbolo "wand.and.sparkles" al centro. Esporta PuliziaMac.iconset/icon_1024x1024.png,
+// e simbolo "wand.and.sparkles" al centro. Esporta DiskWand.iconset/icon_1024x1024.png,
 // pronto per `iconutil -c icns`.
 
 let size = 1024.0
@@ -60,7 +60,7 @@ guard let png = bitmap.representation(using: .png, properties: [:]) else {
     fatalError("Impossibile generare il PNG")
 }
 
-let outputDir = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "PuliziaMac.iconset"
+let outputDir = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "DiskWand.iconset"
 let fm = FileManager.default
 try? fm.createDirectory(atPath: outputDir, withIntermediateDirectories: true)
 let outputPath = outputDir + "/icon_1024x1024.png"
