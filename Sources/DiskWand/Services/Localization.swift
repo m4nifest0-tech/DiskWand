@@ -543,10 +543,10 @@ enum Localization {
         ),
         "settings.exclusions_empty": Entry(it: "Nessuna cartella esclusa", en: "No excluded folders"),
         "settings.menubar_header": Entry(it: "Barra dei menù", en: "Menu Bar"),
-        "settings.hide_dock_icon": Entry(it: "Nascondi icona dal Dock", en: "Hide Dock icon"),
+        "settings.hide_dock_icon": Entry(it: "Nascondi icona dal Dock a finestra chiusa", en: "Hide Dock icon when the window is closed"),
         "settings.hide_dock_icon_hint": Entry(
-            it: "L'app resta attiva ed accessibile dalla barra dei menù in alto. Puoi riaprire la finestra in ogni momento da lì.",
-            en: "The app stays running and accessible from the menu bar above. You can reopen the window from there at any time."
+            it: "L'app resta attiva e accessibile dalla sua icona nella barra dei menù, da cui puoi riaprire la finestra. Finché la finestra è aperta l'icona nel Dock resta visibile: senza, macOS non mostra i menù dell'app.",
+            en: "The app stays running and accessible from its menu bar icon, where you can reopen the window. While the window is open the Dock icon stays visible: without it, macOS does not show the app's menus."
         ),
 
         "settings.notices_header": Entry(it: "Avvisi", en: "Alerts"),

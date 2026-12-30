@@ -103,8 +103,8 @@ You only need to do this once. Apple also
 17. **Settings**: language (Italian/English, applied to the whole interface without
     restarting), theme (System/Light/Dark plus a choice of 8 accent colors), folders
     excluded from scans, low disk space alert threshold, daily check for new DiskWand
-    versions, and an option to hide the Dock icon (the app stays accessible from the menu
-    bar).
+    versions, and an option to hide the Dock icon when the window is closed (the app stays
+    accessible from the menu bar).
 18. **Restore**: lists the items DiskWand moved to the Trash and puts them back where they
     were, until the Trash is emptied. It never overwrites: if something else is now in the
     original location, you can restore the item under another name. Only items cleaned with a
