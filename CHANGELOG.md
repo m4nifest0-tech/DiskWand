@@ -11,6 +11,8 @@ segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/).
 ### Modificate
 - **File Duplicati più veloce** — i file della stessa dimensione vengono confrontati prima sui primi 64 KB e letti per intero solo se questi coincidono.
 - **Scansioni più leggere** — duplicati, Esplora Disco, app, cache e allegati Mail analizzano pochi elementi alla volta e con priorità più bassa, per non rallentare l'interfaccia.
+- **Licenza** — la licenza proprietaria ora dice con precisione cosa è permesso: consultare il codice e usare le release ufficiali per scopi personali e non commerciali. Uso commerciale, modifica, riuso e ridistribuzione richiedono un'autorizzazione scritta.
+- **README in inglese** — il README è ora in inglese ed elenca le azioni che non si possono annullare dal Cestino. La nuova `SECURITY.md` spiega come segnalare una vulnerabilità in privato.
 
 ### Corrette
 - **Hardlink e cloni APFS nei duplicati** — più hardlink allo stesso file risultavano copie da eliminare, gonfiando lo spazio recuperabile. Ora contano come un file solo; i cloni APFS restano in elenco, segnalati, ma non sono più contati come spazio recuperabile.

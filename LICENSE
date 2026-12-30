@@ -1,23 +1,79 @@
-Copyright (c) 2026 m4nifest0-tech
+PuliziaMac Proprietary License
 
-All Rights Reserved.
+Copyright (c) 2026 m4nifest0-tech. All rights reserved.
 
-This software and all associated files are the exclusive property
-of the copyright holder.
+This is a proprietary license, not an open source license. The source code is
+published for transparency and reference only.
 
-No permission is granted to use, copy, modify, merge, publish,
-distribute, sublicense, sell, lease, or otherwise transfer this
-software, in whole or in part, without prior written permission
-from the copyright holder.
+1. Definitions
 
-Unauthorized use, reproduction, distribution, or modification of
-this software is strictly prohibited.
+"Software" means the PuliziaMac application and everything in this repository,
+including source code, scripts, documentation, icons and images.
+"Official Build" means a compiled copy of the application that the copyright
+holder publishes on the Releases page of this repository.
+"You" means the person or entity accessing or using the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
-OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND
-NONINFRINGEMENT.
+2. What You may do
 
-IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM,
-DAMAGES, OR OTHER LIABILITY ARISING FROM, OUT OF, OR IN
-CONNECTION WITH THE SOFTWARE OR ITS USE.
+Subject to this license, the copyright holder grants You a limited,
+non-exclusive, non-transferable, revocable permission to:
+
+  a. read the source code for reference and personal evaluation;
+  b. download, install and run unmodified Official Builds on Macs that You own
+     or control, for personal, non-commercial purposes; and
+  c. test the Software, including by building it locally, only as needed to
+     find and privately report a security vulnerability as described in
+     SECURITY.md.
+
+3. What You may not do
+
+Without prior written permission from the copyright holder, You may not:
+
+  a. use the Software, in whole or in part, for commercial purposes, including
+     within a business or to provide services to others;
+  b. copy or reuse the source code, in whole or in part, in any other work;
+  c. modify, adapt or translate the Software, or create derivative works;
+  d. publish, distribute, mirror, sublicense, sell, rent, lease or otherwise
+     transfer the Software, whether as source code or in compiled form; or
+  e. remove or alter any copyright or license notice, or use the PuliziaMac
+     name, logo or icon in a way that suggests endorsement or origin.
+
+All rights not expressly granted in section 2 are reserved.
+
+4. Exceptions
+
+Nothing in this license limits:
+
+  a. rights that the GitHub Terms of Service give to GitHub users for content
+     in public repositories, such as viewing and forking it on GitHub;
+  b. rights that applicable law does not allow to be excluded by agreement;
+  c. rights in third-party components, which remain under their own licenses;
+     or
+  d. rights already granted for earlier revisions. Revisions of this
+     repository that contain the Apache License, Version 2.0 in their LICENSE
+     file, including those tagged v1.0.3 and v1.1.0, remain available under
+     that license. This license does not apply to them retroactively.
+
+5. Termination
+
+The permissions in section 2 end automatically if You breach this license. You
+must then stop using the Software and delete every copy in Your possession.
+
+6. Disclaimer of warranty
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. THE SOFTWARE MOVES AND
+DELETES FILES: YOU ARE RESPONSIBLE FOR KEEPING BACKUPS AND FOR REVIEWING EACH
+OPERATION BEFORE CONFIRMING IT.
+
+7. Limitation of liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE COPYRIGHT HOLDER SHALL
+NOT BE LIABLE FOR ANY CLAIM, DAMAGES, DATA LOSS OR OTHER LIABILITY ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+8. Permission requests
+
+To request permission for any use not covered by section 2, contact the
+copyright holder through GitHub: https://github.com/m4nifest0-tech
