@@ -74,33 +74,31 @@ enum UninstallerService {
             let trashDir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash")
             let inodes = permissionFailures.map { TrashLedger.inode(of: $0.path) }
             var scriptLines = ["mkdir -p \(ElevatedShell.shellQuoted(trashDir.path))"]
+            var destinations: [URL] = []
             for failure in permissionFailures {
-                let destination = trashDir.appendingPathComponent(failure.path.lastPathComponent)
+                let destination = TrashService.freeTrashURL(for: failure.path, avoiding: destinations, in: trashDir)
+                destinations.append(destination)
                 let quotedSource = ElevatedShell.shellQuoted(failure.path.path)
                 let quotedDestination = ElevatedShell.shellQuoted(destination.path)
-                // Rimuove un eventuale residuo di un tentativo precedente prima di
-                // spostare: senza questo, `mv` su una destinazione già esistente (es.
-                // una directory con lo stesso nome) può fallire o finire nel posto
-                // sbagliato invece di sovrascrivere.
-                scriptLines.append("rm -rf \(quotedDestination)")
-                scriptLines.append("mv -f \(quotedSource) \(quotedDestination)")
+                scriptLines.append("mv -n \(quotedSource) \(quotedDestination)")
             }
 
-            let result = await ElevatedShell.run(scriptLines)
-            if result.success {
-                // Lo spostamento via `mv` non passa da `TrashService`: lo registriamo qui,
-                // altrimenti lo svuotamento conterebbe di nuovo lo stesso spazio.
-                for (failure, inode) in zip(permissionFailures, inodes) {
-                    guard let inode else { continue }
-                    let destination = trashDir.appendingPathComponent(failure.path.lastPathComponent)
-                    TrashLedger.shared.record(trashedURL: destination, inode: inode)
-                }
-                // Tutti i percorsi bloccati per permessi sono stati spostati: restano
-                // solo gli eventuali fallimenti non legati a un problema di permessi.
-                return failures.filter { !UniversalAppThinner.isPermissionError($0.underlyingError) }
+            _ = await ElevatedShell.run(scriptLines)
+            // Conta ciò che è successo sul disco, non l'esito dello script: se si interrompe
+            // a metà, i primi elementi sono già nel Cestino.
+            let moved = permissionFailures.indices.filter {
+                RestoreService.presence(of: permissionFailures[$0].path) == .missing
             }
-            // L'elevazione è stata annullata o non è riuscita: i fallimenti originali restano.
-            return failures
+            // Lo spostamento via `mv` non passa da `TrashService`: lo registriamo qui,
+            // altrimenti lo svuotamento conterebbe di nuovo lo stesso spazio e non sarebbe
+            // possibile il ripristino.
+            TrashLedger.shared.record(moved.compactMap { index in
+                inodes[index].map {
+                    TrashRecord(trashedURL: destinations[index], inode: $0, originalURL: permissionFailures[index].path)
+                }
+            })
+            let movedPaths = Set(moved.map { permissionFailures[$0].path })
+            return failures.filter { !movedPaths.contains($0.path) }
         }.value
     }
 }

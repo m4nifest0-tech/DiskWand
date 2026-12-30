@@ -87,6 +87,10 @@ struct BrowserCleanerView: View {
                     .foregroundStyle(.secondary)
             }
 
+            DryRunButton(isDisabled: selection.isEmpty) {
+                CleanupPreview(moving: items.filter { selection.contains($0.id) }.map { ($0.path, $0.sizeBytes) }, category: "browserCache")
+            }
+
             Button(role: .destructive) {
                 showCleanConfirmation = true
             } label: {

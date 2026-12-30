@@ -4,6 +4,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
     case dashboard
     case smartClean
     case cacheCleaner
+    case restore
     case archScanner
     case duplicateFinder
     case largeFiles
@@ -26,6 +27,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         case .dashboard: return "sidebar.dashboard"
         case .smartClean: return "sidebar.smartClean"
         case .cacheCleaner: return "sidebar.cacheCleaner"
+        case .restore: return "sidebar.restore"
         case .archScanner: return "sidebar.archScanner"
         case .duplicateFinder: return "sidebar.duplicateFinder"
         case .largeFiles: return "sidebar.largeFiles"
@@ -47,6 +49,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         case .dashboard: return "gauge.with.dots.needle.50percent"
         case .smartClean: return "wand.and.sparkles"
         case .cacheCleaner: return "trash.circle"
+        case .restore: return "arrow.uturn.backward.circle"
         case .archScanner: return "cpu"
         case .duplicateFinder: return "doc.on.doc"
         case .largeFiles: return "doc.badge.plus"
@@ -78,6 +81,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         case .dashboard: return ["panoramica", "overview", "home", "spazio", "disco", "space"]
         case .smartClean: return ["pulizia", "automatica", "smart", "clean", "dns", "one-click"]
         case .cacheCleaner: return ["cache", "temporanei", "temp", "spazzatura", "junk", "log"]
+        case .restore: return ["ripristina", "recupera", "annulla", "cestino", "restore", "undo", "trash", "put back"]
         case .archScanner: return ["intel", "arm", "rosetta", "universale", "cpu", "apple silicon"]
         case .duplicateFinder: return ["duplicati", "doppi", "duplicate", "copie", "copies"]
         case .largeFiles: return ["grandi", "pesanti", "large", "big", "file"]

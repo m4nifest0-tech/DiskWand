@@ -25,6 +25,7 @@ enum Localization {
         "sidebar.browserCleaner": Entry(it: "Browser", en: "Browsers"),
         "sidebar.mailAttachments": Entry(it: "Allegati Mail", en: "Mail Attachments"),
         "sidebar.cacheCleaner": Entry(it: "Cache e File Temporanei", en: "Cache & Temp Files"),
+        "sidebar.restore": Entry(it: "Ripristina", en: "Restore"),
         "sidebar.archScanner": Entry(it: "App Intel su ARM", en: "Intel Apps on ARM"),
         "sidebar.duplicateFinder": Entry(it: "File Duplicati", en: "Duplicate Files"),
         "sidebar.largeFiles": Entry(it: "File di Grandi Dimensioni", en: "Large Files"),
@@ -61,6 +62,40 @@ enum Localization {
         "cache.clean_selected": Entry(it: "Pulisci selezionati", en: "Clean Selected"),
         "cache.scanning": Entry(it: "Scansione in corso…", en: "Scanning…"),
         "cache.empty": Entry(it: "Nessuna cache o file temporaneo rilevante trovato", en: "No relevant cache or temp files found"),
+
+        // MARK: Ripristino dal Cestino
+        "restore.explanation": Entry(
+            it: "Elementi spostati nel Cestino da PuliziaMac: puoi riportarli dove si trovavano finché il Cestino non viene svuotato. Se in quella posizione c'è già altro, non viene mai sovrascritto.",
+            en: "Items PuliziaMac moved to the Trash: you can put them back where they were until the Trash is emptied. Anything already in that location is never overwritten."
+        ),
+        "restore.empty": Entry(it: "Nessun elemento da ripristinare", en: "Nothing to restore"),
+        "restore.refresh_button": Entry(it: "Aggiorna elenco", en: "Refresh list"),
+        "restore.select_all": Entry(it: "Seleziona tutto", en: "Select all"),
+        "restore.deselect_all": Entry(it: "Deseleziona tutto", en: "Deselect all"),
+        "restore.button": Entry(it: "Ripristina selezionati", en: "Restore Selected"),
+        "restore.rename_button": Entry(it: "Ripristina con un altro nome", en: "Restore with Another Name"),
+        "restore.rename_suffix": Entry(it: "ripristinato", en: "restored"),
+        "restore.conflict_badge": Entry(it: "Posizione occupata", en: "Location in use"),
+        "restore.conflict_tooltip": Entry(
+            it: "Nella posizione originale c'è già un elemento con lo stesso nome, per esempio una cache ricreata dall'app.",
+            en: "The original location already has an item with the same name, such as a cache the app has recreated."
+        ),
+        "restore.error_missing": Entry(it: "L'elemento non è più nel Cestino.", en: "The item is no longer in the Trash."),
+
+        // MARK: Simulazione
+        "dryrun.button": Entry(it: "Simula", en: "Dry Run"),
+        "dryrun.button_help": Entry(
+            it: "Mostra ed esporta l'elenco di ciò che verrebbe pulito, senza toccare nulla.",
+            en: "Shows and exports the list of what would be cleaned, without touching anything."
+        ),
+        "dryrun.title": Entry(it: "Simulazione", en: "Dry Run"),
+        "dryrun.subtitle": Entry(it: "Nessun file è stato modificato.", en: "No files were changed."),
+        "dryrun.to_trash": Entry(it: "Nel Cestino, ripristinabili", en: "To the Trash, restorable"),
+        "dryrun.permanent": Entry(it: "Eliminati definitivamente", en: "Permanently deleted"),
+        "dryrun.dns": Entry(it: "La cache DNS di sistema verrebbe svuotata.", en: "The system DNS cache would be flushed."),
+        "dryrun.export_csv": Entry(it: "Esporta CSV…", en: "Export CSV…"),
+        "dryrun.export_json": Entry(it: "Esporta JSON…", en: "Export JSON…"),
+        "dryrun.close": Entry(it: "Chiudi", en: "Close"),
 
         // MARK: Permission banner (Full Disk Access)
         "permission.body": Entry(

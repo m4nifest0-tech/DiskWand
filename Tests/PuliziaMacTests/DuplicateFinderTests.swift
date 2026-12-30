@@ -182,6 +182,20 @@ struct DuplicateGroupTests {
         #expect(!group.hasClone(of: copy))
     }
 
+    @Test func uncountedPathsMatchFreedBytes() {
+        let cloneA = file("a", .clone(device: 1, id: 7))
+        let cloneB = file("b", .clone(device: 1, id: 7))
+        let linked = file("c", .file(device: 1, inode: 1), hasOtherHardlinks: true)
+        let copy = file("d", .file(device: 1, inode: 2))
+        let group = DuplicateGroup(id: "x", sizeBytes: 100, files: [cloneA, cloneB, linked, copy])
+
+        #expect(group.uncountedPaths(removing: [cloneA.path, linked.path, copy.path]) == [cloneA.path, linked.path])
+        for removed in [Set([cloneA.path]), [cloneA.path, cloneB.path], [linked.path, copy.path], Set(group.files.map(\.path))] {
+            let counted = removed.subtracting(group.uncountedPaths(removing: removed))
+            #expect(group.freedBytes(removing: removed) == 100 * Int64(counted.count))
+        }
+    }
+
     @Test func sameCloneIDOnDifferentVolumesIsNotShared() {
         let group = DuplicateGroup(id: "x", sizeBytes: 100, files: [
             file("a", .clone(device: 1, id: 7)), file("b", .clone(device: 2, id: 7))

@@ -31,21 +31,54 @@ enum TrashService {
     /// Sposta i percorsi indicati nel Cestino. Ritorna gli eventuali fallimenti invece di
     /// interrompere l'intera operazione al primo errore, così l'utente vede cosa non è
     /// riuscito a spostare (es. permessi mancanti) e cosa invece è stato ripulito.
-    static func moveToTrash(_ paths: [URL], ledger: TrashLedger = .shared) -> [Failure] {
+    ///
+    /// `uncounted` indica i percorsi che non aumentano lo "spazio liberato" (vedi `TrashRecord`).
+    static func moveToTrash(_ paths: [URL], uncounted: Set<URL> = [], ledger: TrashLedger = .shared) -> [Failure] {
         var failures: [Failure] = []
+        var records: [TrashRecord] = []
         for path in paths {
             do {
                 let inode = TrashLedger.inode(of: path)
                 var trashedURL: NSURL?
                 try FileManager.default.trashItem(at: path, resultingItemURL: &trashedURL)
                 if let inode, let trashedURL {
-                    ledger.record(trashedURL: trashedURL as URL, inode: inode)
+                    records.append(TrashRecord(
+                        trashedURL: trashedURL as URL,
+                        inode: inode,
+                        originalURL: path,
+                        countedAsFreed: !uncounted.contains(path)
+                    ))
                 }
             } catch {
                 failures.append(Failure(path: path, underlyingError: error))
             }
+            // A blocchi: riscrivere il registro per ogni file sarebbe lento con migliaia di
+            // elementi, solo alla fine lo perderebbe in caso di chiusura improvvisa.
+            if records.count >= 100 {
+                ledger.record(records)
+                records.removeAll()
+            }
         }
+        ledger.record(records)
         return failures
+    }
+
+    /// Destinazione nel Cestino per gli spostamenti fatti con `mv` invece che con
+    /// `trashItem`. Se il nome è già occupato ne usa uno diverso, come fa il Finder: ciò che
+    /// si trova già nel Cestino non va sovrascritto.
+    static func freeTrashURL(
+        for path: URL,
+        avoiding taken: [URL] = [],
+        in trash: URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash")
+    ) -> URL {
+        let plain = trash.appendingPathComponent(path.lastPathComponent)
+        // Il volume di solito non distingue maiuscole e minuscole.
+        let isTaken = taken.contains { $0.path.lowercased() == plain.path.lowercased() }
+        if !isTaken, RestoreService.presence(of: plain) == .missing { return plain }
+        let ext = path.pathExtension
+        let stem = ext.isEmpty ? path.lastPathComponent : path.deletingPathExtension().lastPathComponent
+        let unique = UUID().uuidString.prefix(8)
+        return trash.appendingPathComponent("\(stem) \(unique)" + (ext.isEmpty ? "" : ".\(ext)"))
     }
 
     /// Svuota davvero il Cestino: elimina in modo PERMANENTE ogni voce di primo livello di

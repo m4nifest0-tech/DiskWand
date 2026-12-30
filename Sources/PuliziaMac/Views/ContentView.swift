@@ -20,6 +20,8 @@ struct ContentView: View {
                 SmartCleanView()
             case .cacheCleaner:
                 CacheCleanerView()
+            case .restore:
+                RestoreView()
             case .archScanner:
                 ArchScannerView()
             case .duplicateFinder:

@@ -22,4 +22,10 @@ final class StatsStore: ObservableObject {
         guard bytes > 0 else { return }
         totalBytesFreed += bytes
     }
+
+    /// Dopo un ripristino dal Cestino quei byte non sono più liberati.
+    func recordRestored(_ bytes: Int64) {
+        guard bytes > 0 else { return }
+        totalBytesFreed = max(0, totalBytesFreed - bytes)
+    }
 }

@@ -55,7 +55,7 @@ enum LoginItemsService {
             await unload(item)
 
             if item.scope == .user {
-                let failures = TrashService.moveToTrash([item.plistPath])
+                let failures = TrashService.moveToTrash([item.plistPath], uncounted: [item.plistPath])
                 if failures.isEmpty { return (true, nil) }
                 if failures.contains(where: { UniversalAppThinner.isPermissionError($0.underlyingError) }) {
                     return await disableElevated(item)
@@ -74,13 +74,19 @@ enum LoginItemsService {
 
     private static func disableElevated(_ item: LoginItem) async -> (success: Bool, errorMessage: String?) {
         let trashDir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash")
-        let destination = trashDir.appendingPathComponent(item.plistPath.lastPathComponent)
+        let destination = TrashService.freeTrashURL(for: item.plistPath, in: trashDir)
+        let inode = TrashLedger.inode(of: item.plistPath)
 
         let scriptLines = [
             "mkdir -p \(ElevatedShell.shellQuoted(trashDir.path))",
-            "mv -f \(ElevatedShell.shellQuoted(item.plistPath.path)) \(ElevatedShell.shellQuoted(destination.path))"
+            "mv -n \(ElevatedShell.shellQuoted(item.plistPath.path)) \(ElevatedShell.shellQuoted(destination.path))"
         ]
         let result = await ElevatedShell.run(scriptLines)
+        if result.success, let inode {
+            TrashLedger.shared.record([
+                TrashRecord(trashedURL: destination, inode: inode, originalURL: item.plistPath, countedAsFreed: false)
+            ])
+        }
         return (result.success, result.errorMessage)
     }
 }

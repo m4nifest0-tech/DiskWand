@@ -48,6 +48,18 @@ struct DuplicateGroup: Identifiable, Hashable {
         return sizeBytes * Int64(freed)
     }
 
+    /// Percorsi, tra quelli indicati, la cui eliminazione non aggiunge nulla a
+    /// `freedBytes(removing:)`: hardlink, cloni di copie rimaste e, se i cloni vengono
+    /// eliminati tutti, ognuno tranne il primo.
+    func uncountedPaths(removing paths: Set<URL>) -> Set<URL> {
+        var uncounted: Set<URL> = []
+        for copies in Dictionary(grouping: files, by: \.storage).values {
+            let frees = copies.allSatisfy { paths.contains($0.path) && !$0.hasOtherHardlinks }
+            uncounted.formUnion(copies.dropFirst(frees ? 1 : 0).map(\.path).filter(paths.contains))
+        }
+        return uncounted
+    }
+
     /// Vero se un altro file del gruppo è un clone APFS di questo.
     func hasClone(of file: DuplicateFile) -> Bool {
         files.contains { $0.storage == file.storage && $0.path != file.path }

@@ -109,6 +109,10 @@ struct CacheCleanerView: View {
                     .foregroundStyle(.secondary)
             }
 
+            DryRunButton(isDisabled: selection.isEmpty || isCleaning || isScanning) {
+                await CleanupPreview.make(for: (scanResult?.items ?? []).filter { selection.contains($0.id) })
+            }
+
             Button(role: .destructive) {
                 showCleanConfirmation = true
             } label: {
