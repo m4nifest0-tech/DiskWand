@@ -1,112 +1,128 @@
 # PuliziaMac
 
-App nativa macOS per liberare spazio e mantenere pulito il Mac, in stile CleanMyMac.
+A native macOS app that frees up disk space and keeps your Mac clean, in the style of
+CleanMyMac. The interface is available in English and Italian.
 
-Vedi il [CHANGELOG](CHANGELOG.md) per la cronologia delle versioni.
+See the [CHANGELOG](CHANGELOG.md) (in Italian) for the version history.
 
 ## Download
 
-Scarica `PuliziaMac.app.zip` dall'ultima [Release](https://github.com/m4nifest0-tech/MacCleaner/releases/latest),
-decomprimilo e sposta `PuliziaMac.app` in Applicazioni.
+Requires macOS 14 Sonoma or later.
 
-L'app non è firmata con un account sviluppatore Apple né notarizzata: al primo avvio
-macOS la blocca, avvisando che non può verificarne l'origine. Per autorizzarla, solo se
-l'hai scaricata dalla pagina delle Release qui sopra:
+Download `PuliziaMac.app.zip` from the latest
+[release](https://github.com/m4nifest0-tech/MacCleaner/releases/latest), unzip it and move
+`PuliziaMac.app` to Applications.
 
-- **macOS 15 Sequoia e successivi**
-  1. Apri PuliziaMac una volta e chiudi l'avviso senza spostarla nel Cestino.
-  2. Vai in Impostazioni di Sistema → **Privacy e Sicurezza** e scorri fino a **Sicurezza**.
-  3. Fai clic su **Apri comunque**, poi conferma e inserisci la password. Il pulsante
-     resta disponibile per circa un'ora dal tentativo di apertura.
-- **macOS 14 Sonoma**: clic destro sull'app → **Apri**, poi conferma. Da macOS 15 questa
-  scorciatoia [non funziona più](https://developer.apple.com/news/?id=saqachfa).
+The app is not signed with an Apple Developer account or notarized, so macOS blocks it the
+first time you open it, warning that it cannot verify where it comes from. Only if you
+downloaded it from the release page above, allow it as follows:
 
-Serve solo la prima volta. La procedura è descritta anche da
-[Apple](https://support.apple.com/en-us/102445).
+- **macOS 15 Sequoia and later**
+  1. Open PuliziaMac once and close the warning without moving the app to the Trash.
+  2. Go to System Settings → **Privacy & Security** and scroll down to **Security**.
+  3. Click **Open Anyway**, then confirm and enter your password. The button stays
+     available for about an hour after you try to open the app.
+- **macOS 14 Sonoma**: right-click the app → **Open**, then confirm. This shortcut
+  [no longer works](https://developer.apple.com/news/?id=saqachfa) from macOS 15 onwards.
 
-## Funzionalità
+You only need to do this once. Apple also
+[describes the procedure](https://support.apple.com/en-us/102445).
 
-1. **Panoramica** — spazio su disco (usato/libero, con indicatore ad anello), spazio
-   totale liberato da PuliziaMac nel tempo, accesso rapido a tutte le altre sezioni ed
-   esportazione di un report PDF (con anteprima prima del salvataggio).
-   La sidebar ha una barra di ricerca per trovare rapidamente una funzionalità per
-   nome o sinonimo (es. "doppi" trova File Duplicati).
-2. **Barra dei menù** — icona nella barra dei menù con spazio libero/liberato a colpo
-   d'occhio e un accesso rapido alla finestra principale (anche direttamente su Pulizia
-   Automatica) senza doverla tenere aperta. Un avviso segnala quando lo spazio libero
-   scende sotto la soglia scelta nelle Impostazioni.
-3. **Pulizia Automatica** — esegue la stessa scansione sicura della Cache (più il flush
-   della cache DNS di sistema), ma seleziona già tutto tranne il Cestino: basta
-   controllare l'elenco e confermare una volta, invece di scegliere categoria per
-   categoria. Volutamente **non** include duplicati/file grandi: quelli richiedono di
-   scegliere a mano le cartelle e possono contenere documenti personali, non solo cache.
-4. **Cache e file temporanei** — cache per-app, log, Cestino, DerivedData/Archives di
-   Xcode, cache npm/pip, installer scaricati (`.dmg`/`.pkg`/`.zip` in `~/Downloads`).
-5. **App Intel su ARM** — trova le app senza slice `arm64` (girano solo via Rosetta 2),
-   con barra di ricerca per nome. Per le app **universali** (contengono sia Intel sia
-   ARM) puoi anche rimuovere la parte Intel per risparmiare spazio. **Nessun backup
-   automatico**: alcune app (soprattutto con protezioni anti-manomissione o scaricate
-   dal Mac App Store) possono smettere di funzionare e richiedere la reinstallazione —
-   per questo le app Mac App Store sono sempre escluse dall'operazione.
-6. **File duplicati** — cerca file con contenuto identico (hash SHA256) in cartelle a
-   scelta. Gli hardlink allo stesso file non sono considerati duplicati, e i cloni APFS
-   (es. creati con "Duplica" nel Finder) sono segnalati, perché eliminarne uno solo non
-   libera spazio. **Selezione automatica** propone le copie da eliminare tenendo la più
-   vecchia o la più recente: ne lascia sempre almeno una per gruppo e non elimina nulla.
-7. **File di grandi dimensioni** — trova i file più pesanti in una o più cartelle a
-   scelta, con soglia minima selezionabile (100MB–5GB).
-8. **Esplora Disco** — navigazione del disco cartella per cartella (come
-   DaisyDisk/OmniDiskSweeper) con la dimensione reale di ogni voce, per trovare spazio
-   occupato ovunque, non solo nelle categorie fisse degli altri moduli. Vista **Elenco**
-   (lista) o **Grafica** (anello proporzionale alla dimensione con legenda interattiva
-   per selezionare o navigare).
-9. **Dati di Sistema** — le voci che macOS raggruppa sotto "Dati di Sistema" in
-    Informazioni su questo Mac: snapshot locali APFS di Time Machine (eliminabili subito
-    per liberare spazio), cache anteprime QuickLook, cache CoreSimulator (Xcode), e
-    ricostruzione dell'indice di Spotlight (richiede privilegi di amministratore).
-10. **Salute SSD** — stato dell'unità interna con semaforo verde/giallo/rosso: stato
-    SMART, modello, TRIM, spazio disponibile; temperatura, TBW scritti e ore di
-    accensione se `smartctl` (smartmontools) è installato — dati che l'SSD interno dei
-    Mac Apple Silicon spesso non espone comunque, per via della sua interconnessione
-    proprietaria non standard.
-11. **Memoria** — panoramica della RAM (wired/attiva/compressa/inattiva/libera) con
-    anello di utilizzo, e un'azione "Libera memoria inattiva" (`purge`, richiede
-    privilegi di amministratore; l'effetto varia in base a cosa è davvero riutilizzabile
-    in quel momento).
-12. **Browser** — cache di Safari, Chrome, Brave, Firefox ed Edge (solo le cartelle
-    `~/Library/Caches/...` che il browser stesso può ricreare: mai cronologia, cookie,
-    password o preferiti).
-13. **Allegati Mail** — cache degli allegati scaricati/aperti tramite Mail.app (non gli
-    allegati "veri" nel database dei messaggi: rimuovere questa cache non cancella email).
-14. **Disinstallatore** — rimuove un'app e i suoi file residui noti (preferenze, cache,
-    application support, log, stato salvato, container). Se l'app è di proprietà di root
-    (comune per quelle del Mac App Store), ritenta con privilegi di amministratore.
-15. **Elementi di avvio** — elenca gli agenti di avvio (LaunchAgents utente e sistema) e
-    permette di disattivarli. Non copre i classici "Elementi di Login" di Impostazioni di
-    Sistema, che usano un formato interno non documentato da Apple.
-16. **Aggiornamenti** — controlla e applica aggiornamenti per pacchetti Homebrew e app
-    Mac App Store (via `mas-cli`, se installato). Per le altre app non esiste un modo
-    generico e affidabile per controllare gli aggiornamenti: va fatto dal menu dell'app
-    stessa. Segnala anche le nuove versioni di PuliziaMac, leggendo l'ultima Release da
-    GitHub; il download resta manuale.
-17. **Impostazioni** — lingua (Italiano/English, cambia subito tutta l'interfaccia senza
-    riavviare), tema (Sistema/Chiaro/Scuro + colore d'accento a scelta tra 8 varianti),
-    cartelle escluse dalle scansioni, soglia dell'avviso di spazio in esaurimento,
-    controllo giornaliero delle nuove versioni e possibilità di nascondere l'icona dal
-    Dock (l'app resta accessibile dalla barra dei menù).
+## Features
 
-Scorciatoie da tastiera: **⌘1**–**⌘9** per passare rapidamente tra le prime nove sezioni
-della sidebar, **⌘,** per le Impostazioni (menù "Vai a").
+1. **Overview**: disk space (used/free, with a ring gauge), total space freed by
+   PuliziaMac over time, quick access to every other section, and PDF report export with a
+   preview before saving. The sidebar has a search field that finds a feature by name or
+   synonym (for example, "copies" finds Duplicate Files).
+2. **Menu bar**: an icon showing free and freed space at a glance, with quick access to the
+   main window (or straight to Smart Clean) without keeping it open. An alert warns you when
+   free space drops below the threshold chosen in Settings.
+3. **Smart Clean**: runs the same safe scan as Cache & Temp Files, plus a system DNS cache
+   flush, but preselects everything except the Trash. You review the list and confirm once
+   instead of choosing category by category. It deliberately does **not** include duplicates
+   or large files: those require you to choose folders by hand and may contain personal
+   documents, not just caches.
+4. **Cache & Temp Files**: per-app caches, logs, Trash, Xcode DerivedData/Archives, npm/pip
+   caches, and downloaded installers (`.dmg`/`.pkg`/`.zip` in `~/Downloads`).
+5. **Intel Apps on ARM**: finds apps without an `arm64` slice (which only run through
+   Rosetta 2), with search by name. For **universal** apps (containing both Intel and ARM
+   code) you can also remove the Intel part to save space. **There is no automatic backup**:
+   some apps, especially those with anti-tampering protection, may stop working and need to
+   be reinstalled. Mac App Store apps are always excluded from this operation.
+6. **Duplicate Files**: finds files with identical content (SHA256 hash) in the folders you
+   choose. Hard links to the same file are not treated as duplicates, and APFS clones (such
+   as those created with "Duplicate" in Finder) are flagged, because deleting just one of
+   them frees no space. **Auto-select** suggests which copies to delete, keeping the oldest
+   or the newest one: it always leaves at least one per group and deletes nothing by itself.
+7. **Large Files**: finds the largest files in one or more folders you choose, with a
+   selectable minimum size (100 MB–5 GB).
+8. **Disk Explorer**: browses the disk folder by folder (like DaisyDisk/OmniDiskSweeper)
+   with the real size of every entry, to find used space anywhere, not just in the fixed
+   categories of the other sections. Available as a **list** or as a **chart** (a ring
+   proportional to size, with an interactive legend for selecting or navigating).
+9. **System Data**: items that macOS groups under "System Data" in its storage settings:
+   local APFS Time Machine snapshots (which can be deleted right away to free space),
+   QuickLook thumbnail cache, CoreSimulator cache (Xcode), and Spotlight index rebuild
+   (requires administrator privileges).
+10. **SSD Health**: internal drive status with a green/yellow/red indicator: SMART status,
+    model, TRIM and available space. Temperature, TBW written and power-on hours are shown
+    if `smartctl` (smartmontools) is installed, although the internal SSD of Apple silicon
+    Macs often does not expose this data because of its proprietary interconnect.
+11. **Memory**: RAM overview (wired/active/compressed/inactive/free) with a usage ring, and
+    a "Free Inactive Memory" action (`purge`, requires administrator privileges; the effect
+    depends on what can actually be reused at that moment).
+12. **Browsers**: Safari, Chrome, Brave, Firefox and Edge caches (only the
+    `~/Library/Caches/...` folders that the browser can recreate by itself, never history,
+    cookies, passwords or bookmarks).
+13. **Mail Attachments**: cache of attachments downloaded or opened in Mail.app (not the
+    actual attachments in the message database: removing this cache does not delete email).
+14. **Uninstaller**: removes an app and its known leftover files (preferences, caches,
+    application support, logs, saved state, containers). If the app is owned by root, which
+    is common for Mac App Store apps, it retries with administrator privileges.
+15. **Login Items**: lists launch agents (user and system LaunchAgents) and lets you disable
+    them. It does not cover the classic "Login Items" in System Settings, which use an
+    internal format that Apple does not document.
+16. **Updates**: checks for and installs updates for Homebrew packages and Mac App Store
+    apps (through `mas-cli`, if installed). There is no generic, reliable way to check other
+    apps for updates: use each app's own menu. It also reports new versions of PuliziaMac by
+    reading the latest release from GitHub; downloading stays manual.
+17. **Settings**: language (Italian/English, applied to the whole interface without
+    restarting), theme (System/Light/Dark plus a choice of 8 accent colors), folders
+    excluded from scans, low disk space alert threshold, daily check for new PuliziaMac
+    versions, and an option to hide the Dock icon (the app stays accessible from the menu
+    bar).
 
-**Principio di sicurezza**: nessuna azione cancella mai in modo permanente. Ogni pulizia
-sposta gli elementi nel Cestino di macOS (tranne "svuota Cestino", che per definizione è
-l'azione finale), così ogni operazione resta recuperabile.
+Keyboard shortcuts: **⌘1**–**⌘9** open, in order, Overview, Smart Clean, Cache & Temp Files,
+Intel Apps on ARM, Duplicate Files, Large Files, Disk Explorer, Mail Attachments and
+Uninstaller. **⌘,** opens Settings.
 
-## Permessi richiesti
+## Safety
 
-macOS blocca l'accesso a cartelle protette (Desktop, Documents, Downloads, Mail, ecc.)
-finché non concedi **Accesso completo al disco** a PuliziaMac:
+Cleanups move items to the macOS Trash, so you can recover them until it is emptied.
+These actions **cannot be undone** from the Trash:
 
-Impostazioni di Sistema → Privacy e Sicurezza → Accesso completo al disco → abilita
-PuliziaMac (l'app mostra anche un banner con lo stesso collegamento quando rileva
-cartelle non leggibili).
+- emptying the Trash;
+- deleting local APFS snapshots;
+- removing the Intel part of a universal app.
+
+Keep an up-to-date backup and review the list before confirming.
+
+## Required permissions
+
+macOS blocks access to protected folders (Desktop, Documents, Downloads, Mail and others)
+until you grant PuliziaMac **Full Disk Access**:
+
+System Settings → Privacy & Security → Full Disk Access → enable PuliziaMac. The app also
+shows a banner linking to this setting when it finds folders it cannot read.
+
+## Security
+
+To report a vulnerability, follow the [security policy](SECURITY.md). Please do not open a
+public issue.
+
+## License
+
+PuliziaMac is proprietary software: the source code is public for reference, but it is
+**not open source**. You may run the official releases for personal, non-commercial use.
+Commercial use, modification, code reuse and redistribution require prior written
+permission. See [LICENSE](LICENSE) for the full terms.
