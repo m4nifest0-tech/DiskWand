@@ -114,7 +114,8 @@ enum DuplicateFinder {
             path: candidate.url,
             sizeBytes: candidate.size,
             storage: storage,
-            hasOtherHardlinks: identity.linkCount > 1
+            hasOtherHardlinks: identity.linkCount > 1,
+            modificationDate: try? candidate.url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
         )
     }
 

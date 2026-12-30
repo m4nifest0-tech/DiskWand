@@ -2,6 +2,7 @@ import SwiftUI
 
 struct UpdateManagerView: View {
     @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var monitor: AppMonitor
     @State private var brewAvailability: ToolAvailability = .notInstalled
     @State private var masAvailability: ToolAvailability = .notInstalled
     @State private var items: [UpdateItem] = []
@@ -17,6 +18,7 @@ struct UpdateManagerView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             header
+            AppUpdateCard()
             // Il pulsante in alto resta alla sua dimensione naturale; il contenuto
             // sotto riempie lo spazio restante, così un messaggio corto (es. "Tutto
             // aggiornato") si centra in quello spazio invece di restare appiccicato
@@ -28,7 +30,7 @@ struct UpdateManagerView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .navigationTitle(settings.t(AppSection.updateManager.titleKey))
         .task {
-            await refresh()
+            await refreshAll()
         }
         .confirmationDialog(
             settings.t("updates.install_mas_confirm_title"),
@@ -45,7 +47,7 @@ struct UpdateManagerView: View {
     private var header: some View {
         HStack {
             Button {
-                Task { await refresh() }
+                Task { await refreshAll() }
             } label: {
                 Label(settings.t("updates.check_button"), systemImage: "arrow.triangle.2.circlepath")
             }
@@ -178,6 +180,13 @@ struct UpdateManagerView: View {
             masInstallError = settings.t("updates.install_error")
         }
         await refresh()
+    }
+
+    /// PuliziaMac in parallelo: una rete lenta non ritarda Homebrew e Mac App Store.
+    private func refreshAll() async {
+        async let appCheck: Void = monitor.checkForUpdate()
+        await refresh()
+        await appCheck
     }
 
     private func refresh() async {

@@ -12,9 +12,12 @@ struct DiskOverview {
 
     static func current() -> DiskOverview? {
         let root = URL(fileURLWithPath: "/")
-        guard let values = try? root.resourceValues(forKeys: [.volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey]),
+        guard let values = try? root.resourceValues(forKeys: [.volumeTotalCapacityKey, .volumeAvailableCapacityKey, .volumeAvailableCapacityForImportantUsageKey]),
               let total = values.volumeTotalCapacity else { return nil }
-        let free = values.volumeAvailableCapacityForImportantUsage ?? 0
+        // Il valore "per uso importante" include lo spazio che macOS può liberare da solo, ma
+        // può mancare o valere 0: senza ripiego il disco risulterebbe pieno.
+        let important = values.volumeAvailableCapacityForImportantUsage ?? 0
+        let free = important > 0 ? important : Int64(values.volumeAvailableCapacity ?? 0)
         return DiskOverview(totalBytes: Int64(total), freeBytes: free)
     }
 }

@@ -121,6 +121,10 @@ struct LargeFilesView: View {
                     .foregroundStyle(.secondary)
             }
 
+            DryRunButton(isDisabled: selection.isEmpty) {
+                CleanupPreview(moving: files.filter { selection.contains($0.id) }.map { ($0.path, $0.sizeBytes) }, category: "largeFile")
+            }
+
             Button(role: .destructive) {
                 showCleanConfirmation = true
             } label: {

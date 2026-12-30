@@ -19,12 +19,14 @@ enum Localization {
         "sidebar.dashboard": Entry(it: "Panoramica", en: "Overview"),
         "sidebar.smartClean": Entry(it: "Pulizia Automatica", en: "Smart Clean"),
         "sidebar.diskExplorer": Entry(it: "Esplora Disco", en: "Disk Explorer"),
+        "sidebar.storage": Entry(it: "Spazio Nascosto", en: "Hidden Space"),
         "sidebar.systemData": Entry(it: "Dati di Sistema", en: "System Data"),
         "sidebar.diskHealth": Entry(it: "Salute SSD", en: "SSD Health"),
         "sidebar.memoryCleaner": Entry(it: "Memoria", en: "Memory"),
         "sidebar.browserCleaner": Entry(it: "Browser", en: "Browsers"),
         "sidebar.mailAttachments": Entry(it: "Allegati Mail", en: "Mail Attachments"),
         "sidebar.cacheCleaner": Entry(it: "Cache e File Temporanei", en: "Cache & Temp Files"),
+        "sidebar.restore": Entry(it: "Ripristina", en: "Restore"),
         "sidebar.archScanner": Entry(it: "App Intel su ARM", en: "Intel Apps on ARM"),
         "sidebar.duplicateFinder": Entry(it: "File Duplicati", en: "Duplicate Files"),
         "sidebar.largeFiles": Entry(it: "File di Grandi Dimensioni", en: "Large Files"),
@@ -61,6 +63,40 @@ enum Localization {
         "cache.clean_selected": Entry(it: "Pulisci selezionati", en: "Clean Selected"),
         "cache.scanning": Entry(it: "Scansione in corso…", en: "Scanning…"),
         "cache.empty": Entry(it: "Nessuna cache o file temporaneo rilevante trovato", en: "No relevant cache or temp files found"),
+
+        // MARK: Ripristino dal Cestino
+        "restore.explanation": Entry(
+            it: "Elementi spostati nel Cestino da PuliziaMac: puoi riportarli dove si trovavano finché il Cestino non viene svuotato. Se in quella posizione c'è già altro, non viene mai sovrascritto.",
+            en: "Items PuliziaMac moved to the Trash: you can put them back where they were until the Trash is emptied. Anything already in that location is never overwritten."
+        ),
+        "restore.empty": Entry(it: "Nessun elemento da ripristinare", en: "Nothing to restore"),
+        "restore.refresh_button": Entry(it: "Aggiorna elenco", en: "Refresh list"),
+        "restore.select_all": Entry(it: "Seleziona tutto", en: "Select all"),
+        "restore.deselect_all": Entry(it: "Deseleziona tutto", en: "Deselect all"),
+        "restore.button": Entry(it: "Ripristina selezionati", en: "Restore Selected"),
+        "restore.rename_button": Entry(it: "Ripristina con un altro nome", en: "Restore with Another Name"),
+        "restore.rename_suffix": Entry(it: "ripristinato", en: "restored"),
+        "restore.conflict_badge": Entry(it: "Posizione occupata", en: "Location in use"),
+        "restore.conflict_tooltip": Entry(
+            it: "Nella posizione originale c'è già un elemento con lo stesso nome, per esempio una cache ricreata dall'app.",
+            en: "The original location already has an item with the same name, such as a cache the app has recreated."
+        ),
+        "restore.error_missing": Entry(it: "L'elemento non è più nel Cestino.", en: "The item is no longer in the Trash."),
+
+        // MARK: Simulazione
+        "dryrun.button": Entry(it: "Simula", en: "Dry Run"),
+        "dryrun.button_help": Entry(
+            it: "Mostra ed esporta l'elenco di ciò che verrebbe pulito, senza toccare nulla.",
+            en: "Shows and exports the list of what would be cleaned, without touching anything."
+        ),
+        "dryrun.title": Entry(it: "Simulazione", en: "Dry Run"),
+        "dryrun.subtitle": Entry(it: "Nessun file è stato modificato.", en: "No files were changed."),
+        "dryrun.to_trash": Entry(it: "Nel Cestino, ripristinabili", en: "To the Trash, restorable"),
+        "dryrun.permanent": Entry(it: "Eliminati definitivamente", en: "Permanently deleted"),
+        "dryrun.dns": Entry(it: "La cache DNS di sistema verrebbe svuotata.", en: "The system DNS cache would be flushed."),
+        "dryrun.export_csv": Entry(it: "Esporta CSV…", en: "Export CSV…"),
+        "dryrun.export_json": Entry(it: "Esporta JSON…", en: "Export JSON…"),
+        "dryrun.close": Entry(it: "Chiudi", en: "Close"),
 
         // MARK: Permission banner (Full Disk Access)
         "permission.body": Entry(
@@ -110,6 +146,14 @@ enum Localization {
             it: "Condivide lo spazio su disco con un'altra copia di questo gruppo: lo spazio si libera solo eliminando tutti i cloni.",
             en: "Shares its disk space with another copy in this group: space is freed only by deleting every clone."
         ),
+        "dup.auto_select": Entry(it: "Selezione automatica", en: "Auto-select"),
+        "dup.keep_oldest": Entry(it: "Tieni la copia più vecchia", en: "Keep the oldest copy"),
+        "dup.keep_newest": Entry(it: "Tieni la copia più recente", en: "Keep the newest copy"),
+        "dup.deselect_all": Entry(it: "Deseleziona tutto", en: "Deselect all"),
+        "dup.auto_select_tooltip": Entry(
+            it: "Seleziona le copie in più in base alla data di modifica, lasciandone sempre almeno una per gruppo. Non elimina nulla: controlla la selezione prima di pulire.",
+            en: "Selects the extra copies by modification date, always leaving at least one per group. It deletes nothing: review the selection before cleaning."
+        ),
         "dup.no_duplicates": Entry(it: "Nessun duplicato trovato", en: "No duplicates found"),
 
         // MARK: Uninstaller
@@ -123,6 +167,39 @@ enum Localization {
         "uninstall.confirm_message": Entry(
             it: "Alcune app (soprattutto quelle del Mac App Store) sono di proprietà di root: se serve, macOS chiederà la password di amministratore per completare la rimozione.",
             en: "Some apps (especially Mac App Store ones) are owned by root: if needed, macOS will ask for the administrator password to complete the removal."
+        ),
+
+        "uninstall.confidence.shared": Entry(
+            it: "Contenitore di gruppo: può essere usato anche da altre app dello stesso sviluppatore",
+            en: "Group container: other apps from the same developer may use it too"
+        ),
+        "uninstall.confidence.system": Entry(
+            it: "In /Library: riguarda tutti gli utenti e può richiedere la password",
+            en: "In /Library: affects every user and may require the password"
+        ),
+        "uninstall.confidence.possible": Entry(
+            it: "Nome simile: verifica che appartenga a questa app",
+            en: "Similar name: check that it belongs to this app"
+        ),
+        "uninstall.confidence.receipt": Entry(
+            it: "Installato dallo stesso pacchetto .pkg dell'app",
+            en: "Installed by the same .pkg package as the app"
+        ),
+        "uninstall.review_hint": Entry(
+            it: "Sono già selezionati solo i residui certi. Quelli con una nota vanno controllati e scelti a mano.",
+            en: "Only certain leftovers are preselected. Review the ones with a note and pick them by hand."
+        ),
+        "uninstall.other_copy": Entry(
+            it: "È installata un'altra copia di questa app, che usa gli stessi file: nessun residuo è preselezionato.",
+            en: "Another copy of this app is installed and uses the same files: no leftovers are preselected."
+        ),
+        "uninstall.not_a_leftover": Entry(
+            it: "Percorso non riconosciuto come residuo: non è stato toccato.",
+            en: "Path not recognized as a leftover: it was left untouched."
+        ),
+        "uninstall.forget_failed": Entry(
+            it: "App rimossa, ma le ricevute di installazione non sono state eliminate.",
+            en: "App removed, but its installation receipts couldn't be deleted."
         ),
 
         // MARK: Update Manager
@@ -150,6 +227,15 @@ enum Localization {
             en: "Installation failed. Try from Terminal with: brew install mas"
         ),
         "updates.update_button": Entry(it: "Aggiorna", en: "Update"),
+
+        // MARK: Avvisi e versione di PuliziaMac
+        "lowspace.title": Entry(it: "Spazio su disco in esaurimento", en: "Low disk space"),
+        "appupdate.available": Entry(it: "Nuova versione disponibile", en: "New version available"),
+        "appupdate.up_to_date": Entry(it: "È l'ultima versione", en: "This is the latest version"),
+        "appupdate.unknown_version": Entry(it: "Versione in uso non riconosciuta. Ultima disponibile:", en: "Current version not recognized. Latest available:"),
+        "appupdate.not_checked": Entry(it: "Aggiornamenti non ancora controllati", en: "Updates not checked yet"),
+        "appupdate.failed": Entry(it: "Impossibile controllare le nuove versioni su GitHub", en: "Couldn't check for new versions on GitHub"),
+        "appupdate.open_release": Entry(it: "Apri pagina di download", en: "Open download page"),
 
         // MARK: Barra dei menù
         "menubar.open_app": Entry(it: "Apri PuliziaMac", en: "Open PuliziaMac"),
@@ -305,6 +391,129 @@ enum Localization {
         ),
         "browser.empty": Entry(it: "Nessun browser con cache trovato", en: "No browser cache found"),
 
+        "browser.privacy.toggle": Entry(
+            it: "Privacy: mostra cronologia e cookie",
+            en: "Privacy: show history and cookies"
+        ),
+        "browser.privacy.explanation": Entry(
+            it: "Disattivata di default. Password, preferiti e schede non vengono mai toccati. La cronologia di Firefox non è inclusa perché sta nello stesso file dei segnalibri: cancellala da Firefox.",
+            en: "Off by default. Passwords, bookmarks and tabs are never touched. Firefox history isn't included because it shares a file with bookmarks: clear it from Firefox."
+        ),
+        "browser.privacy.history": Entry(
+            it: "Cronologia",
+            en: "History"
+        ),
+        "browser.privacy.cookies": Entry(
+            it: "Cookie",
+            en: "Cookies"
+        ),
+        "browser.privacy.running": Entry(
+            it: "Aperto: chiudilo per continuare",
+            en: "Open: quit it to continue"
+        ),
+        "browser.privacy.empty": Entry(
+            it: "Nessuna cronologia o cookie trovati",
+            en: "No history or cookies found"
+        ),
+        "browser.privacy.confirm_message": Entry(
+            it: "Senza cookie dovrai accedere di nuovo ai siti. I dati restano nel Cestino finché non lo svuoti. Se la sincronizzazione è attiva (iCloud, Google…), la cronologia può tornare dal cloud: in quel caso cancellala dal browser.",
+            en: "Without cookies you'll have to sign in to websites again. The data stays in the Trash until you empty it. If sync is on (iCloud, Google…), history may come back from the cloud: in that case clear it from the browser."
+        ),
+
+        // MARK: Spazio nascosto
+        "storage.explanation": Entry(
+            it: "Dati voluminosi che le altre sezioni non toccano. Niente è preselezionato: scegli tu cosa rimuovere.",
+            en: "Large data the other sections don't touch. Nothing is preselected: you choose what to remove."
+        ),
+        "storage.personal_toggle": Entry(
+            it: "Analizza anche i dati personali",
+            en: "Also scan personal data"
+        ),
+        "storage.personal_hint": Entry(
+            it: "Backup di iPhone e iPad, Mail e Messaggi. Disattivato di default.",
+            en: "iPhone and iPad backups, Mail and Messages. Off by default."
+        ),
+        "storage.empty": Entry(
+            it: "Nessun dato voluminoso trovato",
+            en: "No large data found"
+        ),
+        "storage.remove_selected": Entry(
+            it: "Rimuovi selezionati",
+            en: "Remove Selected"
+        ),
+        "storage.remove_button": Entry(
+            it: "Rimuovi",
+            en: "Remove"
+        ),
+        "storage.report_only": Entry(
+            it: "Solo segnalazione: PuliziaMac non modifica questi file",
+            en: "Report only: PuliziaMac doesn't change these files"
+        ),
+        "storage.confirm_backup": Entry(
+            it: "Un backup rimosso non serve più a ripristinare il dispositivo: verifica di averne un altro, per esempio su iCloud.",
+            en: "A removed backup can no longer restore the device: make sure you have another one, for example on iCloud."
+        ),
+        "storage.confirm_trash": Entry(
+            it: "Gli altri elementi vengono spostati nel Cestino: lo spazio si libera quando lo svuoti.",
+            en: "Other items are moved to the Trash: space is freed when you empty it."
+        ),
+        "storage.simulator_failed": Entry(
+            it: "Il simulatore non è stato eliminato: chiudi Xcode e Simulator e riprova.",
+            en: "The simulator wasn't deleted: quit Xcode and Simulator and try again."
+        ),
+        "storage.messages_title": Entry(
+            it: "Allegati di Messaggi",
+            en: "Messages attachments"
+        ),
+        "storage.group.iosBackups": Entry(
+            it: "Backup di iPhone e iPad",
+            en: "iPhone and iPad Backups"
+        ),
+        "storage.group.deviceSupport": Entry(
+            it: "Supporto dispositivi di Xcode",
+            en: "Xcode Device Support"
+        ),
+        "storage.group.simulators": Entry(
+            it: "Simulatori di Xcode",
+            en: "Xcode Simulators"
+        ),
+        "storage.group.developerCaches": Entry(
+            it: "Cache dei gestori di pacchetti",
+            en: "Package Manager Caches"
+        ),
+        "storage.group.containers": Entry(
+            it: "Docker e macchine virtuali",
+            en: "Docker and Virtual Machines"
+        ),
+        "storage.group.messaging": Entry(
+            it: "Mail e Messaggi",
+            en: "Mail and Messages"
+        ),
+        "storage.note.iosBackups": Entry(
+            it: "Possono essere l'unica copia dei dati del dispositivo.",
+            en: "They may be the only copy of the device's data."
+        ),
+        "storage.note.deviceSupport": Entry(
+            it: "Xcode li ricrea quando colleghi un dispositivo con quella versione di sistema.",
+            en: "Xcode recreates them when you connect a device running that system version."
+        ),
+        "storage.note.simulators": Entry(
+            it: "App e dati nei simulatori vengono eliminati definitivamente. ⚠︎ indica un runtime non più installato.",
+            en: "Apps and data in simulators are permanently deleted. ⚠︎ marks a runtime that is no longer installed."
+        ),
+        "storage.note.developerCaches": Entry(
+            it: "I pacchetti vengono riscaricati quando servono. Il repository Maven può contenere anche artefatti installati solo in locale.",
+            en: "Packages are downloaded again when needed. The Maven repository may also hold artifacts installed only locally."
+        ),
+        "storage.note.containers": Entry(
+            it: "Solo segnalazione: contengono immagini, container e volumi. Per Docker usa \"docker system prune\" dal Terminale.",
+            en: "Report only: they hold images, containers and volumes. For Docker, use \"docker system prune\" in Terminal."
+        ),
+        "storage.note.messaging": Entry(
+            it: "Solo segnalazione: elimina messaggi e allegati dalle rispettive app, per non danneggiare gli archivi.",
+            en: "Report only: delete messages and attachments from their own apps, so the archives aren't damaged."
+        ),
+
         // MARK: File di grandi dimensioni
         "largefiles.threshold_header": Entry(it: "Dimensione minima", en: "Minimum size"),
         "largefiles.search_button": Entry(it: "Cerca file grandi", en: "Find large files"),
@@ -338,6 +547,19 @@ enum Localization {
         "settings.hide_dock_icon_hint": Entry(
             it: "L'app resta attiva ed accessibile dalla barra dei menù in alto. Puoi riaprire la finestra in ogni momento da lì.",
             en: "The app stays running and accessible from the menu bar above. You can reopen the window from there at any time."
+        ),
+
+        "settings.notices_header": Entry(it: "Avvisi", en: "Alerts"),
+        "settings.low_space_alert": Entry(it: "Avvisa quando lo spazio libero è poco", en: "Alert when free space is low"),
+        "settings.low_space_threshold": Entry(it: "Soglia di spazio libero", en: "Free space threshold"),
+        "settings.low_space_hint": Entry(
+            it: "Controllo ogni 10 minuti, finché PuliziaMac è aperta anche solo nella barra dei menù. Al primo avviso macOS chiede il permesso per le notifiche.",
+            en: "Checked every 10 minutes while PuliziaMac is open, even just in the menu bar. On the first alert, macOS asks for permission to send notifications."
+        ),
+        "settings.check_app_updates": Entry(it: "Controlla ogni giorno le nuove versioni di PuliziaMac", en: "Check daily for new PuliziaMac versions"),
+        "settings.check_app_updates_hint": Entry(
+            it: "Legge l'ultima Release da GitHub, senza inviare dati sul Mac. Il download resta manuale.",
+            en: "Reads the latest Release from GitHub, without sending data about your Mac. Downloading stays manual."
         ),
 
         // MARK: Colori accento

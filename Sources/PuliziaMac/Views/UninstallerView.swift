@@ -11,6 +11,8 @@ struct UninstallerView: View {
     @State private var candidate: UninstallCandidate?
     @State private var isLoadingLeftovers = false
     @State private var selectedLeftovers: Set<URL> = []
+    @State private var forgetReceipts = false
+    @State private var forgetFailed = false
     @State private var showUninstallConfirmation = false
     @State private var lastFailures: [TrashService.Failure] = []
 
@@ -66,7 +68,11 @@ struct UninstallerView: View {
             if let candidate {
                 detailContent(candidate)
             } else {
-                ContentUnavailableView(settings.t("uninstall.select_app"), systemImage: "minus.circle")
+                ContentUnavailableView(
+                    settings.t("uninstall.select_app"),
+                    systemImage: "minus.circle",
+                    description: forgetFailed ? Text(settings.t("uninstall.forget_failed")) : nil
+                )
             }
         }
         .frame(minWidth: 380, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -131,6 +137,9 @@ struct UninstallerView: View {
                 Text(settings.t("uninstall.no_leftovers"))
                     .foregroundStyle(.secondary)
             } else {
+                Text(settings.t(candidate.hasOtherCopy ? "uninstall.other_copy" : "uninstall.review_hint"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 List(candidate.leftovers) { leftover in
                     HStack {
                         Button {
@@ -140,9 +149,16 @@ struct UninstallerView: View {
                         }
                         .buttonStyle(.plain)
 
-                        Text(leftover.path.path)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
+                        VStack(alignment: .leading) {
+                            Text(leftover.path.path)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                            if let labelKey = leftover.confidence.labelKey {
+                                Text(settings.t(labelKey))
+                                    .font(.caption)
+                                    .foregroundStyle(.orange)
+                            }
+                        }
                         Spacer()
                         SizeBadge(bytes: leftover.sizeBytes)
                     }
@@ -152,6 +168,11 @@ struct UninstallerView: View {
             }
 
             Spacer()
+
+            if !candidate.receipts.isEmpty {
+                Toggle(forgetReceiptsTitle(candidate), isOn: $forgetReceipts)
+                    .help(candidate.receipts.joined(separator: "\n"))
+            }
 
             Button(role: .destructive) {
                 showUninstallConfirmation = true
@@ -179,6 +200,12 @@ struct UninstallerView: View {
             : "Move \"\(candidate.app.name)\" and \(selectedLeftovers.count) leftover files to the Trash?"
     }
 
+    private func forgetReceiptsTitle(_ candidate: UninstallCandidate) -> String {
+        settings.language == .italian
+            ? "Elimina anche le ricevute di installazione (\(candidate.receipts.count)), non recuperabili"
+            : "Also delete installation receipts (\(candidate.receipts.count)), not recoverable"
+    }
+
     private func toggle(_ leftover: LeftoverFile) {
         if selectedLeftovers.contains(leftover.id) {
             selectedLeftovers.remove(leftover.id)
@@ -196,9 +223,13 @@ struct UninstallerView: View {
     private func loadLeftovers(for app: AppBundleInfo) async {
         isLoadingLeftovers = true
         lastFailures = []
-        let leftovers = await UninstallerService.findLeftovers(for: app)
-        candidate = UninstallCandidate(app: app, leftovers: leftovers)
-        selectedLeftovers = Set(leftovers.map(\.id)) // preselezionati: sono già stati trovati per corrispondenza esatta
+        forgetReceipts = false
+        forgetFailed = false
+        let found = await UninstallerService.candidate(for: app, installedApps: apps)
+        // Nel frattempo può essere stata scelta un'altra app: vale solo l'ultima.
+        guard selectedApp == app else { return }
+        candidate = found
+        selectedLeftovers = found.preselectedLeftovers
         isLoadingLeftovers = false
     }
 
@@ -218,6 +249,9 @@ struct UninstallerView: View {
             // errore (es. permesso "Gestione app" mancante) il pannello resta aperto
             // così il messaggio d'errore sopra resta visibile invece di sparire subito.
             if failures.isEmpty {
+                if forgetReceipts, !candidate.receipts.isEmpty {
+                    forgetFailed = !(await ElevatedShell.run(PackageReceipts.forgetCommands(candidate.receipts))).success
+                }
                 self.candidate = nil
                 selectedApp = nil
             }

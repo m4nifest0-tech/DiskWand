@@ -26,6 +26,16 @@ struct DuplicateFinderView: View {
             : "Move \(selection.count) files (\(selectedSize.formattedFileSize)) to the Trash?"
     }
 
+    private var groupsLosingEveryCopy: Int {
+        DuplicateSelection.groupsLosingEveryCopy(groups, selection: selection)
+    }
+
+    private var losingEveryCopyText: String {
+        settings.language == .italian
+            ? "Attenzione: gruppi di cui hai selezionato tutte le copie: \(groupsLosingEveryCopy). Di quei file non ne resterà nessuna."
+            : "Warning: groups with every copy selected: \(groupsLosingEveryCopy). No copy of those files will be left."
+    }
+
     private var failuresText: String {
         settings.language == .italian
             ? "Non è stato possibile spostare \(lastFailures.count) elementi nel Cestino."
@@ -63,6 +73,10 @@ struct DuplicateFinderView: View {
         ) {
             Button(settings.t("common.move_to_trash"), role: .destructive) { cleanSelected() }
             Button(settings.t("common.cancel"), role: .cancel) {}
+        } message: {
+            if groupsLosingEveryCopy > 0 {
+                Text(losingEveryCopyText)
+            }
         }
     }
 
@@ -100,11 +114,21 @@ struct DuplicateFinderView: View {
                 Button(settings.t("common.stop")) { stopScan() }
             }
 
+            autoSelectMenu
+
             Spacer()
 
             if !selection.isEmpty {
                 Text(selectionSummary)
                     .foregroundStyle(.secondary)
+            }
+
+            DryRunButton(isDisabled: selection.isEmpty) {
+                CleanupPreview(
+                    moving: groups.flatMap(\.files).filter { selection.contains($0.path) }.map { ($0.path, $0.sizeBytes) },
+                    category: "duplicate",
+                    reclaimableBytes: selectedSize
+                )
             }
 
             Button(role: .destructive) {
@@ -114,6 +138,24 @@ struct DuplicateFinderView: View {
             }
             .disabled(selection.isEmpty)
         }
+    }
+
+    /// Cambia solo la selezione: non elimina nulla.
+    private var autoSelectMenu: some View {
+        Menu(settings.t("dup.auto_select")) {
+            Button(settings.t("dup.keep_oldest")) { propose(.keepOldest) }
+            Button(settings.t("dup.keep_newest")) { propose(.keepNewest) }
+            Divider()
+            Button(settings.t("dup.deselect_all")) { selection.removeAll() }
+                .disabled(selection.isEmpty)
+        }
+        .fixedSize()
+        .disabled(isScanning || groups.isEmpty)
+        .help(settings.t("dup.auto_select_tooltip"))
+    }
+
+    private func propose(_ strategy: DuplicateSelection.Strategy) {
+        selection = DuplicateSelection.proposal(for: groups, strategy: strategy)
     }
 
     @ViewBuilder
@@ -178,6 +220,11 @@ struct DuplicateFinderView: View {
             }
 
             Spacer()
+            if let date = file.modificationDate {
+                Text(date, format: .dateTime.day().month().year())
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             SizeBadge(bytes: file.sizeBytes)
 
             QuickLookButton(url: file.path)
@@ -248,7 +295,10 @@ struct DuplicateFinderView: View {
     private func cleanSelected() {
         let selected = selection
         Task {
-            let failures = TrashService.moveToTrash(groups.flatMap(\.files).map(\.path).filter { selected.contains($0) })
+            let failures = TrashService.moveToTrash(
+                groups.flatMap(\.files).map(\.path).filter { selected.contains($0) },
+                uncounted: groups.reduce(into: []) { $0.formUnion($1.uncountedPaths(removing: selected)) }
+            )
             let removed = selected.subtracting(failures.map(\.path))
             stats.recordFreed(groups.reduce(0) { $0 + $1.freedBytes(removing: removed) })
             startScan()

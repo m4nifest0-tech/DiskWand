@@ -119,6 +119,10 @@ struct SmartCleanView: View {
 
             Spacer()
 
+            DryRunButton(isDisabled: !hasSomethingToClean || isCleaning || isScanning) {
+                await CleanupPreview.make(for: (scanResult?.items ?? []).filter { selection.contains($0.id) }, flushesDNS: flushDNS)
+            }
+
             Button(role: .destructive) {
                 showCleanConfirmation = true
             } label: {

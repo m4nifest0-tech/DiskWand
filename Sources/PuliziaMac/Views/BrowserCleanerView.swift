@@ -50,6 +50,8 @@ struct BrowserCleanerView: View {
 
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            BrowserPrivacySection()
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -85,6 +87,10 @@ struct BrowserCleanerView: View {
             if !selection.isEmpty {
                 Text(selectionSummary)
                     .foregroundStyle(.secondary)
+            }
+
+            DryRunButton(isDisabled: selection.isEmpty) {
+                CleanupPreview(moving: items.filter { selection.contains($0.id) }.map { ($0.path, $0.sizeBytes) }, category: "browserCache")
             }
 
             Button(role: .destructive) {

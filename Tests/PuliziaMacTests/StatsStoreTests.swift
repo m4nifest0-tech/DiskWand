@@ -34,4 +34,14 @@ struct StatsStoreTests {
         let second = StatsStore(defaults: defaults)
         #expect(second.totalBytesFreed == 42_000)
     }
+
+    @Test func restoredBytesAreSubtractedButNeverBelowZero() {
+        let store = StatsStore(defaults: freshDefaults())
+        store.recordFreed(1_000)
+        store.recordRestored(400)
+        store.recordRestored(-50)
+        #expect(store.totalBytesFreed == 600)
+        store.recordRestored(5_000)
+        #expect(store.totalBytesFreed == 0)
+    }
 }
