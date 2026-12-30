@@ -5,6 +5,8 @@ segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/).
 
 ## [Non rilasciato]
 
+## [1.7.0] - 2026-12-30
+
 ### Aggiunte
 - **Interrompi** — le scansioni di File Duplicati ed Esplora Disco si possono interrompere, e si fermano da sole quando si cambia cartella o sezione.
 - **Nuove versioni di PuliziaMac** — Aggiornamenti confronta la versione in uso con l'ultima Release su GitHub, e la segnala anche in Panoramica e nella barra dei menù. Il controllo giornaliero si disattiva dalle Impostazioni; download e installazione restano manuali.

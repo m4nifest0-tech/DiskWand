@@ -7,7 +7,7 @@ See the [CHANGELOG](CHANGELOG.md) (in Italian) for the version history.
 
 ## Download
 
-Requires macOS 14 Sonoma or later.
+Requires macOS 14 Sonoma or later on a Mac with Apple silicon.
 
 Download `PuliziaMac.app.zip` from the latest
 [release](https://github.com/m4nifest0-tech/MacCleaner/releases/latest), unzip it and move
