@@ -5,6 +5,8 @@ segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/).
 
 ## [Non rilasciato]
 
+## [1.8.0] - 2026-12-30
+
 ### Modificate
 - **L'app ora si chiama DiskWand** — prima si chiamava PuliziaMac. Impostazioni, statistiche ed elenco di Ripristina restano. Per aggiornare: esci da PuliziaMac, anche dalla barra dei menù, sposta `PuliziaMac.app` nel Cestino e metti `DiskWand.app` in Applicazioni. Controlla poi che DiskWand sia abilitata in Accesso completo al disco.
 - **Inglese come lingua predefinita** — vale per chi non ha mai scelto una lingua; chi l'ha scelta mantiene la propria. L'italiano resta disponibile nelle Impostazioni.
@@ -130,6 +132,8 @@ segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/).
 - **Impostazioni** — lingua (Italiano/English) e tema (Sistema/Chiaro/Scuro + colore d'accento).
 - Nessuna cancellazione permanente automatica: ogni pulizia sposta gli elementi nel Cestino.
 
+[1.8.0]: https://github.com/m4nifest0-tech/DiskWand/releases/tag/v1.8.0
+[1.7.0]: https://github.com/m4nifest0-tech/DiskWand/releases/tag/v1.7.0
 [1.6.0]: https://github.com/m4nifest0-tech/DiskWand/releases/tag/v1.6.0
 [1.5.0]: https://github.com/m4nifest0-tech/DiskWand/releases/tag/v1.5.0
 [1.4.0]: https://github.com/m4nifest0-tech/DiskWand/releases/tag/v1.4.0
