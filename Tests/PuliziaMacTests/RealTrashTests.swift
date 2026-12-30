@@ -2,11 +2,40 @@ import Foundation
 import Testing
 @testable import PuliziaMac
 
-/// Prove sul Cestino vero dell'utente. Lo svuotano in modo DEFINITIVO, quindi girano solo
-/// sulle macchine usa e getta di GitHub Actions, mai con `swift test` su un Mac personale.
-@Suite(.serialized, .enabled(if: ProcessInfo.processInfo.environment["GITHUB_ACTIONS"] == "true"))
+/// Tutte le prove che usano il Cestino vero dell'utente stanno in questa suite, che le esegue
+/// una alla volta: in parallelo, lo svuotamento eliminerebbe i file appena cestinati dalle altre.
+@Suite(.serialized)
 struct RealTrashTests {
-    @Test func cleaningKeepsMovedItemsRecoverableAndCountsThemOnce() throws {
+    /// Andata e ritorno: il file torna dov'era, nel Cestino non resta nulla.
+    @Test func roundTripThroughTheRealTrash() async throws {
+        let fm = FileManager.default
+        let folder = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: folder) }
+        let suite = "RealTrashTests-\(UUID().uuidString)"
+        let ledger = TrashLedger(defaults: try #require(UserDefaults(suiteName: suite)))
+        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        let file = folder.appendingPathComponent("PuliziaMac-test-\(UUID().uuidString).txt")
+        try Data("originale".utf8).write(to: file)
+
+        #expect(TrashService.moveToTrash([file], ledger: ledger).isEmpty)
+        #expect(!fm.fileExists(atPath: file.path))
+        let scan = await RestoreService.scan(ledger: ledger)
+        // Senza Accesso completo al disco il Cestino può non essere leggibile: non è un errore.
+        guard scan.unreadable.isEmpty else { return }
+        let outcome = await RestoreService.restore(scan.items, ledger: ledger, elevate: { _ in
+            Issue.record("Non servono privilegi di amministratore")
+            return ElevatedShell.Result(success: false, errorMessage: nil)
+        })
+
+        #expect(outcome.restored.count == 1)
+        #expect(try String(contentsOf: file, encoding: .utf8) == "originale")
+    }
+
+    /// Svuota il Cestino in modo DEFINITIVO, quindi gira solo sulle macchine usa e getta di
+    /// GitHub Actions, mai con `swift test` su un Mac personale.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["GITHUB_ACTIONS"] == "true"))
+    func cleaningKeepsMovedItemsRecoverableAndCountsThemOnce() throws {
         let fm = FileManager.default
         let home = fm.homeDirectoryForCurrentUser
         let trash = home.appendingPathComponent(".Trash")
