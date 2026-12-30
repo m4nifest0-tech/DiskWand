@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are released only for the latest version of PuliziaMac. Before reporting
+Security fixes are released only for the latest version of MacCleaner. Before reporting
 a problem, check that it still occurs in the
 [latest release](https://github.com/m4nifest0-tech/MacCleaner/releases/latest).
 
@@ -24,7 +24,7 @@ private contact channel, without any technical details.
 
 Please include:
 
-- the PuliziaMac version, macOS version and Mac type (Apple silicon or Intel);
+- the MacCleaner version, macOS version and Mac type (Apple silicon or Intel);
 - the steps to reproduce the problem, with a proof of concept if you have one;
 - the impact: what an attacker could do, and what access they would need first;
 - whether the problem is already public or has been reported elsewhere.
@@ -33,14 +33,14 @@ Remove personal data, such as file names or user names, from logs and screenshot
 
 ## What to expect
 
-PuliziaMac is maintained by one person, so reports are handled on a best-effort basis
+MacCleaner is maintained by one person, so reports are handled on a best-effort basis
 with no guaranteed response time. Confirmed vulnerabilities are fixed in a new release
 and noted in the [changelog](CHANGELOG.md). Please keep the details private until a fix
 is available. There is no bug bounty program.
 
 ## Scope
 
-PuliziaMac deletes files, can have Full Disk Access, and runs some commands with
+MacCleaner deletes files, can have Full Disk Access, and runs some commands with
 administrator privileges. These problems are especially relevant:
 
 - running unintended commands, or gaining administrator privileges, for example through

@@ -1,4 +1,4 @@
-PuliziaMac Proprietary License
+MacCleaner Proprietary License
 
 Copyright (c) 2026 m4nifest0-tech. All rights reserved.
 
@@ -7,8 +7,9 @@ published for transparency and reference only.
 
 1. Definitions
 
-"Software" means the PuliziaMac application and everything in this repository,
-including source code, scripts, documentation, icons and images.
+"Software" means the MacCleaner application, named PuliziaMac up to version 1.7.0,
+and everything in this repository, including source code, scripts, documentation,
+icons and images.
 "Official Build" means a compiled copy of the application that the copyright
 holder publishes on the Releases page of this repository.
 "You" means the person or entity accessing or using the Software.
@@ -35,7 +36,7 @@ Without prior written permission from the copyright holder, You may not:
   c. modify, adapt or translate the Software, or create derivative works;
   d. publish, distribute, mirror, sublicense, sell, rent, lease or otherwise
      transfer the Software, whether as source code or in compiled form; or
-  e. remove or alter any copyright or license notice, or use the PuliziaMac
+  e. remove or alter any copyright or license notice, or use the MacCleaner
      name, logo or icon in a way that suggests endorsement or origin.
 
 All rights not expressly granted in section 2 are reserved.

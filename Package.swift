@@ -6,7 +6,7 @@ import PackageDescription
 // `swift test` senza Xcode, dichiariamo swift-testing come dipendenza SPM (vendorizza
 // le sue sorgenti invece di richiedere il framework di sistema).
 let package = Package(
-    name: "PuliziaMac",
+    name: "MacCleaner",
     platforms: [
         .macOS(.v14)
     ],
@@ -15,17 +15,17 @@ let package = Package(
     ],
     targets: [
         .executableTarget(
-            name: "PuliziaMac",
-            path: "Sources/PuliziaMac",
+            name: "MacCleaner",
+            path: "Sources/MacCleaner",
             exclude: ["Resources"]
         ),
         .testTarget(
-            name: "PuliziaMacTests",
+            name: "MacCleanerTests",
             dependencies: [
-                "PuliziaMac",
+                "MacCleaner",
                 .product(name: "Testing", package: "swift-testing")
             ],
-            path: "Tests/PuliziaMacTests"
+            path: "Tests/MacCleanerTests"
         )
     ]
 )

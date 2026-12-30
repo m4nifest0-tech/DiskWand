@@ -1,12 +1,14 @@
 #!/bin/bash
-# Compila PuliziaMac e lo impacchetta in un vero bundle .app (senza Xcode).
+# Compila MacCleaner e lo impacchetta in un vero bundle .app (senza Xcode).
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 CONFIG="release"
-APP_NAME="PuliziaMac"
+APP_NAME="MacCleaner"
+# Resta quello di quando l'app si chiamava PuliziaMac: cambiandolo, macOS la tratterebbe come
+# un'app nuova e si perderebbero impostazioni, statistiche e registro di Ripristina.
 BUNDLE_ID="it.rpm2000.PuliziaMac"
 BUILD_DIR="$ROOT_DIR/.build/$CONFIG"
 APP_BUNDLE="$ROOT_DIR/dist/$APP_NAME.app"
@@ -30,13 +32,13 @@ mkdir -p "$APP_BUNDLE/Contents/Resources"
 
 cp "$BUILD_DIR/$APP_NAME" "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 
-if [ -f "$ROOT_DIR/Sources/PuliziaMac/Resources/AppIcon.icns" ]; then
-  cp "$ROOT_DIR/Sources/PuliziaMac/Resources/AppIcon.icns" "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
+if [ -f "$ROOT_DIR/Sources/MacCleaner/Resources/AppIcon.icns" ]; then
+  cp "$ROOT_DIR/Sources/MacCleaner/Resources/AppIcon.icns" "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
 fi
 
 # Logo per l'intestazione del PDF esportato (opzionale: l'export funziona anche senza).
-if [ -f "$ROOT_DIR/Sources/PuliziaMac/Resources/Logo.jpeg" ]; then
-  cp "$ROOT_DIR/Sources/PuliziaMac/Resources/Logo.jpeg" "$APP_BUNDLE/Contents/Resources/Logo.jpeg"
+if [ -f "$ROOT_DIR/Sources/MacCleaner/Resources/Logo.jpeg" ]; then
+  cp "$ROOT_DIR/Sources/MacCleaner/Resources/Logo.jpeg" "$APP_BUNDLE/Contents/Resources/Logo.jpeg"
 fi
 
 cat > "$APP_BUNDLE/Contents/Info.plist" <<PLIST
