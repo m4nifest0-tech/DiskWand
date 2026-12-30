@@ -30,6 +30,15 @@ final class AppSettings: ObservableObject {
     @Published var checksForAppUpdates: Bool {
         didSet { defaults.set(checksForAppUpdates, forKey: Keys.checksForAppUpdates) }
     }
+    /// Dati personali, disattivati di default: finché restano `false` i backup di iPhone,
+    /// Mail e Messaggi (Spazio Nascosto) non vengono analizzati.
+    @Published var scanPersonalData: Bool {
+        didSet { defaults.set(scanPersonalData, forKey: Keys.scanPersonalData) }
+    }
+    /// Come sopra, per cronologia e cookie dei browser.
+    @Published var browserPrivacyEnabled: Bool {
+        didSet { defaults.set(browserPrivacyEnabled, forKey: Keys.browserPrivacy) }
+    }
 
     private let defaults: UserDefaults
 
@@ -41,6 +50,8 @@ final class AppSettings: ObservableObject {
         static let lowSpaceAlertEnabled = "lowSpaceAlertEnabled"
         static let lowSpaceThresholdGB = "lowSpaceThresholdGB"
         static let checksForAppUpdates = "appUpdateAutomaticCheck"
+        static let scanPersonalData = "storageScanPersonalData"
+        static let browserPrivacy = "browserPrivacyEnabled"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -53,6 +64,8 @@ final class AppSettings: ObservableObject {
         let threshold = defaults.integer(forKey: Keys.lowSpaceThresholdGB)
         lowSpaceThresholdGB = LowSpaceAlert.thresholdChoicesGB.contains(threshold) ? threshold : LowSpaceAlert.defaultThresholdGB
         checksForAppUpdates = defaults.object(forKey: Keys.checksForAppUpdates) as? Bool ?? true
+        scanPersonalData = defaults.bool(forKey: Keys.scanPersonalData)
+        browserPrivacyEnabled = defaults.bool(forKey: Keys.browserPrivacy)
     }
 
     func t(_ key: String) -> String {

@@ -123,6 +123,14 @@ struct DuplicateFinderView: View {
                     .foregroundStyle(.secondary)
             }
 
+            DryRunButton(isDisabled: selection.isEmpty) {
+                CleanupPreview(
+                    moving: groups.flatMap(\.files).filter { selection.contains($0.path) }.map { ($0.path, $0.sizeBytes) },
+                    category: "duplicate",
+                    reclaimableBytes: selectedSize
+                )
+            }
+
             Button(role: .destructive) {
                 showCleanConfirmation = true
             } label: {
@@ -287,7 +295,10 @@ struct DuplicateFinderView: View {
     private func cleanSelected() {
         let selected = selection
         Task {
-            let failures = TrashService.moveToTrash(groups.flatMap(\.files).map(\.path).filter { selected.contains($0) })
+            let failures = TrashService.moveToTrash(
+                groups.flatMap(\.files).map(\.path).filter { selected.contains($0) },
+                uncounted: groups.reduce(into: []) { $0.formUnion($1.uncountedPaths(removing: selected)) }
+            )
             let removed = selected.subtracting(failures.map(\.path))
             stats.recordFreed(groups.reduce(0) { $0 + $1.freedBytes(removing: removed) })
             startScan()

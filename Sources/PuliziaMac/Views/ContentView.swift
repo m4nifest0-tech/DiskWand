@@ -20,6 +20,8 @@ struct ContentView: View {
                 SmartCleanView()
             case .cacheCleaner:
                 CacheCleanerView()
+            case .restore:
+                RestoreView()
             case .archScanner:
                 ArchScannerView()
             case .duplicateFinder:
@@ -28,6 +30,8 @@ struct ContentView: View {
                 LargeFilesView()
             case .diskExplorer:
                 DiskExplorerView()
+            case .storage:
+                StorageView()
             case .systemData:
                 SystemDataView()
             case .diskHealth:
