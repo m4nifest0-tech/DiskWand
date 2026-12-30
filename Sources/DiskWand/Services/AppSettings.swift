@@ -56,7 +56,7 @@ final class AppSettings: ObservableObject {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        language = defaults.string(forKey: Keys.language).flatMap(AppLanguage.init(rawValue:)) ?? .italian
+        language = defaults.string(forKey: Keys.language).flatMap(AppLanguage.init(rawValue:)) ?? AppLanguage.defaultLanguage
         colorSchemePreference = defaults.string(forKey: Keys.colorScheme).flatMap(ColorSchemePreference.init(rawValue:)) ?? .system
         accentTheme = defaults.string(forKey: Keys.accentTheme).flatMap(AccentTheme.init(rawValue:)) ?? .blue
         hideDockIcon = defaults.bool(forKey: Keys.hideDockIcon)

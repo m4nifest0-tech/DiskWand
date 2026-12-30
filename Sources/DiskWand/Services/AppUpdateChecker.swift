@@ -8,10 +8,10 @@ import FoundationNetworking
 /// automatico non potrebbe verificare l'origine di ciò che installa.
 enum AppUpdateChecker {
     /// Pagina da aprire nel browser. È fissa: nessun indirizzo viene preso dalla risposta.
-    static let releasesPage = URL(string: "https://github.com/m4nifest0-tech/MacCleaner/releases/latest")!
+    static let releasesPage = URL(string: "https://github.com/m4nifest0-tech/DiskWand/releases/latest")!
 
     /// Esclude bozze e pre-release.
-    private static let latestReleaseEndpoint = URL(string: "https://api.github.com/repos/m4nifest0-tech/MacCleaner/releases/latest")!
+    private static let latestReleaseEndpoint = URL(string: "https://api.github.com/repos/m4nifest0-tech/DiskWand/releases/latest")!
 
     enum Failure: Error {
         case unexpectedResponse

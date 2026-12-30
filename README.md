@@ -1,7 +1,7 @@
 # DiskWand
 
 A native macOS app that frees up disk space and keeps your Mac clean, in the style of
-CleanMyMac. The interface is available in English and Italian.
+CleanMyMac. The interface is in English by default and also available in Italian.
 
 See the [CHANGELOG](CHANGELOG.md) (in Italian) for the version history.
 
@@ -10,7 +10,7 @@ See the [CHANGELOG](CHANGELOG.md) (in Italian) for the version history.
 Requires macOS 14 Sonoma or later on a Mac with Apple silicon.
 
 Download `DiskWand.app.zip` from the latest
-[release](https://github.com/m4nifest0-tech/MacCleaner/releases/latest), unzip it and move
+[release](https://github.com/m4nifest0-tech/DiskWand/releases/latest), unzip it and move
 `DiskWand.app` to Applications.
 
 Up to version 1.7.0 the app was named PuliziaMac, and so were its downloads. When you update

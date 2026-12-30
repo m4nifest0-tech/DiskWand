@@ -4,7 +4,7 @@
 
 Security fixes are released only for the latest version of DiskWand. Before reporting
 a problem, check that it still occurs in the
-[latest release](https://github.com/m4nifest0-tech/MacCleaner/releases/latest).
+[latest release](https://github.com/m4nifest0-tech/DiskWand/releases/latest).
 
 | Version | Supported |
 |---|---|
@@ -16,10 +16,10 @@ a problem, check that it still occurs in the
 **Do not describe the vulnerability in a public issue, pull request or discussion.**
 
 Report it privately through GitHub:
-[**Report a vulnerability**](https://github.com/m4nifest0-tech/MacCleaner/security/advisories/new).
+[**Report a vulnerability**](https://github.com/m4nifest0-tech/DiskWand/security/advisories/new).
 
 If that page is not available to you, open an
-[issue](https://github.com/m4nifest0-tech/MacCleaner/issues/new) that only asks for a
+[issue](https://github.com/m4nifest0-tech/DiskWand/issues/new) that only asks for a
 private contact channel, without any technical details.
 
 Please include:
