@@ -87,6 +87,13 @@ You only need to do this once. Apple also
     restarting), theme (System/Light/Dark plus a choice of 8 accent colors), folders
     excluded from scans, and an option to hide the Dock icon (the app stays accessible from
     the menu bar).
+18. **Restore**: lists the items PuliziaMac moved to the Trash and puts them back where they
+    were, until the Trash is emptied. It never overwrites: if something else is now in the
+    original location, you can restore the item under another name. Only items cleaned with a
+    version that includes this feature are listed.
+19. **Dry Run**: every section that cleans a selection of files has a button that shows what
+    would be moved to the Trash or permanently deleted, without touching anything, and
+    exports the list as CSV or JSON.
 
 Keyboard shortcuts: **⌘1**–**⌘9** open, in order, Overview, Smart Clean, Cache & Temp Files,
 Intel Apps on ARM, Duplicate Files, Large Files, Disk Explorer, Mail Attachments and
@@ -94,7 +101,8 @@ Uninstaller. **⌘,** opens Settings.
 
 ## Safety
 
-Cleanups move items to the macOS Trash, so you can recover them until it is emptied.
+Cleanups move items to the macOS Trash, so you can recover them (from Finder or from the
+Restore section) until it is emptied.
 These actions **cannot be undone** from the Trash:
 
 - emptying the Trash;

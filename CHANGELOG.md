@@ -7,6 +7,8 @@ segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/).
 
 ### Aggiunte
 - **Interrompi** — le scansioni di File Duplicati ed Esplora Disco si possono interrompere, e si fermano da sole quando si cambia cartella o sezione.
+- **Ripristina** — nuova sezione che riporta nella posizione originale ciò che PuliziaMac ha spostato nel Cestino, finché non viene svuotato. Non sovrascrive mai: se la posizione è occupata si può ripristinare con un altro nome. Vale per gli elementi puliti da questa versione in poi.
+- **Simula** — nelle sezioni di pulizia mostra cosa verrebbe spostato nel Cestino o eliminato definitivamente, senza toccare nulla, ed esporta l'elenco in CSV o JSON.
 
 ### Modificate
 - **File Duplicati più veloce** — i file della stessa dimensione vengono confrontati prima sui primi 64 KB e letti per intero solo se questi coincidono.
@@ -24,6 +26,7 @@ segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/).
 - **Cache eliminate insieme al Cestino** — selezionando il Cestino insieme ad altre voci, queste venivano prima spostate nel Cestino e poi eliminate definitivamente con il resto. Ora il Cestino viene svuotato per primo e le altre voci restano recuperabili.
 - **Spazio liberato contato due volte** — ciò che PuliziaMac sposta nel Cestino è contato una sola volta, non di nuovo quando il Cestino viene svuotato dall'app.
 - **Errori e permessi del Cestino** — in Pulizia Automatica e Cache e File Temporanei gli elementi non eliminati e l'esito della cache DNS sparivano subito, azzerati dalla nuova scansione. Se manca Accesso completo al disco, ora il Cestino viene segnalato come non leggibile invece di non comparire.
+- **Omonimi nel Cestino** — disinstallando un'app o disattivando un elemento di avvio con privilegi di amministratore, un elemento con lo stesso nome già nel Cestino veniva eliminato definitivamente. Ora vengono tenuti entrambi.
 - **Versione dell'app** — il bundle riportava sempre la versione 1.0: ora `Scripts/build_app.sh` usa quella dell'ultima release nel CHANGELOG.
 
 ## [1.6.0] - 2026-10-15
