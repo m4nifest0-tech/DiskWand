@@ -6,7 +6,7 @@ segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/).
 ## [Non rilasciato]
 
 ### Modificate
-- **L'app ora si chiama MacCleaner** — prima si chiamava PuliziaMac. Impostazioni, statistiche ed elenco di Ripristina restano. Per aggiornare: esci da PuliziaMac, anche dalla barra dei menù, sposta `PuliziaMac.app` nel Cestino e metti `MacCleaner.app` in Applicazioni. Controlla poi che MacCleaner sia abilitata in Accesso completo al disco.
+- **L'app ora si chiama DiskWand** — prima si chiamava PuliziaMac. Impostazioni, statistiche ed elenco di Ripristina restano. Per aggiornare: esci da PuliziaMac, anche dalla barra dei menù, sposta `PuliziaMac.app` nel Cestino e metti `DiskWand.app` in Applicazioni. Controlla poi che DiskWand sia abilitata in Accesso completo al disco.
 
 ## [1.7.0] - 2026-12-30
 
