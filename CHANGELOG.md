@@ -22,6 +22,7 @@ segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/).
 - **Cache eliminate insieme al Cestino** — selezionando il Cestino insieme ad altre voci, queste venivano prima spostate nel Cestino e poi eliminate definitivamente con il resto. Ora il Cestino viene svuotato per primo e le altre voci restano recuperabili.
 - **Spazio liberato contato due volte** — ciò che PuliziaMac sposta nel Cestino è contato una sola volta, non di nuovo quando il Cestino viene svuotato dall'app.
 - **Errori e permessi del Cestino** — in Pulizia Automatica e Cache e File Temporanei gli elementi non eliminati e l'esito della cache DNS sparivano subito, azzerati dalla nuova scansione. Se manca Accesso completo al disco, ora il Cestino viene segnalato come non leggibile invece di non comparire.
+- **Versione dell'app** — il bundle riportava sempre la versione 1.0: ora `Scripts/build_app.sh` usa quella dell'ultima release nel CHANGELOG.
 
 ## [1.6.0] - 2026-10-15
 
