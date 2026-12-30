@@ -54,18 +54,9 @@ struct ContentView: View {
                 ContentUnavailableView(settings.t("content.select_section"), systemImage: "sidebar.left")
             }
         }
-        .onAppear {
-            applyAppearance(settings.colorSchemePreference)
-            applyDockVisibility(settings.hideDockIcon)
-        }
+        .background(DockVisibilityTracker(hidesDockIcon: settings.hideDockIcon))
+        .onAppear { applyAppearance(settings.colorSchemePreference) }
         .onChange(of: settings.colorSchemePreference) { _, newValue in applyAppearance(newValue) }
-        .onChange(of: settings.hideDockIcon) { _, newValue in applyDockVisibility(newValue) }
-    }
-
-    /// `.accessory` nasconde l'icona dal Dock (e dal Cmd+Tab) mantenendo l'app attiva
-    /// tramite la barra dei menù; `.regular` la ripristina come app normale.
-    private func applyDockVisibility(_ hidden: Bool) {
-        NSApp.setActivationPolicy(hidden ? .accessory : .regular)
     }
 
     /// `.preferredColorScheme()` da solo non è affidabile su macOS per aggiornare
