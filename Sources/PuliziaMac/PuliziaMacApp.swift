@@ -1,11 +1,22 @@
 import SwiftUI
 
 @main
+@MainActor
 struct PuliziaMacApp: App {
-    @StateObject private var settings = AppSettings()
+    @StateObject private var settings: AppSettings
     @StateObject private var stats = StatsStore()
     @StateObject private var exclusions = ExclusionStore()
     @StateObject private var nav = NavigationState()
+    @StateObject private var monitor: AppMonitor
+
+    init() {
+        let settings = AppSettings()
+        let monitor = AppMonitor(settings: settings)
+        // Parte qui e non da una view: i controlli servono anche con la finestra chiusa.
+        monitor.start()
+        _settings = StateObject(wrappedValue: settings)
+        _monitor = StateObject(wrappedValue: monitor)
+    }
 
     var body: some Scene {
         // `Window` (non `WindowGroup`) gestisce una singola istanza: quando l'icona
@@ -22,6 +33,7 @@ struct PuliziaMacApp: App {
                 .environmentObject(stats)
                 .environmentObject(exclusions)
                 .environmentObject(nav)
+                .environmentObject(monitor)
                 .tint(settings.accentTheme.color)
         }
         .windowResizability(.contentSize)
@@ -36,11 +48,12 @@ struct PuliziaMacApp: App {
 
         // Icona nella barra dei menù: accesso rapido a spazio libero/liberato e alla
         // finestra principale senza doverla tenere aperta o in primo piano.
-        MenuBarExtra("PuliziaMac", systemImage: "wand.and.sparkles") {
+        MenuBarExtra("PuliziaMac", systemImage: monitor.isLowOnSpace ? "exclamationmark.triangle" : "wand.and.sparkles") {
             MenuBarContentView()
                 .environmentObject(settings)
                 .environmentObject(stats)
                 .environmentObject(nav)
+                .environmentObject(monitor)
         }
         .menuBarExtraStyle(.window)
     }

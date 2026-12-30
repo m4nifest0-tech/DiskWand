@@ -15,13 +15,15 @@ struct DuplicateFile: Identifiable, Hashable {
     /// Vero se altri hardlink puntano allo stesso file: eliminare solo questo percorso
     /// non libera spazio.
     let hasOtherHardlinks: Bool
+    let modificationDate: Date?
 
-    init(path: URL, sizeBytes: Int64, storage: StorageID, hasOtherHardlinks: Bool = false) {
+    init(path: URL, sizeBytes: Int64, storage: StorageID, hasOtherHardlinks: Bool = false, modificationDate: Date? = nil) {
         self.id = path
         self.path = path
         self.sizeBytes = sizeBytes
         self.storage = storage
         self.hasOtherHardlinks = hasOtherHardlinks
+        self.modificationDate = modificationDate
     }
 }
 

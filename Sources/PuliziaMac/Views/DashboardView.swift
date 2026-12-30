@@ -19,6 +19,7 @@ struct DashboardView: View {
                 if let exportBanner {
                     exportBannerView(exportBanner)
                 }
+                NoticeBanners(selection: $selection)
                 diskUsageCard
                 freedSpaceCard
                 systemInfoCard

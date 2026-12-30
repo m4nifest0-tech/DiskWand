@@ -4,6 +4,7 @@ import AppKit
 struct SettingsView: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var exclusions: ExclusionStore
+    @EnvironmentObject private var monitor: AppMonitor
 
     var body: some View {
         Form {
@@ -41,8 +42,28 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+
+            Section(settings.t("settings.notices_header")) {
+                Toggle(settings.t("settings.low_space_alert"), isOn: $settings.lowSpaceAlertEnabled)
+                Picker(settings.t("settings.low_space_threshold"), selection: $settings.lowSpaceThresholdGB) {
+                    ForEach(LowSpaceAlert.thresholdChoicesGB, id: \.self) { gigabytes in
+                        Text("\(gigabytes) GB").tag(gigabytes)
+                    }
+                }
+                .disabled(!settings.lowSpaceAlertEnabled)
+                Text(settings.t("settings.low_space_hint"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                Toggle(settings.t("settings.check_app_updates"), isOn: $settings.checksForAppUpdates)
+                Text(settings.t("settings.check_app_updates_hint"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         .formStyle(.grouped)
+        .onChange(of: settings.lowSpaceAlertEnabled) { monitor.checkFreeSpace() }
+        .onChange(of: settings.lowSpaceThresholdGB) { monitor.checkFreeSpace() }
         .navigationTitle(settings.t(AppSection.settings.titleKey))
     }
 

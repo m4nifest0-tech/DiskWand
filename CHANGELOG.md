@@ -7,6 +7,9 @@ segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/).
 
 ### Aggiunte
 - **Interrompi** — le scansioni di File Duplicati ed Esplora Disco si possono interrompere, e si fermano da sole quando si cambia cartella o sezione.
+- **Nuove versioni di PuliziaMac** — Aggiornamenti confronta la versione in uso con l'ultima Release su GitHub, e la segnala anche in Panoramica e nella barra dei menù. Il controllo giornaliero si disattiva dalle Impostazioni; download e installazione restano manuali.
+- **Selezione automatica dei duplicati** — propone le copie da eliminare tenendo la più vecchia o la più recente, e ne lascia sempre almeno una per gruppo. Non elimina nulla da sola. Se selezioni a mano tutte le copie di un file, la conferma lo segnala.
+- **Avviso di spazio in esaurimento** — notifica quando lo spazio libero scende sotto una soglia (20 GB, modificabile o disattivabile dalle Impostazioni).
 
 ### Modificate
 - **File Duplicati più veloce** — i file della stessa dimensione vengono confrontati prima sui primi 64 KB e letti per intero solo se questi coincidono.

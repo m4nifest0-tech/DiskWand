@@ -33,7 +33,8 @@ Serve solo la prima volta. La procedura è descritta anche da
    nome o sinonimo (es. "doppi" trova File Duplicati).
 2. **Barra dei menù** — icona nella barra dei menù con spazio libero/liberato a colpo
    d'occhio e un accesso rapido alla finestra principale (anche direttamente su Pulizia
-   Automatica) senza doverla tenere aperta.
+   Automatica) senza doverla tenere aperta. Un avviso segnala quando lo spazio libero
+   scende sotto la soglia scelta nelle Impostazioni.
 3. **Pulizia Automatica** — esegue la stessa scansione sicura della Cache (più il flush
    della cache DNS di sistema), ma seleziona già tutto tranne il Cestino: basta
    controllare l'elenco e confermare una volta, invece di scegliere categoria per
@@ -50,7 +51,8 @@ Serve solo la prima volta. La procedura è descritta anche da
 6. **File duplicati** — cerca file con contenuto identico (hash SHA256) in cartelle a
    scelta. Gli hardlink allo stesso file non sono considerati duplicati, e i cloni APFS
    (es. creati con "Duplica" nel Finder) sono segnalati, perché eliminarne uno solo non
-   libera spazio.
+   libera spazio. **Selezione automatica** propone le copie da eliminare tenendo la più
+   vecchia o la più recente: ne lascia sempre almeno una per gruppo e non elimina nulla.
 7. **File di grandi dimensioni** — trova i file più pesanti in una o più cartelle a
    scelta, con soglia minima selezionabile (100MB–5GB).
 8. **Esplora Disco** — navigazione del disco cartella per cartella (come
@@ -85,11 +87,13 @@ Serve solo la prima volta. La procedura è descritta anche da
 16. **Aggiornamenti** — controlla e applica aggiornamenti per pacchetti Homebrew e app
     Mac App Store (via `mas-cli`, se installato). Per le altre app non esiste un modo
     generico e affidabile per controllare gli aggiornamenti: va fatto dal menu dell'app
-    stessa.
+    stessa. Segnala anche le nuove versioni di PuliziaMac, leggendo l'ultima Release da
+    GitHub; il download resta manuale.
 17. **Impostazioni** — lingua (Italiano/English, cambia subito tutta l'interfaccia senza
     riavviare), tema (Sistema/Chiaro/Scuro + colore d'accento a scelta tra 8 varianti),
-    cartelle escluse dalle scansioni e possibilità di nascondere l'icona dal Dock
-    (l'app resta accessibile dalla barra dei menù).
+    cartelle escluse dalle scansioni, soglia dell'avviso di spazio in esaurimento,
+    controllo giornaliero delle nuove versioni e possibilità di nascondere l'icona dal
+    Dock (l'app resta accessibile dalla barra dei menù).
 
 Scorciatoie da tastiera: **⌘1**–**⌘9** per passare rapidamente tra le prime nove sezioni
 della sidebar, **⌘,** per le Impostazioni (menù "Vai a").

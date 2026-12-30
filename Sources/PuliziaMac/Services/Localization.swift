@@ -110,6 +110,14 @@ enum Localization {
             it: "Condivide lo spazio su disco con un'altra copia di questo gruppo: lo spazio si libera solo eliminando tutti i cloni.",
             en: "Shares its disk space with another copy in this group: space is freed only by deleting every clone."
         ),
+        "dup.auto_select": Entry(it: "Selezione automatica", en: "Auto-select"),
+        "dup.keep_oldest": Entry(it: "Tieni la copia più vecchia", en: "Keep the oldest copy"),
+        "dup.keep_newest": Entry(it: "Tieni la copia più recente", en: "Keep the newest copy"),
+        "dup.deselect_all": Entry(it: "Deseleziona tutto", en: "Deselect all"),
+        "dup.auto_select_tooltip": Entry(
+            it: "Seleziona le copie in più in base alla data di modifica, lasciandone sempre almeno una per gruppo. Non elimina nulla: controlla la selezione prima di pulire.",
+            en: "Selects the extra copies by modification date, always leaving at least one per group. It deletes nothing: review the selection before cleaning."
+        ),
         "dup.no_duplicates": Entry(it: "Nessun duplicato trovato", en: "No duplicates found"),
 
         // MARK: Uninstaller
@@ -150,6 +158,15 @@ enum Localization {
             en: "Installation failed. Try from Terminal with: brew install mas"
         ),
         "updates.update_button": Entry(it: "Aggiorna", en: "Update"),
+
+        // MARK: Avvisi e versione di PuliziaMac
+        "lowspace.title": Entry(it: "Spazio su disco in esaurimento", en: "Low disk space"),
+        "appupdate.available": Entry(it: "Nuova versione disponibile", en: "New version available"),
+        "appupdate.up_to_date": Entry(it: "È l'ultima versione", en: "This is the latest version"),
+        "appupdate.unknown_version": Entry(it: "Versione in uso non riconosciuta. Ultima disponibile:", en: "Current version not recognized. Latest available:"),
+        "appupdate.not_checked": Entry(it: "Aggiornamenti non ancora controllati", en: "Updates not checked yet"),
+        "appupdate.failed": Entry(it: "Impossibile controllare le nuove versioni su GitHub", en: "Couldn't check for new versions on GitHub"),
+        "appupdate.open_release": Entry(it: "Apri pagina di download", en: "Open download page"),
 
         // MARK: Barra dei menù
         "menubar.open_app": Entry(it: "Apri PuliziaMac", en: "Open PuliziaMac"),
@@ -338,6 +355,19 @@ enum Localization {
         "settings.hide_dock_icon_hint": Entry(
             it: "L'app resta attiva ed accessibile dalla barra dei menù in alto. Puoi riaprire la finestra in ogni momento da lì.",
             en: "The app stays running and accessible from the menu bar above. You can reopen the window from there at any time."
+        ),
+
+        "settings.notices_header": Entry(it: "Avvisi", en: "Alerts"),
+        "settings.low_space_alert": Entry(it: "Avvisa quando lo spazio libero è poco", en: "Alert when free space is low"),
+        "settings.low_space_threshold": Entry(it: "Soglia di spazio libero", en: "Free space threshold"),
+        "settings.low_space_hint": Entry(
+            it: "Controllo ogni 10 minuti, finché PuliziaMac è aperta anche solo nella barra dei menù. Al primo avviso macOS chiede il permesso per le notifiche.",
+            en: "Checked every 10 minutes while PuliziaMac is open, even just in the menu bar. On the first alert, macOS asks for permission to send notifications."
+        ),
+        "settings.check_app_updates": Entry(it: "Controlla ogni giorno le nuove versioni di PuliziaMac", en: "Check daily for new PuliziaMac versions"),
+        "settings.check_app_updates_hint": Entry(
+            it: "Legge l'ultima Release da GitHub, senza inviare dati sul Mac. Il download resta manuale.",
+            en: "Reads the latest Release from GitHub, without sending data about your Mac. Downloading stays manual."
         ),
 
         // MARK: Colori accento

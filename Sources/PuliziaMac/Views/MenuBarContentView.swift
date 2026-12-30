@@ -8,6 +8,8 @@ struct MenuBarContentView: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var stats: StatsStore
     @EnvironmentObject private var nav: NavigationState
+    @EnvironmentObject private var monitor: AppMonitor
+    @Environment(\.openURL) private var openURL
     @Environment(\.openWindow) private var openWindow
 
     @State private var disk: DiskOverview?
@@ -20,6 +22,7 @@ struct MenuBarContentView: View {
                     Spacer()
                     Text(disk.freeBytes.formattedFileSize).monospacedDigit()
                 }
+                .foregroundStyle(monitor.isLowOnSpace ? Color.orange : Color.primary)
                 HStack {
                     Label(settings.t("dashboard.used"), systemImage: "chart.pie")
                     Spacer()
@@ -34,6 +37,12 @@ struct MenuBarContentView: View {
             }
 
             Divider()
+
+            if let version = monitor.availableUpdate {
+                MenuRow(title: "\(settings.t("appupdate.available")): \(version)", systemImage: "arrow.down.circle") {
+                    openURL(AppUpdateChecker.releasesPage)
+                }
+            }
 
             MenuRow(title: settings.t("menubar.open_smart_clean"), systemImage: "wand.and.sparkles") {
                 open(.smartClean)
@@ -51,7 +60,10 @@ struct MenuBarContentView: View {
         }
         .padding(14)
         .frame(width: 260)
-        .onAppear { disk = DiskOverview.current() }
+        .onAppear {
+            disk = DiskOverview.current()
+            monitor.checkFreeSpace()
+        }
     }
 
     private func open(_ section: AppSection) {

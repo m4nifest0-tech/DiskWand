@@ -26,6 +26,16 @@ struct DuplicateFinderView: View {
             : "Move \(selection.count) files (\(selectedSize.formattedFileSize)) to the Trash?"
     }
 
+    private var groupsLosingEveryCopy: Int {
+        DuplicateSelection.groupsLosingEveryCopy(groups, selection: selection)
+    }
+
+    private var losingEveryCopyText: String {
+        settings.language == .italian
+            ? "Attenzione: gruppi di cui hai selezionato tutte le copie: \(groupsLosingEveryCopy). Di quei file non ne resterà nessuna."
+            : "Warning: groups with every copy selected: \(groupsLosingEveryCopy). No copy of those files will be left."
+    }
+
     private var failuresText: String {
         settings.language == .italian
             ? "Non è stato possibile spostare \(lastFailures.count) elementi nel Cestino."
@@ -63,6 +73,10 @@ struct DuplicateFinderView: View {
         ) {
             Button(settings.t("common.move_to_trash"), role: .destructive) { cleanSelected() }
             Button(settings.t("common.cancel"), role: .cancel) {}
+        } message: {
+            if groupsLosingEveryCopy > 0 {
+                Text(losingEveryCopyText)
+            }
         }
     }
 
@@ -100,6 +114,8 @@ struct DuplicateFinderView: View {
                 Button(settings.t("common.stop")) { stopScan() }
             }
 
+            autoSelectMenu
+
             Spacer()
 
             if !selection.isEmpty {
@@ -114,6 +130,24 @@ struct DuplicateFinderView: View {
             }
             .disabled(selection.isEmpty)
         }
+    }
+
+    /// Cambia solo la selezione: non elimina nulla.
+    private var autoSelectMenu: some View {
+        Menu(settings.t("dup.auto_select")) {
+            Button(settings.t("dup.keep_oldest")) { propose(.keepOldest) }
+            Button(settings.t("dup.keep_newest")) { propose(.keepNewest) }
+            Divider()
+            Button(settings.t("dup.deselect_all")) { selection.removeAll() }
+                .disabled(selection.isEmpty)
+        }
+        .fixedSize()
+        .disabled(isScanning || groups.isEmpty)
+        .help(settings.t("dup.auto_select_tooltip"))
+    }
+
+    private func propose(_ strategy: DuplicateSelection.Strategy) {
+        selection = DuplicateSelection.proposal(for: groups, strategy: strategy)
     }
 
     @ViewBuilder
@@ -178,6 +212,11 @@ struct DuplicateFinderView: View {
             }
 
             Spacer()
+            if let date = file.modificationDate {
+                Text(date, format: .dateTime.day().month().year())
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             SizeBadge(bytes: file.sizeBytes)
 
             QuickLookButton(url: file.path)

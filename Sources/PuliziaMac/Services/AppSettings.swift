@@ -19,6 +19,18 @@ final class AppSettings: ObservableObject {
         didSet { defaults.set(hideDockIcon, forKey: Keys.hideDockIcon) }
     }
 
+    /// Avviso quando lo spazio libero scende sotto `lowSpaceThresholdGB`.
+    @Published var lowSpaceAlertEnabled: Bool {
+        didSet { defaults.set(lowSpaceAlertEnabled, forKey: Keys.lowSpaceAlertEnabled) }
+    }
+    @Published var lowSpaceThresholdGB: Int {
+        didSet { defaults.set(lowSpaceThresholdGB, forKey: Keys.lowSpaceThresholdGB) }
+    }
+    /// Controllo giornaliero delle nuove versioni di PuliziaMac su GitHub.
+    @Published var checksForAppUpdates: Bool {
+        didSet { defaults.set(checksForAppUpdates, forKey: Keys.checksForAppUpdates) }
+    }
+
     private let defaults: UserDefaults
 
     private enum Keys {
@@ -26,6 +38,9 @@ final class AppSettings: ObservableObject {
         static let colorScheme = "appColorScheme"
         static let accentTheme = "appAccentTheme"
         static let hideDockIcon = "appHideDockIcon"
+        static let lowSpaceAlertEnabled = "lowSpaceAlertEnabled"
+        static let lowSpaceThresholdGB = "lowSpaceThresholdGB"
+        static let checksForAppUpdates = "appUpdateAutomaticCheck"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -34,6 +49,10 @@ final class AppSettings: ObservableObject {
         colorSchemePreference = defaults.string(forKey: Keys.colorScheme).flatMap(ColorSchemePreference.init(rawValue:)) ?? .system
         accentTheme = defaults.string(forKey: Keys.accentTheme).flatMap(AccentTheme.init(rawValue:)) ?? .blue
         hideDockIcon = defaults.bool(forKey: Keys.hideDockIcon)
+        lowSpaceAlertEnabled = defaults.object(forKey: Keys.lowSpaceAlertEnabled) as? Bool ?? true
+        let threshold = defaults.integer(forKey: Keys.lowSpaceThresholdGB)
+        lowSpaceThresholdGB = LowSpaceAlert.thresholdChoicesGB.contains(threshold) ? threshold : LowSpaceAlert.defaultThresholdGB
+        checksForAppUpdates = defaults.object(forKey: Keys.checksForAppUpdates) as? Bool ?? true
     }
 
     func t(_ key: String) -> String {
