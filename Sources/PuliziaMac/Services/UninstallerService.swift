@@ -86,7 +86,7 @@ enum UninstallerService {
                 scriptLines.append("mv -f \(quotedSource) \(quotedDestination)")
             }
 
-            let result = ElevatedShell.run(scriptLines)
+            let result = await ElevatedShell.run(scriptLines)
             if result.success {
                 // Lo spostamento via `mv` non passa da `TrashService`: lo registriamo qui,
                 // altrimenti lo svuotamento conterebbe di nuovo lo stesso spazio.
