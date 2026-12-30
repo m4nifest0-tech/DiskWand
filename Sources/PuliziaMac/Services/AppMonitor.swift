@@ -92,7 +92,7 @@ final class AppMonitor: ObservableObject {
     }
 
     /// Un ultimo controllo nel futuro (orologio corretto all'indietro) non blocca i successivi.
-    nonisolated static func isUpdateCheckDue(last: Date?, now: Date) -> Bool {
+    static func isUpdateCheckDue(last: Date?, now: Date) -> Bool {
         guard let last, last <= now else { return true }
         return now.timeIntervalSince(last) >= updateCheckInterval
     }
