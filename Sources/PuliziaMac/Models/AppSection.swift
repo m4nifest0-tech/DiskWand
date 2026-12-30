@@ -9,6 +9,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
     case duplicateFinder
     case largeFiles
     case diskExplorer
+    case storage
     case systemData
     case diskHealth
     case memoryCleaner
@@ -32,6 +33,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         case .duplicateFinder: return "sidebar.duplicateFinder"
         case .largeFiles: return "sidebar.largeFiles"
         case .diskExplorer: return "sidebar.diskExplorer"
+        case .storage: return "sidebar.storage"
         case .systemData: return "sidebar.systemData"
         case .diskHealth: return "sidebar.diskHealth"
         case .memoryCleaner: return "sidebar.memoryCleaner"
@@ -54,6 +56,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         case .duplicateFinder: return "doc.on.doc"
         case .largeFiles: return "doc.badge.plus"
         case .diskExplorer: return "externaldrive"
+        case .storage: return "shippingbox"
         case .systemData: return "internaldrive.fill"
         case .diskHealth: return "heart.text.square"
         case .memoryCleaner: return "memorychip"
@@ -86,10 +89,11 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         case .duplicateFinder: return ["duplicati", "doppi", "duplicate", "copie", "copies"]
         case .largeFiles: return ["grandi", "pesanti", "large", "big", "file"]
         case .diskExplorer: return ["esplora", "disco", "explorer", "treemap", "mappa", "grafica"]
+        case .storage: return ["nascosto", "hidden", "backup", "iphone", "ipad", "xcode", "simulatori", "simulators", "docker", "gradle", "messaggi", "messages"]
         case .systemData: return ["dati di sistema", "system data", "snapshot", "apfs", "spotlight", "quicklook", "coresimulator", "simulatore"]
         case .diskHealth: return ["salute", "ssd", "health", "smart", "nvme", "temperatura", "tbw", "usura", "batteria disco"]
         case .memoryCleaner: return ["memoria", "ram", "memory", "purge", "attiva", "inattiva", "compressa"]
-        case .browserCleaner: return ["browser", "safari", "chrome", "brave", "firefox", "edge", "navigazione", "web"]
+        case .browserCleaner: return ["browser", "safari", "chrome", "brave", "firefox", "edge", "navigazione", "web", "privacy", "cookie", "cronologia", "history"]
         case .mailAttachments: return ["mail", "posta", "allegati", "attachments", "email"]
         case .uninstaller: return ["disinstalla", "rimuovi", "uninstall", "remove", "elimina"]
         case .loginItems: return ["avvio", "login", "startup", "agenti", "launchagents"]

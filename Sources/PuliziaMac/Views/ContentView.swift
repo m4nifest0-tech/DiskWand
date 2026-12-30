@@ -30,6 +30,8 @@ struct ContentView: View {
                 LargeFilesView()
             case .diskExplorer:
                 DiskExplorerView()
+            case .storage:
+                StorageView()
             case .systemData:
                 SystemDataView()
             case .diskHealth:

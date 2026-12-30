@@ -19,6 +19,16 @@ final class AppSettings: ObservableObject {
         didSet { defaults.set(hideDockIcon, forKey: Keys.hideDockIcon) }
     }
 
+    /// Dati personali, disattivati di default: finché restano `false` i backup di iPhone,
+    /// Mail e Messaggi (Spazio Nascosto) non vengono analizzati.
+    @Published var scanPersonalData: Bool {
+        didSet { defaults.set(scanPersonalData, forKey: Keys.scanPersonalData) }
+    }
+    /// Come sopra, per cronologia e cookie dei browser.
+    @Published var browserPrivacyEnabled: Bool {
+        didSet { defaults.set(browserPrivacyEnabled, forKey: Keys.browserPrivacy) }
+    }
+
     private let defaults: UserDefaults
 
     private enum Keys {
@@ -26,6 +36,8 @@ final class AppSettings: ObservableObject {
         static let colorScheme = "appColorScheme"
         static let accentTheme = "appAccentTheme"
         static let hideDockIcon = "appHideDockIcon"
+        static let scanPersonalData = "storageScanPersonalData"
+        static let browserPrivacy = "browserPrivacyEnabled"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -34,6 +46,8 @@ final class AppSettings: ObservableObject {
         colorSchemePreference = defaults.string(forKey: Keys.colorScheme).flatMap(ColorSchemePreference.init(rawValue:)) ?? .system
         accentTheme = defaults.string(forKey: Keys.accentTheme).flatMap(AccentTheme.init(rawValue:)) ?? .blue
         hideDockIcon = defaults.bool(forKey: Keys.hideDockIcon)
+        scanPersonalData = defaults.bool(forKey: Keys.scanPersonalData)
+        browserPrivacyEnabled = defaults.bool(forKey: Keys.browserPrivacy)
     }
 
     func t(_ key: String) -> String {

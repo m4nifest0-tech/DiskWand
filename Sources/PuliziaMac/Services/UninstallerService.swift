@@ -11,11 +11,14 @@ enum UninstallerService {
         var paths: [URL] = []
         let library = home.appendingPathComponent("Library")
 
-        paths.append(library.appendingPathComponent("Application Support/\(appName)"))
-        paths.append(library.appendingPathComponent("Caches/\(appName)"))
-        paths.append(library.appendingPathComponent("Logs/\(appName)"))
+        // Un nome vuoto indicherebbe l'intera cartella (es. tutta `Caches`).
+        if LeftoverFinder.isSafeComponent(appName) {
+            paths.append(library.appendingPathComponent("Application Support/\(appName)"))
+            paths.append(library.appendingPathComponent("Caches/\(appName)"))
+            paths.append(library.appendingPathComponent("Logs/\(appName)"))
+        }
 
-        if let bundleIdentifier {
+        if let bundleIdentifier, LeftoverFinder.isSafeComponent(bundleIdentifier) {
             paths.append(library.appendingPathComponent("Application Support/\(bundleIdentifier)"))
             paths.append(library.appendingPathComponent("Caches/\(bundleIdentifier)"))
             paths.append(library.appendingPathComponent("Preferences/\(bundleIdentifier).plist"))
@@ -24,36 +27,90 @@ enum UninstallerService {
             paths.append(library.appendingPathComponent("HTTPStorages/\(bundleIdentifier)"))
             paths.append(library.appendingPathComponent("WebKit/\(bundleIdentifier)"))
             paths.append(library.appendingPathComponent("LaunchAgents/\(bundleIdentifier).plist"))
+            paths.append(library.appendingPathComponent("Application Scripts/\(bundleIdentifier)"))
+            paths.append(library.appendingPathComponent("Cookies/\(bundleIdentifier).binarycookies"))
+            paths.append(library.appendingPathComponent("HTTPStorages/\(bundleIdentifier).binarycookies"))
         }
 
         return paths
     }
 
-    static func findLeftovers(for app: AppBundleInfo) async -> [LeftoverFile] {
-        let home = FileManager.default.homeDirectoryForCurrentUser
-        let candidates = candidatePaths(bundleIdentifier: app.bundleIdentifier, appName: app.name, home: home)
-        let fm = FileManager.default
+    /// Cerca i residui di `app`. `installedApps` serve a non attribuirle file di altre app
+    /// e a riconoscere una seconda copia della stessa app, che userebbe gli stessi residui.
+    static func candidate(for app: AppBundleInfo, installedApps: [AppBundleInfo]) async -> UninstallCandidate {
+        let others = installedApps.filter { $0.bundleURL != app.bundleURL }
+        let identity = LeftoverFinder.Identity(
+            bundleIdentifier: app.bundleIdentifier,
+            appName: app.name,
+            bundleURL: app.bundleURL,
+            helperLabels: privilegedHelperLabels(of: app.bundleURL),
+            appGroups: await appGroups(of: app.bundleURL)
+        )
+        let finder = LeftoverFinder()
+        var candidates = finder.candidates(for: identity, otherBundleIdentifiers: Set(others.compactMap(\.bundleIdentifier)))
 
-        var leftovers: [LeftoverFile] = []
-        await withTaskGroup(of: LeftoverFile?.self) { group in
-            for path in candidates {
-                group.addTask {
-                    var isDir: ObjCBool = false
-                    guard fm.fileExists(atPath: path.path, isDirectory: &isDir) else { return nil }
-                    let size: Int64
-                    if isDir.boolValue {
-                        size = (try? FileSizeScanner.size(ofDirectory: path)) ?? 0
-                    } else {
-                        size = (try? FileSizeScanner.size(ofFile: path)) ?? 0
-                    }
-                    return LeftoverFile(path: path, sizeBytes: size)
-                }
-            }
-            for await leftover in group {
-                if let leftover { leftovers.append(leftover) }
+        let receipts = await PackageReceipts.owners(of: app.bundleURL).filter { !$0.hasPrefix("com.apple.") }
+        candidates += await PackageReceipts.relatedPaths(receipts: receipts, bundle: app.bundleURL)
+            .map { LeftoverFinder.Candidate(path: $0, confidence: .receipt) }
+
+        let removable = LeftoverFinder.deduplicated(candidates).filter { finder.isRemovable($0.path) }
+        let leftovers = (try? await BoundedConcurrency.map(removable) { candidate -> LeftoverFile? in
+            guard FileManager.default.fileExists(atPath: candidate.path.path) else { return nil }
+            let size = (try? FileSizeScanner.size(of: candidate.path)) ?? 0
+            return LeftoverFile(path: candidate.path, sizeBytes: size, confidence: candidate.confidence)
+        }) ?? []
+
+        return UninstallCandidate(
+            app: app,
+            leftovers: leftovers.compactMap { $0 }.sorted { ($0.sizeBytes, $1.path.path) > ($1.sizeBytes, $0.path.path) },
+            receipts: receipts,
+            hasOtherCopy: app.bundleIdentifier != nil && others.contains { $0.bundleIdentifier == app.bundleIdentifier }
+        )
+    }
+
+    private static func privilegedHelperLabels(of bundle: URL) -> [String] {
+        let info = Bundle(url: bundle)?.infoDictionary?["SMPrivilegedExecutables"] as? [String: Any]
+        return info.map { Array($0.keys) } ?? []
+    }
+
+    private static func appGroups(of bundle: URL) async -> [String] {
+        guard let output = await ProcessRunner.successfulOutput(
+            "/usr/bin/codesign", ["-d", "--entitlements", "-", "--xml", bundle.path], timeout: 30
+        ) else { return [] }
+        return parseAppGroups(output)
+    }
+
+    static func parseAppGroups(_ entitlements: String) -> [String] {
+        let data = Data(entitlements.trimmingCharacters(in: CharacterSet(charactersIn: "\0\n ")).utf8)
+        let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any]
+        return plist?["com.apple.security.application-groups"] as? [String] ?? []
+    }
+
+    enum UninstallError: LocalizedError {
+        case notALeftover
+
+        var errorDescription: String? {
+            Localization.string("uninstall.not_a_leftover", language: AppLanguage.current)
+        }
+    }
+
+    /// Ferma gli agenti dell'utente i cui file stanno per essere rimossi, e ritorna le
+    /// righe che fermano i servizi di sistema, da eseguire come amministratore.
+    private static func stopServices(definedBy paths: [URL]) async -> [String] {
+        var daemonCommands: [String] = []
+        for path in paths where path.pathExtension == "plist" {
+            guard let job = LaunchdJob(contentsOf: path) else { continue }
+            switch path.deletingLastPathComponent().lastPathComponent {
+            case "LaunchAgents":
+                _ = await ProcessRunner.successfulOutput("/bin/launchctl", ["bootout", "gui/\(getuid())/\(job.label)"], timeout: 30, cancellable: false)
+            case "LaunchDaemons":
+                // `|| true`: un servizio già fermo non deve bloccare la rimozione.
+                daemonCommands.append("/bin/launchctl bootout \(ElevatedShell.shellQuoted("system/" + job.label)) || true")
+            default:
+                break
             }
         }
-        return leftovers.sorted { $0.sizeBytes > $1.sizeBytes }
+        return daemonCommands
     }
 
     /// Disinstalla l'app: sposta nel Cestino il bundle .app e tutti i residui indicati.
@@ -64,8 +121,14 @@ enum UninstallerService {
     /// In quel caso ritentiamo con privilegi di amministratore solo i percorsi falliti.
     static func uninstall(_ candidate: UninstallCandidate, removingLeftovers leftoverPaths: [URL]) async -> [TrashService.Failure] {
         await Task.detached(priority: .userInitiated) {
-            let allPaths = [candidate.app.bundleURL] + leftoverPaths
-            let failures = TrashService.moveToTrash(allPaths)
+            let finder = LeftoverFinder()
+            let refused = leftoverPaths.filter { !finder.isRemovable($0) }
+                .map { TrashService.Failure(path: $0, underlyingError: UninstallError.notALeftover) }
+            let removable = leftoverPaths.filter(finder.isRemovable)
+            let daemonStopCommands = await stopServices(definedBy: removable)
+
+            let allPaths = [candidate.app.bundleURL] + removable
+            let failures = refused + TrashService.moveToTrash(allPaths)
             guard !failures.isEmpty else { return [] }
 
             let permissionFailures = failures.filter { UniversalAppThinner.isPermissionError($0.underlyingError) }
@@ -74,6 +137,7 @@ enum UninstallerService {
             let trashDir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash")
             let inodes = permissionFailures.map { TrashLedger.inode(of: $0.path) }
             var scriptLines = ["mkdir -p \(ElevatedShell.shellQuoted(trashDir.path))"]
+            scriptLines += daemonStopCommands
             var destinations: [URL] = []
             for failure in permissionFailures {
                 let destination = TrashService.freeTrashURL(for: failure.path, avoiding: destinations, in: trashDir)

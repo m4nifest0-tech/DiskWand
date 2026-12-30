@@ -69,13 +69,18 @@ You only need to do this once. Apple also
 11. **Memory**: RAM overview (wired/active/compressed/inactive/free) with a usage ring, and
     a "Free Inactive Memory" action (`purge`, requires administrator privileges; the effect
     depends on what can actually be reused at that moment).
-12. **Browsers**: Safari, Chrome, Brave, Firefox and Edge caches (only the
-    `~/Library/Caches/...` folders that the browser can recreate by itself, never history,
-    cookies, passwords or bookmarks).
+12. **Browsers**: Safari, Chrome, Brave, Firefox and Edge caches (only the folders that the
+    browser can recreate by itself). An optional privacy panel, **off by default**, also
+    lists browsing history and cookies for each profile and moves the ones you pick to the
+    Trash, only while the browser is closed. Firefox history is not included because it
+    shares a file with bookmarks. Passwords and bookmarks are never touched.
 13. **Mail Attachments**: cache of attachments downloaded or opened in Mail.app (not the
     actual attachments in the message database: removing this cache does not delete email).
 14. **Uninstaller**: removes an app and its known leftover files (preferences, caches,
-    application support, logs, saved state, containers). If the app is owned by root, which
+    application support, logs, saved state, containers). It also finds group containers,
+    launch agents and daemons, privileged helpers, files in `/Library` and files installed
+    by the same `.pkg`: these may be shared with other apps or users, so they are labeled
+    and never preselected. If the app is owned by root, which
     is common for Mac App Store apps, it retries with administrator privileges.
 15. **Login Items**: lists launch agents (user and system LaunchAgents) and lets you disable
     them. It does not cover the classic "Login Items" in System Settings, which use an
@@ -94,6 +99,11 @@ You only need to do this once. Apple also
 19. **Dry Run**: every section that cleans a selection of files has a button that shows what
     would be moved to the Trash or permanently deleted, without touching anything, and
     exports the list as CSV or JSON.
+20. **Hidden Space**: large data the other sections do not touch, such as iPhone and iPad
+    backups, Xcode device support and simulators, and package manager caches (Gradle, Maven,
+    Cargo, pnpm and others). Docker, OrbStack, Colima, Mail and Messages are reported but
+    never modified. Nothing is preselected, and personal data (backups, Mail, Messages) is
+    scanned only if you turn it on.
 
 Keyboard shortcuts: **⌘1**–**⌘9** open, in order, Overview, Smart Clean, Cache & Temp Files,
 Intel Apps on ARM, Duplicate Files, Large Files, Disk Explorer, Mail Attachments and
@@ -107,7 +117,9 @@ These actions **cannot be undone** from the Trash:
 
 - emptying the Trash;
 - deleting local APFS snapshots;
-- removing the Intel part of a universal app.
+- removing the Intel part of a universal app;
+- deleting Xcode simulators;
+- deleting an app's installation receipts (optional, off by default).
 
 Keep an up-to-date backup and review the list before confirming.
 

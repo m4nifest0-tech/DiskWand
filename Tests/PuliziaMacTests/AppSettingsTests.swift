@@ -16,6 +16,16 @@ struct AppSettingsTests {
         #expect(settings.hideDockIcon == false)
     }
 
+    @Test func personalDataIsOffUntilEnabled() {
+        let defaults = freshDefaults()
+        let settings = AppSettings(defaults: defaults)
+        #expect(!settings.scanPersonalData)
+        #expect(!settings.browserPrivacyEnabled)
+        settings.browserPrivacyEnabled = true
+        #expect(AppSettings(defaults: defaults).browserPrivacyEnabled)
+        #expect(!AppSettings(defaults: defaults).scanPersonalData)
+    }
+
     @Test func persistsChangesAcrossInstances() {
         let defaults = freshDefaults()
         let first = AppSettings(defaults: defaults)

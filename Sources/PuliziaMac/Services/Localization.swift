@@ -19,6 +19,7 @@ enum Localization {
         "sidebar.dashboard": Entry(it: "Panoramica", en: "Overview"),
         "sidebar.smartClean": Entry(it: "Pulizia Automatica", en: "Smart Clean"),
         "sidebar.diskExplorer": Entry(it: "Esplora Disco", en: "Disk Explorer"),
+        "sidebar.storage": Entry(it: "Spazio Nascosto", en: "Hidden Space"),
         "sidebar.systemData": Entry(it: "Dati di Sistema", en: "System Data"),
         "sidebar.diskHealth": Entry(it: "Salute SSD", en: "SSD Health"),
         "sidebar.memoryCleaner": Entry(it: "Memoria", en: "Memory"),
@@ -158,6 +159,39 @@ enum Localization {
         "uninstall.confirm_message": Entry(
             it: "Alcune app (soprattutto quelle del Mac App Store) sono di proprietà di root: se serve, macOS chiederà la password di amministratore per completare la rimozione.",
             en: "Some apps (especially Mac App Store ones) are owned by root: if needed, macOS will ask for the administrator password to complete the removal."
+        ),
+
+        "uninstall.confidence.shared": Entry(
+            it: "Contenitore di gruppo: può essere usato anche da altre app dello stesso sviluppatore",
+            en: "Group container: other apps from the same developer may use it too"
+        ),
+        "uninstall.confidence.system": Entry(
+            it: "In /Library: riguarda tutti gli utenti e può richiedere la password",
+            en: "In /Library: affects every user and may require the password"
+        ),
+        "uninstall.confidence.possible": Entry(
+            it: "Nome simile: verifica che appartenga a questa app",
+            en: "Similar name: check that it belongs to this app"
+        ),
+        "uninstall.confidence.receipt": Entry(
+            it: "Installato dallo stesso pacchetto .pkg dell'app",
+            en: "Installed by the same .pkg package as the app"
+        ),
+        "uninstall.review_hint": Entry(
+            it: "Sono già selezionati solo i residui certi. Quelli con una nota vanno controllati e scelti a mano.",
+            en: "Only certain leftovers are preselected. Review the ones with a note and pick them by hand."
+        ),
+        "uninstall.other_copy": Entry(
+            it: "È installata un'altra copia di questa app, che usa gli stessi file: nessun residuo è preselezionato.",
+            en: "Another copy of this app is installed and uses the same files: no leftovers are preselected."
+        ),
+        "uninstall.not_a_leftover": Entry(
+            it: "Percorso non riconosciuto come residuo: non è stato toccato.",
+            en: "Path not recognized as a leftover: it was left untouched."
+        ),
+        "uninstall.forget_failed": Entry(
+            it: "App rimossa, ma le ricevute di installazione non sono state eliminate.",
+            en: "App removed, but its installation receipts couldn't be deleted."
         ),
 
         // MARK: Update Manager
@@ -339,6 +373,129 @@ enum Localization {
             en: "Cache of the installed browsers (not history, cookies, passwords, or bookmarks: only the folders the browser itself can recreate)."
         ),
         "browser.empty": Entry(it: "Nessun browser con cache trovato", en: "No browser cache found"),
+
+        "browser.privacy.toggle": Entry(
+            it: "Privacy: mostra cronologia e cookie",
+            en: "Privacy: show history and cookies"
+        ),
+        "browser.privacy.explanation": Entry(
+            it: "Disattivata di default. Password, preferiti e schede non vengono mai toccati. La cronologia di Firefox non è inclusa perché sta nello stesso file dei segnalibri: cancellala da Firefox.",
+            en: "Off by default. Passwords, bookmarks and tabs are never touched. Firefox history isn't included because it shares a file with bookmarks: clear it from Firefox."
+        ),
+        "browser.privacy.history": Entry(
+            it: "Cronologia",
+            en: "History"
+        ),
+        "browser.privacy.cookies": Entry(
+            it: "Cookie",
+            en: "Cookies"
+        ),
+        "browser.privacy.running": Entry(
+            it: "Aperto: chiudilo per continuare",
+            en: "Open: quit it to continue"
+        ),
+        "browser.privacy.empty": Entry(
+            it: "Nessuna cronologia o cookie trovati",
+            en: "No history or cookies found"
+        ),
+        "browser.privacy.confirm_message": Entry(
+            it: "Senza cookie dovrai accedere di nuovo ai siti. I dati restano nel Cestino finché non lo svuoti. Se la sincronizzazione è attiva (iCloud, Google…), la cronologia può tornare dal cloud: in quel caso cancellala dal browser.",
+            en: "Without cookies you'll have to sign in to websites again. The data stays in the Trash until you empty it. If sync is on (iCloud, Google…), history may come back from the cloud: in that case clear it from the browser."
+        ),
+
+        // MARK: Spazio nascosto
+        "storage.explanation": Entry(
+            it: "Dati voluminosi che le altre sezioni non toccano. Niente è preselezionato: scegli tu cosa rimuovere.",
+            en: "Large data the other sections don't touch. Nothing is preselected: you choose what to remove."
+        ),
+        "storage.personal_toggle": Entry(
+            it: "Analizza anche i dati personali",
+            en: "Also scan personal data"
+        ),
+        "storage.personal_hint": Entry(
+            it: "Backup di iPhone e iPad, Mail e Messaggi. Disattivato di default.",
+            en: "iPhone and iPad backups, Mail and Messages. Off by default."
+        ),
+        "storage.empty": Entry(
+            it: "Nessun dato voluminoso trovato",
+            en: "No large data found"
+        ),
+        "storage.remove_selected": Entry(
+            it: "Rimuovi selezionati",
+            en: "Remove Selected"
+        ),
+        "storage.remove_button": Entry(
+            it: "Rimuovi",
+            en: "Remove"
+        ),
+        "storage.report_only": Entry(
+            it: "Solo segnalazione: PuliziaMac non modifica questi file",
+            en: "Report only: PuliziaMac doesn't change these files"
+        ),
+        "storage.confirm_backup": Entry(
+            it: "Un backup rimosso non serve più a ripristinare il dispositivo: verifica di averne un altro, per esempio su iCloud.",
+            en: "A removed backup can no longer restore the device: make sure you have another one, for example on iCloud."
+        ),
+        "storage.confirm_trash": Entry(
+            it: "Gli altri elementi vengono spostati nel Cestino: lo spazio si libera quando lo svuoti.",
+            en: "Other items are moved to the Trash: space is freed when you empty it."
+        ),
+        "storage.simulator_failed": Entry(
+            it: "Il simulatore non è stato eliminato: chiudi Xcode e Simulator e riprova.",
+            en: "The simulator wasn't deleted: quit Xcode and Simulator and try again."
+        ),
+        "storage.messages_title": Entry(
+            it: "Allegati di Messaggi",
+            en: "Messages attachments"
+        ),
+        "storage.group.iosBackups": Entry(
+            it: "Backup di iPhone e iPad",
+            en: "iPhone and iPad Backups"
+        ),
+        "storage.group.deviceSupport": Entry(
+            it: "Supporto dispositivi di Xcode",
+            en: "Xcode Device Support"
+        ),
+        "storage.group.simulators": Entry(
+            it: "Simulatori di Xcode",
+            en: "Xcode Simulators"
+        ),
+        "storage.group.developerCaches": Entry(
+            it: "Cache dei gestori di pacchetti",
+            en: "Package Manager Caches"
+        ),
+        "storage.group.containers": Entry(
+            it: "Docker e macchine virtuali",
+            en: "Docker and Virtual Machines"
+        ),
+        "storage.group.messaging": Entry(
+            it: "Mail e Messaggi",
+            en: "Mail and Messages"
+        ),
+        "storage.note.iosBackups": Entry(
+            it: "Possono essere l'unica copia dei dati del dispositivo.",
+            en: "They may be the only copy of the device's data."
+        ),
+        "storage.note.deviceSupport": Entry(
+            it: "Xcode li ricrea quando colleghi un dispositivo con quella versione di sistema.",
+            en: "Xcode recreates them when you connect a device running that system version."
+        ),
+        "storage.note.simulators": Entry(
+            it: "App e dati nei simulatori vengono eliminati definitivamente. ⚠︎ indica un runtime non più installato.",
+            en: "Apps and data in simulators are permanently deleted. ⚠︎ marks a runtime that is no longer installed."
+        ),
+        "storage.note.developerCaches": Entry(
+            it: "I pacchetti vengono riscaricati quando servono. Il repository Maven può contenere anche artefatti installati solo in locale.",
+            en: "Packages are downloaded again when needed. The Maven repository may also hold artifacts installed only locally."
+        ),
+        "storage.note.containers": Entry(
+            it: "Solo segnalazione: contengono immagini, container e volumi. Per Docker usa \"docker system prune\" dal Terminale.",
+            en: "Report only: they hold images, containers and volumes. For Docker, use \"docker system prune\" in Terminal."
+        ),
+        "storage.note.messaging": Entry(
+            it: "Solo segnalazione: elimina messaggi e allegati dalle rispettive app, per non danneggiare gli archivi.",
+            en: "Report only: delete messages and attachments from their own apps, so the archives aren't damaged."
+        ),
 
         // MARK: File di grandi dimensioni
         "largefiles.threshold_header": Entry(it: "Dimensione minima", en: "Minimum size"),

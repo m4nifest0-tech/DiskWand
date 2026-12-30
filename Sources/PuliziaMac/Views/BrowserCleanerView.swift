@@ -50,6 +50,8 @@ struct BrowserCleanerView: View {
 
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            BrowserPrivacySection()
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
