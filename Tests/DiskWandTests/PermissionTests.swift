@@ -71,7 +71,8 @@ struct PermissionTests {
                 // Compila soltanto: non esegue nulla e non chiede password.
                 var error: NSDictionary?
                 let script = try #require(NSAppleScript(source: source))
-                #expect(script.compileAndReturnError(&error), "\(String(describing: error))")
+                let compiled = script.compileAndReturnError(&error)
+                #expect(compiled, "\(String(describing: error))")
             }
         }
     }
