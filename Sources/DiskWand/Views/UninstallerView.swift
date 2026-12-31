@@ -15,6 +15,7 @@ struct UninstallerView: View {
     @State private var forgetFailed = false
     @State private var showUninstallConfirmation = false
     @State private var lastFailures: [TrashService.Failure] = []
+    @State private var passwordCancelled = false
 
     private var filteredApps: [AppBundleInfo] {
         guard !searchText.isEmpty else { return apps }
@@ -90,8 +91,9 @@ struct UninstallerView: View {
     /// Un `FileManager.trashItem` fallito con "permission" su un file che appartiene a
     /// un'altra app è il sintomo tipico del permesso "Gestione app" mancante — lo stesso
     /// gate TCC già incontrato nel modulo "App Intel su ARM".
+    /// Se è stata annullata la password, il motivo è quello e non il permesso.
     private var showsAppManagementHint: Bool {
-        lastFailures.contains { UniversalAppThinner.isPermissionError($0.underlyingError) }
+        !passwordCancelled && lastFailures.contains { UniversalAppThinner.isPermissionError($0.underlyingError) }
     }
 
     private func detailContent(_ candidate: UninstallCandidate) -> some View {
@@ -114,17 +116,7 @@ struct UninstallerView: View {
                     .foregroundStyle(.red)
 
                 if showsAppManagementHint {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(settings.t("arch.app_management_hint"))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Button(settings.t("common.open_system_settings")) {
-                            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AppBundles") {
-                                NSWorkspace.shared.open(url)
-                            }
-                        }
-                        .buttonStyle(.link)
-                    }
+                    AppManagementHint()
                 }
             }
 
@@ -223,6 +215,7 @@ struct UninstallerView: View {
     private func loadLeftovers(for app: AppBundleInfo) async {
         isLoadingLeftovers = true
         lastFailures = []
+        passwordCancelled = false
         forgetReceipts = false
         forgetFailed = false
         let found = await UninstallerService.candidate(for: app, installedApps: apps)
@@ -237,8 +230,14 @@ struct UninstallerView: View {
         let selectedLeftoverItems = candidate.leftovers.filter { selectedLeftovers.contains($0.id) }
         let leftoverPaths = selectedLeftoverItems.map(\.path)
         Task {
-            let failures = await UninstallerService.uninstall(candidate, removingLeftovers: leftoverPaths)
+            let outcome = await UninstallerService.uninstall(
+                candidate,
+                removingLeftovers: leftoverPaths,
+                forgettingReceipts: forgetReceipts ? candidate.receipts : []
+            )
+            let failures = outcome.failures
             lastFailures = failures
+            passwordCancelled = outcome.passwordCancelled
             let failedPaths = Set(failures.map(\.path))
             var freed = selectedLeftoverItems.filter { !failedPaths.contains($0.path) }.reduce(0) { $0 + $1.sizeBytes }
             if !failedPaths.contains(candidate.app.bundleURL) {
@@ -249,9 +248,7 @@ struct UninstallerView: View {
             // errore (es. permesso "Gestione app" mancante) il pannello resta aperto
             // così il messaggio d'errore sopra resta visibile invece di sparire subito.
             if failures.isEmpty {
-                if forgetReceipts, !candidate.receipts.isEmpty {
-                    forgetFailed = !(await ElevatedShell.run(PackageReceipts.forgetCommands(candidate.receipts))).success
-                }
+                forgetFailed = outcome.receiptsNotForgotten
                 self.candidate = nil
                 selectedApp = nil
             }

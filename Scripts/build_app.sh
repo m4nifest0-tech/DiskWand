@@ -14,6 +14,9 @@ BUNDLE_ID="it.rpm2000.PuliziaMac"
 SCRATCH_DIR="${SCRATCH_DIR:-$ROOT_DIR/.build}"
 BUILD_DIR="$SCRATCH_DIR/$CONFIG"
 APP_BUNDLE="$ROOT_DIR/dist/$APP_NAME.app"
+# "-" è la firma ad hoc, che cambia a ogni build: a ogni versione macOS vede un'app nuova e
+# azzera Accesso completo al disco. Per le Release publish_release.sh passa un certificato fisso.
+SIGN_IDENTITY="${SIGN_IDENTITY:--}"
 
 # La versione del bundle è quella dell'ultima release nel CHANGELOG ("## [X.Y.Z] - data"):
 # la sezione "Non rilasciato" viene saltata.
@@ -84,14 +87,25 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<PLIST
     <!-- Mantiene l'aspetto di macOS 15. Vale solo compilando con l'SDK 26: dal 27 è ignorata. -->
     <key>UIDesignRequiresCompatibility</key>
     <true/>
+    <!-- Motivo mostrato da macOS quando chiede l'accesso a queste cartelle. -->
+    <key>NSDesktopFolderUsageDescription</key>
+    <string>DiskWand scans this folder to find files you can clean up. Nothing is removed without your confirmation.</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>DiskWand scans this folder to find files you can clean up. Nothing is removed without your confirmation.</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>DiskWand scans this folder to find installers and other files you can clean up. Nothing is removed without your confirmation.</string>
+    <key>NSRemovableVolumesUsageDescription</key>
+    <string>DiskWand scans this disk to find files you can clean up. Nothing is removed without your confirmation.</string>
+    <key>NSNetworkVolumesUsageDescription</key>
+    <string>DiskWand scans this disk to find files you can clean up. Nothing is removed without your confirmation.</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
 </dict>
 </plist>
 PLIST
 
-echo "==> Firma ad-hoc"
-codesign --force --deep --sign - "$APP_BUNDLE"
+echo "==> Firma ($([ "$SIGN_IDENTITY" = - ] && echo "ad hoc" || echo "certificato $SIGN_IDENTITY"))"
+codesign --force --deep --sign "$SIGN_IDENTITY" "$APP_BUNDLE"
 
 echo "==> Comprimo per la release"
 ZIP_PATH="$ROOT_DIR/dist/$APP_NAME.app.zip"

@@ -155,17 +155,7 @@ struct ArchScannerView: View {
                 }
 
                 if lastThinResult.requiresAppManagementPermission {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(settings.t("arch.app_management_hint"))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Button(settings.t("common.open_system_settings")) {
-                            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AppBundles") {
-                                NSWorkspace.shared.open(url)
-                            }
-                        }
-                        .buttonStyle(.link)
-                    }
+                    AppManagementHint()
                 }
             }
             .font(.callout)
