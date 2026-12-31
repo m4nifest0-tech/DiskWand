@@ -79,8 +79,7 @@ if [ "$SIGN_IDENTITY" != - ]; then
   cp /usr/bin/true dist/prova-firma
   if ! codesign --force --sign "$SIGN_IDENTITY" dist/prova-firma 2> dist/prova-firma.log; then
     cat dist/prova-firma.log >&2
-    fail "macOS non lascia usare la chiave del certificato. Autorizza codesign, con la password del portachiavi:
-security set-key-partition-list -S apple-tool:,apple:,codesign: -s -l \"$CERT_NAME\" ~/Library/Keychains/login.keychain-db > /dev/null"
+    fail "macOS non lascia usare la chiave del certificato: Scripts/create_signing_identity.sh --autorizza"
   fi
   rm -f dist/prova-firma dist/prova-firma.log
 fi
