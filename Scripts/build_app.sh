@@ -34,6 +34,19 @@ mkdir -p "$APP_BUNDLE/Contents/Resources"
 
 cp "$BUILD_DIR/$APP_NAME" "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 
+# macOS sceglie aspetto e comportamenti dell'app dalla versione dell'SDK scritta
+# nell'eseguibile. Swift 6.4 con SDKROOT vi scrive invece la versione minima di macOS (14.0):
+# qui si riporta quella dell'SDK usato davvero. Va fatto prima della firma.
+BINARY="$APP_BUNDLE/Contents/MacOS/$APP_NAME"
+SDK_PATH="${SDKROOT:-$(xcrun --sdk macosx --show-sdk-path)}"
+SDK_VERSION="$(xcrun --sdk "$SDK_PATH" --show-sdk-version)"
+LINKED="$(otool -l "$BINARY" | awk '$1 == "minos" {m=$2} $1 == "sdk" {print m, $2; exit}')"
+MIN_VERSION="${LINKED% *}"
+echo "==> SDK $SDK_VERSION (scritto dal linker: ${LINKED#* }), macOS minimo $MIN_VERSION"
+vtool -set-build-version macos "$MIN_VERSION" "$SDK_VERSION" -replace -output "$BINARY.nuovo" "$BINARY"
+cat "$BINARY.nuovo" > "$BINARY"
+rm "$BINARY.nuovo"
+
 if [ -f "$ROOT_DIR/Sources/DiskWand/Resources/AppIcon.icns" ]; then
   cp "$ROOT_DIR/Sources/DiskWand/Resources/AppIcon.icns" "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
 fi

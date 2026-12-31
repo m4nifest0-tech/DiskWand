@@ -19,6 +19,17 @@ cd "$ROOT_DIR"
 fail() { echo "Errore: $*" >&2; exit 1; }
 step() { echo; echo "==> $*"; }
 
+# Warning e dettagli vanno in un file: a schermo restano i passaggi e, se fallisce, gli errori.
+quiet() {
+  local log="$1"; shift
+  if ! "$@" > "$log" 2>&1; then
+    grep -E 'error:|✘|^Errore' "$log" | sort -u | head -n 30 >&2 || true
+    echo "--- ultime righe" >&2
+    tail -n 15 "$log" >&2
+    fail "passaggio non riuscito. Output completo: $log"
+  fi
+}
+
 PUBLISH=true
 case "${1:-}" in
   "") ;;
@@ -71,11 +82,14 @@ if $PUBLISH; then
 fi
 
 # RealTrashTests usa il Cestino vero, quindi qui non gira mai: lo prova la CI.
-step "Test"
-env -u GITHUB_ACTIONS swift test --scratch-path "$SCRATCH_DIR" --skip RealTrashTests
+mkdir -p dist
+step "Test (la prima volta richiede qualche minuto)"
+quiet "$ROOT_DIR/dist/test.log" env -u GITHUB_ACTIONS swift test --scratch-path "$SCRATCH_DIR" --skip RealTrashTests
+grep -E 'Test run with' "$ROOT_DIR/dist/test.log" | tail -n 1 || true
 
 step "Build"
-Scripts/build_app.sh
+quiet "$ROOT_DIR/dist/build.log" Scripts/build_app.sh
+grep '^==> SDK' "$ROOT_DIR/dist/build.log" || true
 
 # Controlla l'app estratta dallo zip, cioè ciò che viene davvero distribuito.
 step "Verifico lo zip"
@@ -89,7 +103,8 @@ codesign --verify --deep --strict "$APP" || fail "firma non valida"
 BUILT="$(plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist")"
 [ "$BUILT" = "$VERSION" ] || fail "il bundle dichiara la versione $BUILT invece di $VERSION"
 BUILT_SDK="$(otool -l "$APP/Contents/MacOS/DiskWand" | awk '$1 == "sdk" {print $2; exit}')"
-[ "${BUILT_SDK%%.*}" = "$SDK_MAJOR" ] || fail "l'app risulta compilata con l'SDK '$BUILT_SDK' invece del $SDK_MAJOR"
+[ "${BUILT_SDK%%.*}" = "$SDK_MAJOR" ] || fail "l'app dichiara l'SDK '$BUILT_SDK' invece del $SDK_MAJOR"
+[ "$(plutil -extract UIDesignRequiresCompatibility raw "$APP/Contents/Info.plist")" = true ] || fail "manca UIDesignRequiresCompatibility nell'Info.plist"
 SHA="$(shasum -a 256 "$ZIP" | cut -d ' ' -f 1)"
 echo "Firma, architettura, versione $BUILT e SDK $BUILT_SDK corretti"
 
