@@ -36,7 +36,7 @@ struct MenuBarContentView: View {
                 Text(stats.totalBytesFreed.formattedFileSize).monospacedDigit()
             }
 
-            Divider()
+            Divider().overlay(Palette.border)
 
             if let version = monitor.availableUpdate {
                 MenuRow(title: "\(settings.t("appupdate.available")): \(version)", systemImage: "arrow.down.circle") {
@@ -52,7 +52,7 @@ struct MenuBarContentView: View {
                 open(nav.selection ?? .dashboard)
             }
 
-            Divider()
+            Divider().overlay(Palette.border)
 
             MenuRow(title: settings.t("menubar.quit"), systemImage: "power") {
                 NSApp.terminate(nil)

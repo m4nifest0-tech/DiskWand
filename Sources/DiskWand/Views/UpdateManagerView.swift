@@ -83,22 +83,25 @@ struct UpdateManagerView: View {
                 description: Text(settings.t("updates.none_tools_desc"))
             )
         } else {
-            if isScanning && items.isEmpty {
-                VStack {
-                    Spacer()
-                    ProgressView(settings.t("updates.checking"))
-                    Spacer()
+            VStack(spacing: Spacing.space2) {
+                if isScanning && items.isEmpty {
+                    VStack {
+                        Spacer()
+                        ProgressView(settings.t("updates.checking"))
+                        Spacer()
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if items.isEmpty {
+                    ContentUnavailableView(settings.t("updates.none_available"), systemImage: "checkmark.circle")
+                } else {
+                    List(items) { item in
+                        itemRow(item)
+                    }
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if items.isEmpty {
-                ContentUnavailableView(settings.t("updates.none_available"), systemImage: "checkmark.circle")
-            } else {
-                List(items) { item in
-                    itemRow(item)
-                }
-            }
 
-            missingMasBanner
+                missingMasBanner
+            }
+            .padding(.bottom, Spacing.space2)
         }
     }
 

@@ -150,7 +150,7 @@ struct DiskExplorerView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .frame(maxWidth: 200)
+            .frame(maxWidth: 200, alignment: .leading)
 
             if isLoading {
                 ProgressView().controlSize(.small)

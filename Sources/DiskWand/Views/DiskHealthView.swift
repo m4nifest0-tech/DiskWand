@@ -26,6 +26,7 @@ struct DiskHealthView: View {
                         .padding(.top, 40)
                 } else {
                     ContentUnavailableView(settings.t("diskhealth.unavailable"), systemImage: "externaldrive.badge.exclamationmark")
+                        .frame(maxWidth: .infinity)
                 }
             }
             .padding()

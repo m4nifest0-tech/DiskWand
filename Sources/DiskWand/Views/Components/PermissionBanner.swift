@@ -23,8 +23,8 @@ struct PermissionBanner: View {
                     .fontWeight(.semibold)
                 if permissions.fullDiskAccess == .granted {
                     Text(settings.t("permission.still_protected"))
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
+                        .font(Typography.bodySm)
+                        .foregroundStyle(Palette.inkMuted)
                 } else {
                     FullDiskAccessGuide()
                 }
@@ -44,20 +44,19 @@ struct FullDiskAccessReminder: View {
         if permissions.showsReminder {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: "lock.shield")
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Palette.warning)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(settings.t(permissions.wasLost ? "permission.lost_title" : "permission.missing_title"))
                         .fontWeight(.semibold)
                     Text(settings.t("permission.why"))
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
+                        .font(Typography.bodySm)
+                        .foregroundStyle(Palette.inkMuted)
                     FullDiskAccessGuide()
                 }
                 Spacer()
                 Button(settings.t("permission.not_now")) { permissions.dismissReminder() }
             }
-            .padding(10)
-            .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+            .banner(Palette.warning)
         }
     }
 }
@@ -81,9 +80,10 @@ struct FullDiskAccessGuide: View {
                 }
             }
             .buttonStyle(.link)
+            .foregroundStyle(settings.accentTheme.color)
         }
-        .font(.callout)
-        .foregroundStyle(.secondary)
+        .font(Typography.bodySm)
+        .foregroundStyle(Palette.inkMuted)
         .fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -95,10 +95,11 @@ struct AppManagementHint: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(settings.t("arch.app_management_hint"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.inkMuted)
             Button(settings.t("common.open_system_settings")) { PrivacySettingsPane.appManagement.open() }
                 .buttonStyle(.link)
+                .foregroundStyle(settings.accentTheme.color)
         }
     }
 }
@@ -114,17 +115,17 @@ struct PermissionsSettings: View {
                 switch permissions.fullDiskAccess {
                 case .granted:
                     Label(settings.t("permission.status_granted"), systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Palette.success)
                 case .missing:
                     Label(settings.t("permission.status_missing"), systemImage: "exclamationmark.circle.fill")
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Palette.warning)
                 case .unknown:
                     Text(settings.t("permission.status_unknown"))
                 }
             }
             Text(settings.t("permission.why"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.inkMuted)
             if permissions.fullDiskAccess != .granted {
                 FullDiskAccessGuide()
             }
@@ -135,15 +136,15 @@ struct PermissionsSettings: View {
                 Button(settings.t("common.open_system_settings")) { PrivacySettingsPane.appManagement.open() }
             }
             Text(settings.t("permission.app_management_why"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.inkMuted)
         }
 
         VStack(alignment: .leading, spacing: 4) {
             Text(settings.t("permission.admin_password"))
             Text(settings.t("permission.admin_password_why"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.inkMuted)
         }
     }
 }

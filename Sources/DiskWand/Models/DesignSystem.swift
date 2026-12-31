@@ -92,6 +92,7 @@ enum Radius {
 enum Typography {
     static let headingMd = mono(size: 20, semibold: true)
     static let headingSm = mono(size: 16, semibold: true)
+    static let headingXs = mono(size: 13, semibold: true)
     static let code = mono(size: 13)
     static let path = mono(size: 12)
     static let bodySm = Font.system(size: 13)

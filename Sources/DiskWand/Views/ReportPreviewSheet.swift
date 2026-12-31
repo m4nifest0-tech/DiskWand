@@ -31,7 +31,7 @@ struct ReportPreviewSheet: View {
             }
             .padding()
 
-            Divider()
+            Divider().overlay(Palette.border)
 
             PDFKitView(url: tempURL)
         }

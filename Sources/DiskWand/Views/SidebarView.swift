@@ -40,7 +40,7 @@ struct SidebarView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Palette.surface1)
         .navigationTitle("DiskWand")
-        .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 260)
         .searchable(text: $searchText, placement: .sidebar, prompt: settings.t("sidebar.search_prompt"))
+        .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 260)
     }
 }

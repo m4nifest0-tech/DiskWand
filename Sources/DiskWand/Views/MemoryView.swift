@@ -71,7 +71,7 @@ struct MemoryView: View {
                 Spacer()
             }
 
-            Divider()
+            Divider().overlay(Palette.border)
 
             HStack {
                 Button {

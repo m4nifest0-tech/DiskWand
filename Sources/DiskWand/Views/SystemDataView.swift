@@ -151,7 +151,7 @@ struct SystemDataView: View {
                 .font(Typography.headingSm)
 
             cacheRow(title: settings.t("systemdata.quicklook_cache"), file: result.quickLookCache)
-            Divider()
+            Divider().overlay(Palette.border)
             cacheRow(title: settings.t("systemdata.coresimulator_cache"), file: result.coreSimulatorCache)
         }
         .card()
