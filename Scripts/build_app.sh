@@ -152,8 +152,8 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-# Dall'interno verso l'esterno: la firma dell'app copre quella del framework.
 echo "==> Firma ($([ "$SIGN_IDENTITY" = - ] && echo "ad hoc" || echo "certificato $SIGN_IDENTITY"))"
+# Dall'interno verso l'esterno: la firma dell'app copre quella del framework.
 for item in "$FRAMEWORK"/Versions/B/XPCServices/*.xpc "$FRAMEWORK/Versions/B/Autoupdate" \
   "$FRAMEWORK/Versions/B/Updater.app" "$FRAMEWORK" "$APP_BUNDLE"; do
   codesign --force --sign "$SIGN_IDENTITY" "$item"

@@ -16,9 +16,10 @@ set -euo pipefail
 REPO="m4nifest0-tech/DiskWand"
 # Con l'SDK 27 macOS ignora UIDesignRequiresCompatibility e l'app cambierebbe aspetto.
 SDK_MAJOR=26
+# Chiave EdDSA degli aggiornamenti nel Portachiavi.
+KEY_ACCOUNT="DiskWand"
 # Certificato creato da create_signing_identity.sh, con la chiave solo nel Portachiavi.
 CERT_NAME="${CERT_NAME:-DiskWand Code Signing}"
-KEY_ACCOUNT="DiskWand"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"

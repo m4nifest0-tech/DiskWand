@@ -5,6 +5,8 @@ segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/).
 
 ## [Non rilasciato]
 
+## [1.9.0] - 2026-12-31
+
 ### Aggiunte
 - **DiskWand si aggiorna da sola** — "Aggiorna e riavvia", in Panoramica, Aggiornamenti e barra dei menù, scarica la nuova versione, ne verifica la firma, sostituisce l'app e la riapre. Dalle Impostazioni si può attivare l'installazione automatica alla chiusura dell'app. Dalla 1.8.0 a questa versione si passa ancora a mano.
 - **Permessi nelle Impostazioni** — mostra se Accesso completo al disco è attivo, a cosa servono i permessi e quando vengono chiesti. Un promemoria in Panoramica, che si può chiudere, spiega i passaggi giusti per la versione di macOS in uso, compresa la 27.3 che li ha cambiati.
