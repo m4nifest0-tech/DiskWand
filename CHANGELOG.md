@@ -5,8 +5,17 @@ segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/).
 
 ## [Non rilasciato]
 
+## [1.10.0] - 2026-12-31
+
 ### Aggiunte
 - **Icona dell'app** — le sezioni che liberano spazio, Ripristina e l'anteprima di Simula mostrano l'icona dell'app a cui appartiene ogni voce. Se l'app non è riconoscibile con certezza, resta l'icona del file o della cartella.
+- **Nome dell'app** — in Pulizia Automatica e in Cache il nome dell'app sostituisce sigle come "com.azienda.app"; il percorso completo resta sotto.
+
+### Modificate
+- **Grafica Liquid Glass** — su macOS 26 e successivi barra laterale, barra degli strumenti e pulsanti usano il vetro di macOS. Colori e accenti restano quelli di m4nifest0 Design; titoli e numeri usano il font di sistema, i percorsi JetBrains Mono. Su macOS 14 e 15 l'app usa i materiali di quelle versioni.
+- **Barra laterale** — sezioni divise in gruppi, con i nomi per intero.
+- **Panoramica** — spazio libero in primo piano con accesso diretto a Pulizia Automatica, informazioni di sistema allineate e accesso rapido alle sei sezioni più usate.
+- **Barra delle azioni** — nelle sezioni di pulizia, selezione, Simula e Pulisci sono in una barra flottante sotto l'elenco. Il pulsante per ripetere l'analisi è nella barra degli strumenti.
 
 ## [1.9.1] - 2026-12-31
 

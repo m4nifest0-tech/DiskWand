@@ -175,6 +175,8 @@ struct UninstallerView: View {
             } label: {
                 Label(settings.t("uninstall.button"), systemImage: "trash")
             }
+            .buttonStyle(PrimaryButtonStyle(accent: settings.accentTheme))
+            .controlSize(.large)
             .disabled(isLoadingLeftovers)
         }
         .padding()

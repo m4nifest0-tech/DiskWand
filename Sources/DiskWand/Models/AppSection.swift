@@ -22,6 +22,37 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
 
     var id: String { rawValue }
 
+    /// Gruppi della sidebar, nell'ordine in cui compaiono.
+    enum Group: String, CaseIterable, Identifiable {
+        case overview
+        case cleaning
+        case space
+        case apps
+        case mac
+        case preferences
+
+        var id: String { rawValue }
+
+        /// `nil` per i gruppi di una sola voce, che non hanno bisogno di un titolo.
+        var titleKey: String? {
+            switch self {
+            case .overview, .preferences: return nil
+            case .cleaning, .space, .apps, .mac: return "sidebar.group.\(rawValue)"
+            }
+        }
+
+        var sections: [AppSection] {
+            switch self {
+            case .overview: return [.dashboard]
+            case .cleaning: return [.smartClean, .cacheCleaner, .browserCleaner, .mailAttachments, .restore]
+            case .space: return [.diskExplorer, .largeFiles, .duplicateFinder, .storage, .systemData]
+            case .apps: return [.uninstaller, .updateManager, .archScanner, .loginItems]
+            case .mac: return [.diskHealth, .memoryCleaner]
+            case .preferences: return [.settings]
+            }
+        }
+    }
+
     /// Chiave nel dizionario di localizzazione: vedi `Localization.swift`.
     var titleKey: String {
         switch self {
@@ -69,7 +100,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// Tasto numerico assegnato per Cmd+N (le prime 9 voci della sidebar, in ordine);
+    /// Tasto numerico assegnato per Cmd+N (9 voci, invariate da prima dei gruppi della sidebar);
     /// nil per quelle senza scorciatoia dedicata.
     var keyboardShortcutKey: Character? {
         let numbered: [AppSection] = [.dashboard, .smartClean, .cacheCleaner, .archScanner, .duplicateFinder, .largeFiles, .diskExplorer, .mailAttachments, .uninstaller]

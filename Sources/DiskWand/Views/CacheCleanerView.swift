@@ -56,7 +56,6 @@ struct CacheCleanerView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            header
 
             if let scanResult, !scanResult.permissionIssues.isEmpty {
                 PermissionBanner(missingCount: scanResult.permissionIssues.count)
@@ -70,11 +69,12 @@ struct CacheCleanerView: View {
 
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .panel()
+                .actionBar(isVisible: !(scanResult?.items ?? []).isEmpty, summary: selectionSummary) { actions }
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .navigationTitle(settings.t(AppSection.cacheCleaner.titleKey))
+        .scanToolbar(settings.t("cache.scan"), isBusy: isScanning || isCleaning) { Task { await runScan() } }
         .task {
             if scanResult == nil { await runScan() }
         }
@@ -90,37 +90,19 @@ struct CacheCleanerView: View {
         }
     }
 
-    private var header: some View {
-        HStack {
-            Button {
-                Task { await runScan() }
-            } label: {
-                Label(settings.t("cache.scan"), systemImage: "arrow.clockwise")
-            }
-            .disabled(isScanning || isCleaning)
-
-            if isScanning {
-                ProgressView().controlSize(.small)
-            }
-
-            Spacer()
-
-            if !selection.isEmpty {
-                Text(selectionSummary)
-                    .foregroundStyle(Palette.inkMuted)
-            }
-
-            DryRunButton(isDisabled: selection.isEmpty || isCleaning || isScanning) {
-                await CleanupPreview.make(for: (scanResult?.items ?? []).filter { selection.contains($0.id) })
-            }
-
-            Button(role: .destructive) {
-                showCleanConfirmation = true
-            } label: {
-                Label(settings.t("cache.clean_selected"), systemImage: "trash")
-            }
-            .disabled(selection.isEmpty || isCleaning)
+    @ViewBuilder
+    private var actions: some View {
+        DryRunButton(isDisabled: selection.isEmpty || isCleaning || isScanning) {
+            await CleanupPreview.make(for: (scanResult?.items ?? []).filter { selection.contains($0.id) })
         }
+
+        Button(role: .destructive) {
+            showCleanConfirmation = true
+        } label: {
+            Label(settings.t("cache.clean_selected"), systemImage: "trash")
+        }
+        .buttonStyle(PrimaryButtonStyle(accent: settings.accentTheme))
+        .disabled(selection.isEmpty || isCleaning)
     }
 
     @ViewBuilder
@@ -135,22 +117,24 @@ struct CacheCleanerView: View {
         } else if let scanResult, scanResult.items.isEmpty {
             ContentUnavailableView(settings.t("cache.empty"), systemImage: "checkmark.circle")
         } else {
-            List {
+            GroupedScroll {
                 ForEach(groupedItems, id: \.0) { category, items in
                     Section {
                         ForEach(items) { item in
                             itemRow(item)
+                                .groupedRow(isFirst: item.id == items.first?.id, isLast: item.id == items.last?.id)
                         }
                     } header: {
-                        HStack {
-                            Text(settings.t(category.titleKey))
-                            Spacer()
-                            SizeBadge(bytes: items.reduce(0) { $0 + $1.sizeBytes })
-                        }
+                        GroupHeader(title: settings.t(category.titleKey), bytes: items.reduce(0) { $0 + $1.sizeBytes })
                     }
                 }
             }
         }
+    }
+
+    private func title(of item: CleanableItem) -> String {
+        if item.category == .trash { return settings.t(item.category.titleKey) }
+        return AppOwnerIcon.appName(for: item.path) ?? item.name
     }
 
     private func itemRow(_ item: CleanableItem) -> some View {
@@ -165,7 +149,8 @@ struct CacheCleanerView: View {
             AppOwnerIcon(path: item.path)
 
             VStack(alignment: .leading) {
-                Text(item.name)
+                Text(title(of: item))
+                    .fontWeight(.medium)
                 Text(item.path.path)
                     .font(Typography.path)
                     .foregroundStyle(Palette.inkMuted)

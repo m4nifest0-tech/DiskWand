@@ -117,9 +117,6 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<PLIST
     <string>14.0</string>
     <key>NSHighResolutionCapable</key>
     <true/>
-    <!-- Mantiene l'aspetto di macOS 15. Vale solo compilando con l'SDK 26: dal 27 è ignorata. -->
-    <key>UIDesignRequiresCompatibility</key>
-    <true/>
     <!-- Motivo mostrato da macOS quando chiede l'accesso a queste cartelle. -->
     <key>NSDesktopFolderUsageDescription</key>
     <string>DiskWand scans this folder to find files you can clean up. Nothing is removed without your confirmation.</string>

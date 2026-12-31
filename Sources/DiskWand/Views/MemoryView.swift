@@ -11,7 +11,6 @@ struct MemoryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                header
                 explanation
 
                 if let memory {
@@ -27,24 +26,9 @@ struct MemoryView: View {
             .padding()
         }
         .navigationTitle(settings.t(AppSection.memoryCleaner.titleKey))
+        .scanToolbar(settings.t("memory.refresh"), isBusy: isLoading) { Task { await load() } }
         .task {
             if memory == nil { await load() }
-        }
-    }
-
-    private var header: some View {
-        HStack {
-            Button {
-                Task { await load() }
-            } label: {
-                Label(settings.t("memory.refresh"), systemImage: "arrow.clockwise")
-            }
-            .disabled(isLoading)
-
-            if isLoading {
-                ProgressView().controlSize(.small)
-            }
-            Spacer()
         }
     }
 

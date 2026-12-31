@@ -22,7 +22,6 @@ struct SystemDataView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                header
                 explanation
 
                 if let result {
@@ -38,6 +37,7 @@ struct SystemDataView: View {
             .padding()
         }
         .navigationTitle(settings.t(AppSection.systemData.titleKey))
+        .scanToolbar(settings.t("systemdata.scan_button"), isBusy: isScanning) { Task { await scan() } }
         .task {
             if result == nil { await scan() }
         }
@@ -48,22 +48,6 @@ struct SystemDataView: View {
         ) {
             Button(settings.t("common.delete"), role: .destructive) { deleteSelectedSnapshots() }
             Button(settings.t("common.cancel"), role: .cancel) {}
-        }
-    }
-
-    private var header: some View {
-        HStack {
-            Button {
-                Task { await scan() }
-            } label: {
-                Label(settings.t("systemdata.scan_button"), systemImage: "arrow.clockwise")
-            }
-            .disabled(isScanning)
-
-            if isScanning {
-                ProgressView().controlSize(.small)
-            }
-            Spacer()
         }
     }
 

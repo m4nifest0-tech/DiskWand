@@ -56,6 +56,13 @@ struct SmartCleanView: View {
         return settings.language == .italian ? "Pulire \(filesPart)?" : "Clean \(filesPart)?"
     }
 
+    private var selectionSummary: String {
+        let count = selection.count + (flushDNS ? 1 : 0)
+        return settings.language == .italian
+            ? "\(count) selezionati · \(selectedSize.formattedFileSize)"
+            : "\(count) selected · \(selectedSize.formattedFileSize)"
+    }
+
     private var includesTrash: Bool {
         guard let scanResult else { return false }
         return scanResult.items.contains { $0.category == .trash && selection.contains($0.id) }
@@ -69,7 +76,6 @@ struct SmartCleanView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            header
             explanation
 
             if let scanResult, !scanResult.permissionIssues.isEmpty {
@@ -88,11 +94,12 @@ struct SmartCleanView: View {
 
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .panel()
+                .actionBar(isVisible: scanResult != nil, summary: selectionSummary) { actions }
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .navigationTitle(settings.t(AppSection.smartClean.titleKey))
+        .scanToolbar(settings.t("cache.scan"), isBusy: isScanning || isCleaning) { Task { await runScan() } }
         .task {
             if scanResult == nil { await runScan() }
         }
@@ -106,33 +113,19 @@ struct SmartCleanView: View {
         }
     }
 
-    private var header: some View {
-        HStack {
-            Button {
-                Task { await runScan() }
-            } label: {
-                Label(settings.t("cache.scan"), systemImage: "arrow.clockwise")
-            }
-            .disabled(isScanning || isCleaning)
-
-            if isScanning {
-                ProgressView().controlSize(.small)
-            }
-
-            Spacer()
-
-            DryRunButton(isDisabled: !hasSomethingToClean || isCleaning || isScanning) {
-                await CleanupPreview.make(for: (scanResult?.items ?? []).filter { selection.contains($0.id) }, flushesDNS: flushDNS)
-            }
-
-            Button(role: .destructive) {
-                showCleanConfirmation = true
-            } label: {
-                Label(settings.t("smartclean.clean_button"), systemImage: "wand.and.sparkles")
-            }
-            .buttonStyle(PrimaryButtonStyle(accent: settings.accentTheme))
-            .disabled(!hasSomethingToClean || isCleaning || isScanning)
+    @ViewBuilder
+    private var actions: some View {
+        DryRunButton(isDisabled: !hasSomethingToClean || isCleaning || isScanning) {
+            await CleanupPreview.make(for: (scanResult?.items ?? []).filter { selection.contains($0.id) }, flushesDNS: flushDNS)
         }
+
+        Button(role: .destructive) {
+            showCleanConfirmation = true
+        } label: {
+            Label(settings.t("smartclean.clean_button"), systemImage: "wand.and.sparkles")
+        }
+        .buttonStyle(PrimaryButtonStyle(accent: settings.accentTheme))
+        .disabled(!hasSomethingToClean || isCleaning || isScanning)
     }
 
     private var explanation: some View {
@@ -153,19 +146,17 @@ struct SmartCleanView: View {
         } else if let scanResult, scanResult.items.isEmpty {
             dnsOnlyList
         } else {
-            List {
+            GroupedScroll {
                 dnsRow
+                    .groupedRow(isFirst: true, isLast: true)
                 ForEach(groupedItems, id: \.0) { category, items in
                     Section {
                         ForEach(items) { item in
                             itemRow(item)
+                                .groupedRow(isFirst: item.id == items.first?.id, isLast: item.id == items.last?.id)
                         }
                     } header: {
-                        HStack {
-                            Text(settings.t(category.titleKey))
-                            Spacer()
-                            SizeBadge(bytes: items.reduce(0) { $0 + $1.sizeBytes })
-                        }
+                        GroupHeader(title: settings.t(category.titleKey), bytes: items.reduce(0) { $0 + $1.sizeBytes })
                     }
                 }
             }
@@ -175,8 +166,9 @@ struct SmartCleanView: View {
     /// Quando non c'è nulla da ripulire nei file, mostriamo comunque la riga DNS: il
     /// flush resta un'azione utile a sé stante.
     private var dnsOnlyList: some View {
-        List {
+        GroupedScroll {
             dnsRow
+                .groupedRow(isFirst: true, isLast: true)
         }
     }
 
@@ -189,8 +181,14 @@ struct SmartCleanView: View {
             }
             .buttonStyle(.plain)
 
+            Image(systemName: "network")
+                .font(.title2)
+                .foregroundStyle(settings.accentTheme.color)
+                .frame(width: 30, height: 30)
+
             VStack(alignment: .leading) {
                 Text(settings.t("smartclean.dns_row_title"))
+                    .fontWeight(.medium)
                 Text(settings.t("smartclean.dns_row_subtitle"))
                     .font(Typography.caption)
                     .foregroundStyle(Palette.inkMuted)
@@ -199,6 +197,11 @@ struct SmartCleanView: View {
         }
         .contentShape(Rectangle())
         .onTapGesture { flushDNS.toggle() }
+    }
+
+    private func title(of item: CleanableItem) -> String {
+        if item.category == .trash { return settings.t(item.category.titleKey) }
+        return AppOwnerIcon.appName(for: item.path) ?? item.name
     }
 
     private func itemRow(_ item: CleanableItem) -> some View {
@@ -213,7 +216,8 @@ struct SmartCleanView: View {
             AppOwnerIcon(path: item.path)
 
             VStack(alignment: .leading) {
-                Text(item.name)
+                Text(title(of: item))
+                    .fontWeight(.medium)
                 Text(item.path.path)
                     .font(Typography.path)
                     .foregroundStyle(Palette.inkMuted)

@@ -61,6 +61,7 @@ struct DuplicateFinderView: View {
 
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .actionBar(isVisible: !groups.isEmpty && !isScanning, summary: selectionSummary) { actions }
                 .panel()
         }
         .padding()
@@ -118,27 +119,26 @@ struct DuplicateFinderView: View {
             autoSelectMenu
 
             Spacer()
-
-            if !selection.isEmpty {
-                Text(selectionSummary)
-                    .foregroundStyle(Palette.inkMuted)
-            }
-
-            DryRunButton(isDisabled: selection.isEmpty) {
-                CleanupPreview(
-                    moving: groups.flatMap(\.files).filter { selection.contains($0.path) }.map { ($0.path, $0.sizeBytes) },
-                    category: "duplicate",
-                    reclaimableBytes: selectedSize
-                )
-            }
-
-            Button(role: .destructive) {
-                showCleanConfirmation = true
-            } label: {
-                Label(settings.t("cache.clean_selected"), systemImage: "trash")
-            }
-            .disabled(selection.isEmpty)
         }
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        DryRunButton(isDisabled: selection.isEmpty) {
+            CleanupPreview(
+                moving: groups.flatMap(\.files).filter { selection.contains($0.path) }.map { ($0.path, $0.sizeBytes) },
+                category: "duplicate",
+                reclaimableBytes: selectedSize
+            )
+        }
+
+        Button(role: .destructive) {
+            showCleanConfirmation = true
+        } label: {
+            Label(settings.t("cache.clean_selected"), systemImage: "trash")
+        }
+        .buttonStyle(PrimaryButtonStyle(accent: settings.accentTheme))
+        .disabled(selection.isEmpty)
     }
 
     /// Cambia solo la selezione: non elimina nulla.

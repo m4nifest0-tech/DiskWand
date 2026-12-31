@@ -14,7 +14,7 @@
 set -euo pipefail
 
 REPO="m4nifest0-tech/DiskWand"
-# Con l'SDK 27 macOS ignora UIDesignRequiresCompatibility e l'app cambierebbe aspetto.
+# macOS sceglie l'aspetto dell'app dall'SDK: cambiarlo solo dopo averla riprovata.
 SDK_MAJOR=26
 # Chiave EdDSA degli aggiornamenti nel Portachiavi.
 KEY_ACCOUNT="DiskWand"
@@ -143,7 +143,8 @@ BUILT="$(plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plis
 [ "$BUILT" = "$VERSION" ] || fail "il bundle dichiara la versione $BUILT invece di $VERSION"
 BUILT_SDK="$(otool -l "$APP/Contents/MacOS/DiskWand" | awk '$1 == "sdk" {print $2; exit}')"
 [ "${BUILT_SDK%%.*}" = "$SDK_MAJOR" ] || fail "l'app dichiara l'SDK '$BUILT_SDK' invece del $SDK_MAJOR"
-[ "$(plutil -extract UIDesignRequiresCompatibility raw "$APP/Contents/Info.plist")" = true ] || fail "manca UIDesignRequiresCompatibility nell'Info.plist"
+# Con questa chiave macOS disattiva Liquid Glass, su cui è disegnata la grafica.
+! plutil -extract UIDesignRequiresCompatibility raw "$APP/Contents/Info.plist" >/dev/null 2>&1 || fail "UIDesignRequiresCompatibility è nell'Info.plist: l'app avrebbe l'aspetto vecchio"
 SHA="$(shasum -a 256 "$ZIP" | cut -d ' ' -f 1)"
 echo "Firma, architettura, versione $BUILT e SDK $BUILT_SDK corretti"
 

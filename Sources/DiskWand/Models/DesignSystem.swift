@@ -82,51 +82,51 @@ enum Spacing {
 }
 
 enum Radius {
-    static let sm: CGFloat = 4
-    static let md: CGFloat = 6
-    static let lg: CGFloat = 10
+    static let sm: CGFloat = 6
+    static let md: CGFloat = 12
+    static let lg: CGFloat = 18
 }
 
-/// Monospace per titoli, percorsi e dimensioni; il font di sistema per il resto, come
-/// previsto dallo stack `sans` del design system e dalle convenzioni di macOS.
+/// Font di sistema per titoli e numeri, come nel resto di macOS; JetBrains Mono per i percorsi.
 enum Typography {
-    static let headingMd = mono(size: 20, semibold: true)
-    static let headingSm = mono(size: 16, semibold: true)
-    static let headingXs = mono(size: 13, semibold: true)
-    static let code = mono(size: 13)
+    /// Il numero più importante della schermata.
+    static let display = Font.system(size: 44, weight: .bold)
+    static let headingMd = Font.system(size: 22, weight: .bold)
+    static let headingSm = Font.system(size: 16, weight: .semibold)
+    static let headingXs = Font.system(size: 13, weight: .semibold)
+    /// Dimensioni e altri valori: cifre della stessa larghezza, così si incolonnano.
+    static let value = Font.system(size: 13, weight: .medium).monospacedDigit()
     static let path = mono(size: 12)
     static let bodySm = Font.system(size: 13)
     static let caption = Font.system(size: 12)
 
-    static let regularFontName = "JetBrainsMono-Regular"
-    static let semiboldFontName = "JetBrainsMono-SemiBold"
+    static let monoFontName = "JetBrainsMono-Regular"
 
     /// Il font è nel bundle dell'app: con `swift run` e nei test manca, e si usa il
     /// monospace di sistema.
-    private static func mono(size: CGFloat, semibold: Bool = false) -> Font {
-        let name = semibold ? semiboldFontName : regularFontName
-        guard NSFont(name: name, size: size) != nil else {
-            return .system(size: size, weight: semibold ? .semibold : .regular, design: .monospaced)
+    private static func mono(size: CGFloat) -> Font {
+        guard NSFont(name: monoFontName, size: size) != nil else {
+            return .system(size: size, design: .monospaced)
         }
-        return .custom(name, fixedSize: size)
+        return .custom(monoFontName, fixedSize: size)
     }
 }
 
 extension View {
-    /// Riquadro su `surface1`: la profondità viene dalla superficie e dal bordo, non dalle ombre.
+    /// Riquadro su `surface1`: si stacca dallo sfondo per il colore, senza bordi né ombre.
     func card(padding: CGFloat = Spacing.space4, radius: CGFloat = Radius.lg) -> some View {
-        self.padding(padding).surface(Palette.surface1, border: Palette.border, radius: radius)
+        self.padding(padding).modifier(SurfaceModifier(border: nil, radius: radius))
     }
 
     /// Contenitore di elenchi e stati vuoti: taglia agli angoli le righe che lo riempiono.
     func panel() -> some View {
-        clipShape(RoundedRectangle(cornerRadius: Radius.lg))
-            .surface(Palette.surface1, border: Palette.border, radius: Radius.lg)
+        clipShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .modifier(SurfaceModifier(border: nil, radius: Radius.lg))
     }
 
     /// Avviso con il bordo del colore di stato.
     func banner(_ color: Color) -> some View {
-        padding(Spacing.space3).surface(Palette.surface1, border: color, radius: Radius.md)
+        padding(Spacing.space3).modifier(SurfaceModifier(border: color, radius: Radius.md))
     }
 
     func badge(_ color: Color) -> some View {
@@ -142,10 +142,20 @@ extension View {
             .foregroundStyle(Palette.ink, Palette.inkMuted)
             .background(Palette.surface0)
     }
+}
 
-    private func surface(_ fill: Color, border: Color, radius: CGFloat) -> some View {
-        background(fill, in: RoundedRectangle(cornerRadius: radius))
-            .overlay(RoundedRectangle(cornerRadius: radius).strokeBorder(border).allowsHitTesting(false))
+private struct SurfaceModifier: ViewModifier {
+    @Environment(\.colorSchemeContrast) private var contrast
+    let border: Color?
+    let radius: CGFloat
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        // Con "Aumenta contrasto" il solo colore di sfondo non basta a distinguere i riquadri.
+        let outline = border ?? (contrast == .increased ? Palette.borderStrong : .clear)
+        content
+            .background(Palette.surface1, in: shape)
+            .overlay(shape.strokeBorder(outline).allowsHitTesting(false))
     }
 }
 
@@ -154,15 +164,17 @@ extension View {
 struct PrimaryButtonStyle: ButtonStyle {
     let accent: AccentTheme
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.controlSize) private var controlSize
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .fontWeight(.semibold)
             .foregroundStyle(accent.onColor)
-            .padding(.horizontal, Spacing.space3)
-            .padding(.vertical, 3)
-            .background(accent.color, in: RoundedRectangle(cornerRadius: Radius.md))
-            .contentShape(.focusEffect, RoundedRectangle(cornerRadius: Radius.md))
+            .padding(.horizontal, controlSize == .large ? Spacing.space4 : Spacing.space3)
+            .padding(.vertical, controlSize == .large ? 7 : 4)
+            .background(accent.color, in: Capsule())
+            .contentShape(Capsule())
+            .contentShape(.focusEffect, Capsule())
             .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.4)
     }
 }
