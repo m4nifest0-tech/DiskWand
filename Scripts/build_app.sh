@@ -14,7 +14,8 @@ BUNDLE_ID="it.rpm2000.PuliziaMac"
 SCRATCH_DIR="${SCRATCH_DIR:-$ROOT_DIR/.build}"
 BUILD_DIR="$SCRATCH_DIR/$CONFIG"
 APP_BUNDLE="$ROOT_DIR/dist/$APP_NAME.app"
-# Identità di firma del codice: "-" è la firma ad hoc.
+# "-" è la firma ad hoc, che cambia a ogni build: a ogni versione macOS vede un'app nuova e
+# azzera Accesso completo al disco. Per le Release publish_release.sh passa un certificato fisso.
 SIGN_IDENTITY="${SIGN_IDENTITY:--}"
 
 # Chiave pubblica con cui l'app verifica gli aggiornamenti (vedi publish_release.sh). Senza,
@@ -108,6 +109,17 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<PLIST
     <!-- Mantiene l'aspetto di macOS 15. Vale solo compilando con l'SDK 26: dal 27 è ignorata. -->
     <key>UIDesignRequiresCompatibility</key>
     <true/>
+    <!-- Motivo mostrato da macOS quando chiede l'accesso a queste cartelle. -->
+    <key>NSDesktopFolderUsageDescription</key>
+    <string>DiskWand scans this folder to find files you can clean up. Nothing is removed without your confirmation.</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>DiskWand scans this folder to find files you can clean up. Nothing is removed without your confirmation.</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>DiskWand scans this folder to find installers and other files you can clean up. Nothing is removed without your confirmation.</string>
+    <key>NSRemovableVolumesUsageDescription</key>
+    <string>DiskWand scans this disk to find files you can clean up. Nothing is removed without your confirmation.</string>
+    <key>NSNetworkVolumesUsageDescription</key>
+    <string>DiskWand scans this disk to find files you can clean up. Nothing is removed without your confirmation.</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
     <!-- Aggiornamenti: elenco delle versioni e zip devono avere la firma EdDSA di chi pubblica,
@@ -129,8 +141,8 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
+echo "==> Firma ($([ "$SIGN_IDENTITY" = - ] && echo "ad hoc" || echo "certificato $SIGN_IDENTITY"))"
 # Dall'interno verso l'esterno: la firma dell'app copre quella del framework.
-echo "==> Firma ($SIGN_IDENTITY)"
 for item in "$FRAMEWORK"/Versions/B/XPCServices/*.xpc "$FRAMEWORK/Versions/B/Autoupdate" \
   "$FRAMEWORK/Versions/B/Updater.app" "$FRAMEWORK" "$APP_BUNDLE"; do
   codesign --force --sign "$SIGN_IDENTITY" "$item"

@@ -49,7 +49,7 @@ enum SystemDataScanner {
     /// ricostruisce (`mdutil -E`), l'unico modo supportato per svuotarlo e farlo
     /// rigenerare. Richiede privilegi di amministratore sul volume di sistema.
     static func rebuildSpotlightIndex() async -> ElevatedShell.Result {
-        await ElevatedShell.run(["/usr/bin/mdutil -E /"])
+        await ElevatedShell.run(["/usr/bin/mdutil -E /"], reason: .rebuildSpotlight)
     }
 
     private static var quickLookCacheURL: URL {

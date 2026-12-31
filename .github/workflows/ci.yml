@@ -32,6 +32,37 @@ jobs:
           swift --version
           xcrun --sdk macosx --show-sdk-version
 
+      # Come sul Mac da cui si pubblica, ma con un certificato usa e getta. Controlla che due
+      # versioni diverse risultino la stessa app per macOS: è ciò che conserva i permessi.
+      - name: Certificato di firma
+        run: |
+          export KEYCHAIN="$RUNNER_TEMP/firma.keychain-db"
+          password="$(uuidgen)"
+          security create-keychain -p "$password" "$KEYCHAIN"
+          security set-keychain-settings "$KEYCHAIN"
+          security unlock-keychain -p "$password" "$KEYCHAIN"
+          security list-keychains -d user -s "$KEYCHAIN" "$HOME/Library/Keychains/login.keychain-db"
+          Scripts/create_signing_identity.sh
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$KEYCHAIN" > /dev/null
+          if Scripts/create_signing_identity.sh; then
+            echo "::error::Lo script ha creato un secondo certificato"; exit 1
+          fi
+
+          hash="$(security find-identity -p codesigning "$KEYCHAIN" | awk '/DiskWand Code Signing/ {print $2; exit}')"
+          for v in 1 2; do
+            echo "int main(void) { return $v; }" > "$RUNNER_TEMP/v$v.c"
+            clang "$RUNNER_TEMP/v$v.c" -o "$RUNNER_TEMP/v$v"
+            codesign --force --identifier it.rpm2000.PuliziaMac --sign "$hash" "$RUNNER_TEMP/v$v"
+          done
+          codesign --display -r - "$RUNNER_TEMP/v1" 2>/dev/null | sed -n 's/^.*designated => //p' > "$RUNNER_TEMP/v1.req"
+          cat "$RUNNER_TEMP/v1.req"
+          codesign --verify -vv -R "$RUNNER_TEMP/v1.req" "$RUNNER_TEMP/v2"
+          # Controprova: con la firma ad hoc la seconda versione non deve essere riconosciuta.
+          codesign --force --identifier it.rpm2000.PuliziaMac --sign - "$RUNNER_TEMP/v2"
+          if codesign --verify -R "$RUNNER_TEMP/v1.req" "$RUNNER_TEMP/v2"; then
+            echo "::error::Il requisito accetta anche una firma diversa"; exit 1
+          fi
+
       # Lo stesso script delle Release, che qui non pubblica nulla.
       - name: Test, build e verifica dello zip
         run: Scripts/publish_release.sh --prova

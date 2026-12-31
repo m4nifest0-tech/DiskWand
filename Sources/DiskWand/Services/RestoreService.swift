@@ -120,7 +120,7 @@ enum RestoreService {
         _ items: [Item],
         onConflict policy: ConflictPolicy = .skip,
         ledger: TrashLedger = .shared,
-        elevate: ([String]) async -> ElevatedShell.Result = { await ElevatedShell.run($0) }
+        elevate: ([String]) async -> ElevatedShell.Result = { await ElevatedShell.run($0, reason: .restore) }
     ) async -> Outcome {
         var outcome = Outcome()
         var needingElevation: [(item: Item, destination: URL, error: Error)] = []

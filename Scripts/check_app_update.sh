@@ -9,6 +9,9 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 ID="it.rpm2000.PuliziaMac"
 PORT=8765
+# Lo stesso certificato temporaneo usato dalla CI per compilare l'app.
+IDENTITY="$(security find-identity -p codesigning | awk '/DiskWand Code Signing/ {print $2; exit}')"
+[ -n "$IDENTITY" ] || { echo "Manca il certificato di prova" >&2; exit 1; }
 SIGN="$(find .build -path '*/artifacts/*/bin/sign_update' -not -path '*old_dsa*' | head -n 1)"
 WORK="$(mktemp -d)"
 mkdir -p "$WORK/feed" "$WORK/new" screenshot
@@ -30,7 +33,7 @@ prepare() {
   plutil -replace SUPublicEDKey -string "$PUBLIC" "$plist"
   plutil -replace SUFeedURL -string "http://localhost:$PORT/appcast.xml" "$plist"
   plutil -replace NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true}' "$plist"
-  codesign --force --sign - "$1"
+  codesign --force --sign "$IDENTITY" "$1"
 }
 
 version() { plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist" 2>/dev/null || true; }
@@ -99,6 +102,7 @@ start_old() {
   APP="$(mktemp -d "$WORK/run.XXXXXX")/DiskWand.app"
   ditto dist/DiskWand.app "$APP"
   prepare "$APP" 0.0.1
+  codesign --display -r - "$APP" 2>/dev/null | sed -n 's/^.*designated => //p' > "$WORK/old.req"
   : > "$WORK/server.log"
   open "$APP"
 }
@@ -120,6 +124,8 @@ wait_for 40 clicked || fail "Il pulsante di aggiornamento non è comparso"
 wait_for 60 updated || fail "L'app non è stata sostituita"
 wait_for 30 running || fail "L'app non è ripartita"
 codesign --verify --deep --strict "$APP"
+# macOS lega i permessi a questo requisito: se la nuova versione lo rispetta, restano validi.
+codesign --verify -R "$WORK/old.req" "$APP" || fail "Per macOS la nuova versione è un'altra app"
 
 echo "== Automatico, alla chiusura"
 start_old true

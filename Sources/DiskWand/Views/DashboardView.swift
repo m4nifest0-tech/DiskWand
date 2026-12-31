@@ -20,6 +20,7 @@ struct DashboardView: View {
                     exportBannerView(exportBanner)
                 }
                 NoticeBanners(selection: $selection)
+                FullDiskAccessReminder()
                 diskUsageCard
                 freedSpaceCard
                 systemInfoCard

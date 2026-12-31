@@ -142,8 +142,21 @@ Keep an up-to-date backup and review the list before confirming.
 macOS blocks access to protected folders (Desktop, Documents, Downloads, Mail and others)
 until you grant DiskWand **Full Disk Access**:
 
-System Settings → Privacy & Security → Full Disk Access → enable DiskWand. The app also
-shows a banner linking to this setting when it finds folders it cannot read.
+1. Open System Settings → Privacy & Security → Full Disk Access.
+2. Turn on DiskWand, or add it with **+** if it is not listed. On macOS 27.3 and later you
+   always have to add it with **+**, and macOS first suggests choosing single folders: with
+   that option DiskWand scans only those folders.
+3. Quit DiskWand and open it again.
+
+DiskWand works without this permission, but skips the protected folders. Settings →
+Permissions shows whether it is active. If it stops working after an update, remove DiskWand
+from the list with **−** and add it again.
+
+Two more requests appear only when an operation needs them:
+
+- **App Management**, to uninstall other apps or remove their Intel part;
+- the **administrator password**, for system operations and files owned by other users. The
+  macOS dialog states the reason, and DiskWand never sees or stores the password.
 
 ## Security
 
