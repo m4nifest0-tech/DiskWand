@@ -158,17 +158,19 @@ else
 fi
 
 echo "== Automatico, alla chiusura"
+echo ">>> Non premere nulla, anche se compare il pulsante: lo script chiude l'app da solo"
 start_old true
 wait_for 40 downloaded || fail "Lo zip non è stato scaricato"
 wait_for 40 prepared || fail "L'installazione non è stata preparata"
 sleep 10
 running || fail "L'app si è chiusa da sola"
-if updated; then fail "L'app è stata sostituita prima della chiusura"; fi
+if updated; then fail "L'app è stata sostituita prima della chiusura (se hai premuto il pulsante, ripeti la prova)"; fi
 quit_app
 wait_for 30 stopped || fail "L'app non si è chiusa"
 wait_for 60 updated || fail "L'app non è stata sostituita alla chiusura"
 
 echo "== Zip manomesso"
+[ "$CI_RUN" = true ] || echo ">>> Questa volta, dopo il clic, DiskWand deve mostrare un errore"
 printf 'X' | dd of="$ZIP" bs=1 seek=2000 conv=notrunc 2>/dev/null
 start_old false
 click_update
