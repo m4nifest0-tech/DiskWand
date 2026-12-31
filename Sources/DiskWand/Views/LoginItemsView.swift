@@ -16,12 +16,13 @@ struct LoginItemsView: View {
 
             if let lastErrorMessage {
                 Text(lastErrorMessage)
-                    .font(.callout)
-                    .foregroundStyle(.red)
+                    .font(Typography.bodySm)
+                    .foregroundStyle(Palette.danger)
             }
 
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .panel()
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -67,8 +68,8 @@ struct LoginItemsView: View {
 
     private var explanation: some View {
         Text(settings.t("loginitems.explanation"))
-            .font(.callout)
-            .foregroundStyle(.secondary)
+            .font(Typography.bodySm)
+            .foregroundStyle(Palette.inkMuted)
     }
 
     @ViewBuilder
@@ -89,7 +90,7 @@ struct LoginItemsView: View {
             } else {
                 Image(systemName: "gearshape.2")
                     .frame(width: 24, height: 24)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.inkMuted)
             }
 
             VStack(alignment: .leading) {
@@ -100,8 +101,8 @@ struct LoginItemsView: View {
                     }
                 }
                 Text(item.label)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
@@ -115,18 +116,15 @@ struct LoginItemsView: View {
                     itemPendingConfirmation = item
                     showDisableConfirmation = true
                 }
-                .font(.caption)
+                .font(Typography.caption)
             }
         }
     }
 
     private func badge(_ text: String) -> some View {
         Text(text)
-            .font(.caption)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(Color.orange.opacity(0.2), in: Capsule())
-            .foregroundStyle(.orange)
+            .font(Typography.caption)
+            .badge(Palette.warning)
     }
 
     private func loadItems() {

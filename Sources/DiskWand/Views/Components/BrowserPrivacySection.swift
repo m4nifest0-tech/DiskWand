@@ -47,8 +47,8 @@ struct BrowserPrivacySection: View {
                 }
             }
             Text(settings.t("browser.privacy.explanation"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.inkMuted)
 
             if settings.browserPrivacyEnabled {
                 if result.permissionIssues > 0 {
@@ -56,12 +56,12 @@ struct BrowserPrivacySection: View {
                 }
                 if let error = lastFailures.first?.underlyingError.localizedDescription {
                     Text(error)
-                        .font(.callout)
-                        .foregroundStyle(.red)
+                        .font(Typography.bodySm)
+                        .foregroundStyle(Palette.danger)
                 }
                 if result.items.isEmpty {
                     Text(settings.t("browser.privacy.empty"))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.inkMuted)
                 } else {
                     List(result.items) { item in
                         row(item)
@@ -70,8 +70,7 @@ struct BrowserPrivacySection: View {
                 }
             }
         }
-        .padding()
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
+        .card()
         .onAppear { refresh() }
         .onChange(of: settings.browserPrivacyEnabled) { _, _ in refresh() }
         .confirmationDialog(confirmTitle, isPresented: $showConfirmation, titleVisibility: .visible) {
@@ -88,7 +87,7 @@ struct BrowserPrivacySection: View {
             Button {
                 toggle(item)
             } label: {
-                Image(systemName: selection.contains(item.id) ? "checkmark.square.fill" : "square")
+                SelectionMark(isSelected: selection.contains(item.id))
             }
             .buttonStyle(.plain)
             .disabled(isRunning)
@@ -97,14 +96,14 @@ struct BrowserPrivacySection: View {
             Text(settings.t(item.kind.titleKey))
             if let profile = item.profile {
                 Text(profile)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
             }
             Spacer()
             if isRunning {
                 Text(settings.t("browser.privacy.running"))
-                    .font(.caption)
-                    .foregroundStyle(.orange)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.warning)
             }
             SizeBadge(bytes: item.sizeBytes)
         }

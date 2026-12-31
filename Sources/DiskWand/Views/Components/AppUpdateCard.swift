@@ -18,14 +18,13 @@ struct AppUpdateCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(updater.currentVersion.map { "DiskWand \($0)" } ?? "DiskWand")
                 Text(updater.message(settings))
-                    .font(.caption)
-                    .foregroundStyle(isFailure ? Color.red : Color.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(isFailure ? Palette.danger : Palette.inkMuted)
             }
             Spacer()
             AppUpdateActions()
         }
-        .padding(10)
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+        .card(padding: Spacing.space3)
     }
 }
 
@@ -41,6 +40,7 @@ struct AppUpdateActions: View {
             Button(settings.t("appupdate.install")) { updater.install() }
                 // Usato dalla prova in Scripts/check_app_update.sh.
                 .accessibilityIdentifier("appupdate.install")
+                .buttonStyle(PrimaryButtonStyle(accent: settings.accentTheme))
         case .downloading(let fraction?):
             ProgressView(value: fraction)
                 .frame(width: 90)

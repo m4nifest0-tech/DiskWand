@@ -14,46 +14,10 @@ struct ContentView: View {
         NavigationSplitView {
             SidebarView(selection: selection)
         } detail: {
-            switch nav.selection {
-            case .dashboard:
-                DashboardView(selection: selection)
-            case .smartClean:
-                SmartCleanView()
-            case .cacheCleaner:
-                CacheCleanerView()
-            case .restore:
-                RestoreView()
-            case .archScanner:
-                ArchScannerView()
-            case .duplicateFinder:
-                DuplicateFinderView()
-            case .largeFiles:
-                LargeFilesView()
-            case .diskExplorer:
-                DiskExplorerView()
-            case .storage:
-                StorageView()
-            case .systemData:
-                SystemDataView()
-            case .diskHealth:
-                DiskHealthView()
-            case .memoryCleaner:
-                MemoryView()
-            case .browserCleaner:
-                BrowserCleanerView()
-            case .mailAttachments:
-                MailAttachmentsView()
-            case .uninstaller:
-                UninstallerView()
-            case .loginItems:
-                LoginItemsView()
-            case .updateManager:
-                UpdateManagerView()
-            case .settings:
-                SettingsView()
-            case nil:
-                ContentUnavailableView(settings.t("content.select_section"), systemImage: "sidebar.left")
-            }
+            detail
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .designSurface()
+                .toolbarBackground(Palette.surface0, for: .windowToolbar)
         }
         .background(DockVisibilityTracker(hidesDockIcon: settings.hideDockIcon))
         .onAppear { applyAppearance(settings.colorSchemePreference) }
@@ -62,6 +26,50 @@ struct ContentView: View {
             permissions.refresh()
         }
         .onChange(of: settings.colorSchemePreference) { _, newValue in applyAppearance(newValue) }
+    }
+
+    @ViewBuilder
+    private var detail: some View {
+        switch nav.selection {
+        case .dashboard:
+            DashboardView(selection: selection)
+        case .smartClean:
+            SmartCleanView()
+        case .cacheCleaner:
+            CacheCleanerView()
+        case .restore:
+            RestoreView()
+        case .archScanner:
+            ArchScannerView()
+        case .duplicateFinder:
+            DuplicateFinderView()
+        case .largeFiles:
+            LargeFilesView()
+        case .diskExplorer:
+            DiskExplorerView()
+        case .storage:
+            StorageView()
+        case .systemData:
+            SystemDataView()
+        case .diskHealth:
+            DiskHealthView()
+        case .memoryCleaner:
+            MemoryView()
+        case .browserCleaner:
+            BrowserCleanerView()
+        case .mailAttachments:
+            MailAttachmentsView()
+        case .uninstaller:
+            UninstallerView()
+        case .loginItems:
+            LoginItemsView()
+        case .updateManager:
+            UpdateManagerView()
+        case .settings:
+            SettingsView()
+        case nil:
+            ContentUnavailableView(settings.t("content.select_section"), systemImage: "sidebar.left")
+        }
     }
 
     /// `.preferredColorScheme()` da solo non è affidabile su macOS per aggiornare

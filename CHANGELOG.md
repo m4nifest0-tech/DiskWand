@@ -13,6 +13,9 @@ segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/).
 - **Permesso perso dopo un aggiornamento** — DiskWand se ne accorge e spiega come concederlo di nuovo.
 
 ### Modificate
+- **Nuova grafica** — colori, bordi, titoli e percorsi seguono m4nifest0 Design, in chiaro e in scuro. Titoli, percorsi e dimensioni usano JetBrains Mono, incluso nell'app.
+- **Accento m4nifest0** — nuovo colore predefinito per chi non ne ha mai scelto uno; gli altri restano nelle Impostazioni.
+- **Contrasto** — se in macOS è attivo Aumenta contrasto, testi secondari e bordi diventano più marcati. In Salute SSD lo stato ha un'icona diversa per ogni livello, non solo un colore.
 - **Firma stabile** — le Release sono firmate sempre con lo stesso certificato, così macOS riconosce DiskWand e conserva Accesso completo al disco tra una versione e l'altra. Passando a questa versione va concesso di nuovo un'ultima volta: togli DiskWand dall'elenco con − e aggiungila di nuovo.
 - **Meno richieste di password** — in Pulizia Automatica la cache DNS non è più selezionata in partenza, il disinstallatore chiede la password una volta sola anche quando elimina le ricevute, e se il blocco dipende da Gestione app la password, inutile, non viene più chiesta.
 - **Motivo delle richieste** — la finestra della password e quelle per Scrivania, Documenti, Download e dischi esterni dicono perché DiskWand chiede l'accesso.

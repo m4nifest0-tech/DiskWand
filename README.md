@@ -175,3 +175,6 @@ DiskWand is proprietary software: the source code is public for reference, but i
 **not open source**. You may run the official releases for personal, non-commercial use.
 Commercial use, modification, code reuse and redistribution require prior written
 permission. See [LICENSE](LICENSE) for the full terms.
+
+The app bundles the [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) font,
+licensed under the [SIL Open Font License 1.1](Sources/DiskWand/Resources/Fonts/OFL.txt).

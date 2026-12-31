@@ -631,6 +631,7 @@ enum Localization {
         ),
 
         // MARK: Colori accento
+        "theme.accent.m4nifest0": Entry(it: "m4nifest0", en: "m4nifest0"),
         "theme.accent.blue": Entry(it: "Blu", en: "Blue"),
         "theme.accent.orange": Entry(it: "Arancione", en: "Orange"),
         "theme.accent.purple": Entry(it: "Viola", en: "Purple"),

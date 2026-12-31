@@ -69,8 +69,8 @@ struct SystemDataView: View {
 
     private var explanation: some View {
         Text(settings.t("systemdata.explanation"))
-            .font(.callout)
-            .foregroundStyle(.secondary)
+            .font(Typography.bodySm)
+            .foregroundStyle(Palette.inkMuted)
     }
 
     // MARK: - Snapshot APFS
@@ -80,7 +80,7 @@ struct SystemDataView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(settings.t("systemdata.snapshots_header"))
-                    .font(.headline)
+                    .font(Typography.headingSm)
                 Spacer()
                 if !selectedSnapshots.isEmpty {
                     Button(role: .destructive) {
@@ -92,18 +92,18 @@ struct SystemDataView: View {
             }
 
             Text(settings.t("systemdata.snapshots_explanation"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.inkMuted)
 
             if snapshotDeleteFailed {
                 Text(settings.t("systemdata.delete_snapshots_failed"))
-                    .font(.callout)
-                    .foregroundStyle(.red)
+                    .font(Typography.bodySm)
+                    .foregroundStyle(Palette.danger)
             }
 
             if result.snapshots.isEmpty {
                 Text(settings.t("systemdata.snapshots_empty"))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.inkMuted)
                     .padding(.vertical, 8)
             } else {
                 VStack(spacing: 4) {
@@ -113,8 +113,7 @@ struct SystemDataView: View {
                 }
             }
         }
-        .padding()
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
+        .card()
     }
 
     private func snapshotRow(_ snapshot: APFSSnapshot) -> some View {
@@ -122,12 +121,12 @@ struct SystemDataView: View {
             Button {
                 toggle(snapshot)
             } label: {
-                Image(systemName: selectedSnapshots.contains(snapshot.id) ? "checkmark.square.fill" : "square")
+                SelectionMark(isSelected: selectedSnapshots.contains(snapshot.id))
             }
             .buttonStyle(.plain)
 
             Image(systemName: "camera.aperture")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.inkMuted)
 
             Text(snapshot.date.map(dateFormatter.string(from:)) ?? snapshot.fullName)
         }
@@ -149,21 +148,20 @@ struct SystemDataView: View {
     private func cachesCard(_ result: SystemDataScanner.ScanResult) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(settings.t("systemdata.caches_header"))
-                .font(.headline)
+                .font(Typography.headingSm)
 
             cacheRow(title: settings.t("systemdata.quicklook_cache"), file: result.quickLookCache)
-            Divider()
+            Divider().overlay(Palette.border)
             cacheRow(title: settings.t("systemdata.coresimulator_cache"), file: result.coreSimulatorCache)
         }
-        .padding()
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
+        .card()
     }
 
     @ViewBuilder
     private func cacheRow(title: String, file: SystemDataFile?) -> some View {
         HStack {
             Image(systemName: "internaldrive")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.inkMuted)
             Text(title)
             Spacer()
             if let file {
@@ -176,7 +174,7 @@ struct SystemDataView: View {
                 .buttonStyle(.borderless)
             } else {
                 Text(settings.t("systemdata.cache_not_present"))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.inkMuted)
             }
         }
     }
@@ -195,11 +193,11 @@ struct SystemDataView: View {
     private func spotlightCard(_ result: SystemDataScanner.ScanResult) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(settings.t("systemdata.spotlight_header"))
-                .font(.headline)
+                .font(Typography.headingSm)
 
             Text(settings.t("systemdata.spotlight_explanation"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.inkMuted)
 
             if result.spotlightPermissionDenied {
                 PermissionBanner(missingCount: 1)
@@ -207,12 +205,12 @@ struct SystemDataView: View {
 
             HStack {
                 Image(systemName: "magnifyingglass")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.inkMuted)
                 if let size = result.spotlightIndexSize {
                     SizeBadge(bytes: size)
                 } else if !result.spotlightPermissionDenied {
                     Text(settings.t("systemdata.spotlight_unavailable"))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.inkMuted)
                 }
                 Spacer()
 
@@ -229,12 +227,11 @@ struct SystemDataView: View {
 
             if let spotlightMessage {
                 Text(spotlightMessage)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.bodySm)
+                    .foregroundStyle(Palette.inkMuted)
             }
         }
-        .padding()
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
+        .card()
     }
 
     private func rebuildSpotlightIndex() {

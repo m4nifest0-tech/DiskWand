@@ -81,6 +81,13 @@ if [ -f "$ROOT_DIR/Sources/DiskWand/Resources/Logo.jpeg" ]; then
   cp "$ROOT_DIR/Sources/DiskWand/Resources/Logo.jpeg" "$APP_BUNDLE/Contents/Resources/Logo.jpeg"
 fi
 
+# JetBrains Mono (SIL OFL 1.1): la licenza va distribuita insieme ai font.
+cp -R "$ROOT_DIR/Sources/DiskWand/Resources/Fonts" "$APP_BUNDLE/Contents/Resources/Fonts"
+
+# Colore di selezione e focus dell'app, per chi in macOS ha l'accento "Multicolore". Si
+# rigenera da Assets.xcassets con actool, che è solo in Xcode: per questo è nel repository.
+cp "$ROOT_DIR/Sources/DiskWand/Resources/Assets.car" "$APP_BUNDLE/Contents/Resources/Assets.car"
+
 cat > "$APP_BUNDLE/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -102,6 +109,10 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<PLIST
     <string>$APP_NAME</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
+    <key>ATSApplicationFontsPath</key>
+    <string>Fonts</string>
+    <key>NSAccentColorName</key>
+    <string>AccentColor</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>NSHighResolutionCapable</key>
