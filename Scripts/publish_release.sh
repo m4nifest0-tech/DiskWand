@@ -2,7 +2,7 @@
 # Prova, compila e pubblica una release di DiskWand da questo Mac.
 #
 #   Scripts/publish_release.sh --prova   test e build, senza pubblicare nulla
-#   Scripts/publish_release.sh           come sopra, poi chiede conferma e pubblica
+#   Scripts/publish_release.sh           come sopra, poi pubblica subito, senza chiedere conferma
 #
 # La versione è quella in cima al CHANGELOG. La Release esce come Latest, con il tag vX.Y.Z
 # creato da GitHub sul commit compilato: non serve creare tag a mano.
@@ -112,7 +112,11 @@ if $PUBLISH; then
 fi
 
 # RealTrashTests usa il Cestino vero, quindi qui non gira mai: lo prova la CI.
-step "Test (la prima volta richiede qualche minuto)"
+if [ -d "$SCRATCH_DIR" ]; then
+  step "Test"
+else
+  step "Test (prima build con questo SDK: richiede qualche minuto)"
+fi
 quiet "$ROOT_DIR/dist/test.log" env -u GITHUB_ACTIONS swift test --scratch-path "$SCRATCH_DIR" --skip RealTrashTests
 grep -E 'Test run with' "$ROOT_DIR/dist/test.log" | tail -n 1 || true
 
@@ -143,7 +147,7 @@ BUILT_SDK="$(otool -l "$APP/Contents/MacOS/DiskWand" | awk '$1 == "sdk" {print $
 SHA="$(shasum -a 256 "$ZIP" | cut -d ' ' -f 1)"
 echo "Firma, architettura, versione $BUILT e SDK $BUILT_SDK corretti"
 
-# Prima della conferma: se manca la chiave, o è un'altra, le app installate rifiuterebbero tutto.
+# Prima di pubblicare: se manca la chiave, o è un'altra, le app installate rifiuterebbero tutto.
 APPCAST="$TMP/appcast.xml"
 if $PUBLISH; then
   step "Firmo l'aggiornamento (macOS può chiederti l'accesso al Portachiavi)"
@@ -154,22 +158,17 @@ if $PUBLISH; then
     "$APPCAST" "$TOOLS/sign_update" --account "$KEY_ACCOUNT"
 fi
 
-echo
-echo "Per provare l'app, chiudi quella già aperta e poi: open \"$ROOT_DIR/dist/DiskWand.app\""
 if ! $PUBLISH; then
+  echo
+  echo "Per provare l'app, chiudi quella già aperta e poi: open \"$ROOT_DIR/dist/DiskWand.app\""
   echo "Prova finita: non ho pubblicato nulla."
   exit 0
 fi
 
-echo
-echo "Sto per pubblicare DiskWand $VERSION come Latest su $REPO, dal commit $(git rev-parse --short HEAD)."
-printf 'Scrivi %s per confermare: ' "$VERSION"
-read -r answer || answer=""
-[ "$answer" = "$VERSION" ] || fail "pubblicazione annullata, non è cambiato nulla"
 check_publishable
 [ "$(shasum -a 256 "$ZIP" | cut -d ' ' -f 1)" = "$SHA" ] || fail "lo zip è cambiato dopo la verifica"
 
-step "Pubblico $TAG"
+step "Pubblico $TAG come Latest su $REPO, dal commit $(git rev-parse --short HEAD)"
 printf '%s\n' "$NOTES" > "$TMP/note.md"
 gh release create "$TAG" "$ZIP" "$APPCAST" --repo "$REPO" --target "$(git rev-parse HEAD)" --latest \
   --title "DiskWand $VERSION" --notes-file "$TMP/note.md"
