@@ -54,10 +54,17 @@ security import "$TMP/identity.p12" -k "$KEYCHAIN" -f pkcs12 -P "$P12_PASSWORD" 
 
 security find-identity -p codesigning "$KEYCHAIN" | grep -qF "\"$CERT_NAME\"" || fail "certificato importato ma non utilizzabile per firmare"
 
+# Senza questo passaggio "Consenti sempre" non basta: macOS chiederebbe la password a ogni firma.
+# La password la chiede il comando security: non passa dallo script. La CI lo fa da sé.
+if [ -t 0 ]; then
+  echo "Scrivi la password del portachiavi, di solito quella del Mac, per autorizzare codesign:"
+  security set-key-partition-list -S apple-tool:,apple:,codesign: -s -l "$CERT_NAME" "$KEYCHAIN" > /dev/null \
+    || echo "Attenzione: autorizzazione non riuscita. publish_release.sh ti dirà come ripeterla." >&2
+fi
+
 cat <<FINE
 Creato "$CERT_NAME", valido 20 anni.
 
-1. Alla prima firma macOS chiede di usare la chiave: scrivi la password del Mac e scegli "Consenti sempre".
-2. Fanne subito una copia: Accesso Portachiavi, sezione "I miei certificati", "$CERT_NAME",
-   tasto destro, Esporta, formato .p12 con una password robusta. Conservala fuori dal repository.
+Fanne subito una copia: Accesso Portachiavi, sezione "I miei certificati", "$CERT_NAME",
+tasto destro, Esporta, formato .p12 con una password robusta. Conservala fuori dal repository.
 FINE

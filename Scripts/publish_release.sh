@@ -73,6 +73,17 @@ case "$(grep -c . <<< "$HASHES" || true)" in
   *) fail "ci sono più certificati \"$CERT_NAME\" nel Portachiavi: tieni solo quello usato per le Release" ;;
 esac
 export SIGN_IDENTITY
+mkdir -p dist
+# Subito, e non dopo minuti di test e build: se macOS non lascia usare la chiave si vede qui.
+if [ "$SIGN_IDENTITY" != - ]; then
+  cp /usr/bin/true dist/prova-firma
+  if ! codesign --force --sign "$SIGN_IDENTITY" dist/prova-firma 2> dist/prova-firma.log; then
+    cat dist/prova-firma.log >&2
+    fail "macOS non lascia usare la chiave del certificato. Autorizza codesign, con la password del portachiavi:
+security set-key-partition-list -S apple-tool:,apple:,codesign: -s -l \"$CERT_NAME\" ~/Library/Keychains/login.keychain-db > /dev/null"
+  fi
+  rm -f dist/prova-firma dist/prova-firma.log
+fi
 
 VERSION="$(sed -n '/^## \[[0-9]/{s/^## \[\([^]]*\)\].*/\1/p;q;}' CHANGELOG.md)"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "nessuna versione X.Y.Z in cima al CHANGELOG.md (trovato: '$VERSION')"
@@ -102,7 +113,6 @@ if $PUBLISH; then
 fi
 
 # RealTrashTests usa il Cestino vero, quindi qui non gira mai: lo prova la CI.
-mkdir -p dist
 step "Test (la prima volta richiede qualche minuto)"
 quiet "$ROOT_DIR/dist/test.log" env -u GITHUB_ACTIONS swift test --scratch-path "$SCRATCH_DIR" --skip RealTrashTests
 grep -E 'Test run with' "$ROOT_DIR/dist/test.log" | tail -n 1 || true
