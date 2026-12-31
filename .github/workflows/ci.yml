@@ -1,47 +1,46 @@
 name: CI
 
-# Pull request e main: build, test e zip dell'app.
-# Solo su main: se la versione in cima al CHANGELOG non è ancora uscita, pubblica la Release
-# con lo zip appena provato e crea il tag vX.Y.Z. Non servono tag manuali.
+# Controllo sulle pull request: build, test e avvio dell'app. Non pubblica nulla: le Release
+# si fanno da un Mac con Scripts/publish_release.sh.
 on:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
-env:
-  # Versione fissata: compilare con l'SDK di macOS 26 cambierebbe l'aspetto dell'app.
-  DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+  cancel-in-progress: true
 
 jobs:
   build:
     name: Build e test
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
-    outputs:
-      version: ${{ steps.verifica.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Versione di Swift
-        run: swift --version
+      # Lo stesso SDK 26 delle Release, così si prova l'app come verrà distribuita.
+      - name: Seleziona Xcode 26
+        run: |
+          # shellcheck disable=SC2012
+          xcode="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -n 1)"
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          export DEVELOPER_DIR="$xcode/Contents/Developer"
+          swift --version
+          xcrun --sdk macosx --show-sdk-version
 
-      - name: Test
-        run: swift test
+      # Lo stesso script delle Release, che qui non pubblica nulla.
+      - name: Test, build e verifica dello zip
+        run: Scripts/publish_release.sh --prova
 
-      - name: Compila e impacchetta l'app
-        run: Scripts/build_app.sh
+      # Svuota il Cestino vero, quindi lo script la salta: gira solo su queste macchine.
+      - name: Test sul Cestino reale
+        run: swift test --filter RealTrashTests
 
       - name: Verifica firma, architettura e versione
-        id: verifica
         run: |
           app=dist/DiskWand.app
           codesign --verify --deep --strict --verbose=2 "$app"
@@ -49,7 +48,6 @@ jobs:
           plutil -lint "$app/Contents/Info.plist"
           version="$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")"
           echo "Versione del bundle: $version"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       # Estrae lo zip, così si prova ciò che viene davvero distribuito.
       - name: Avvia l'app dallo zip
@@ -106,54 +104,3 @@ jobs:
           name: schermata-avvio
           path: screenshot/
           if-no-files-found: ignore
-
-  release:
-    name: Pubblica la Release
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: build
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      VERSION: ${{ needs.build.outputs.version }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # Un tag già presente su un altro commit indica una versione già uscita o in uscita:
-      # non va pubblicata con il codice di questo commit.
-      - name: Controlla se la versione è da pubblicare
-        id: controllo
-        run: |
-          tag="v$VERSION"
-          releases="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft | not) | .tag_name')"
-          refs="$(git ls-remote origin "refs/tags/$tag" "refs/tags/$tag^{}")"
-          tagged="$(tail -n 1 <<< "$refs" | cut -f 1)"
-          publish=false
-          if grep -qxF "$tag" <<< "$releases"; then
-            echo "::notice::$tag è già pubblicata: niente da fare"
-          elif [ -n "$tagged" ] && [ "$tagged" != "$GITHUB_SHA" ]; then
-            echo "::warning::Il tag $tag esiste già su un altro commit ($tagged): non pubblico"
-          else
-            publish=true
-          fi
-          echo "publish=$publish" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: steps.controllo.outputs.publish == 'true'
-        with:
-          name: DiskWand
-          path: dist
-
-      # Il nome dello zip deve restare DiskWand.app.zip: è quello indicato nel README.
-      - name: Crea la Release
-        if: steps.controllo.outputs.publish == 'true'
-        run: |
-          awk -v head="## [$VERSION]" 'index($0, head) == 1 {on=1; next} on && /^## \[/ {exit} on' CHANGELOG.md > note.md
-          if ! grep -q '[^[:space:]]' note.md; then
-            echo "::error::Nessuna nota nel CHANGELOG per la versione $VERSION"
-            exit 1
-          fi
-          gh release create "v$VERSION" dist/DiskWand.app.zip --target "$GITHUB_SHA" --latest --title "DiskWand $VERSION" --notes-file note.md

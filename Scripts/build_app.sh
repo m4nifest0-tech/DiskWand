@@ -10,7 +10,9 @@ APP_NAME="DiskWand"
 # Resta quello di quando l'app si chiamava PuliziaMac: cambiandolo, macOS la tratterebbe come
 # un'app nuova e si perderebbero impostazioni, statistiche e registro di Ripristina.
 BUNDLE_ID="it.rpm2000.PuliziaMac"
-BUILD_DIR="$ROOT_DIR/.build/$CONFIG"
+# publish_release.sh usa una cartella diversa per ogni SDK: i file compilati non si mescolano.
+SCRATCH_DIR="${SCRATCH_DIR:-$ROOT_DIR/.build}"
+BUILD_DIR="$SCRATCH_DIR/$CONFIG"
 APP_BUNDLE="$ROOT_DIR/dist/$APP_NAME.app"
 
 # La versione del bundle è quella dell'ultima release nel CHANGELOG ("## [X.Y.Z] - data"):
@@ -23,7 +25,7 @@ fi
 echo "==> Versione $VERSION"
 
 echo "==> swift build -c $CONFIG"
-swift build -c "$CONFIG"
+swift build -c "$CONFIG" --scratch-path "$SCRATCH_DIR"
 
 echo "==> Assemblo $APP_BUNDLE"
 rm -rf "$APP_BUNDLE"
@@ -65,6 +67,9 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<PLIST
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>NSHighResolutionCapable</key>
+    <true/>
+    <!-- Mantiene l'aspetto di macOS 15. Vale solo compilando con l'SDK 26: dal 27 è ignorata. -->
+    <key>UIDesignRequiresCompatibility</key>
     <true/>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
