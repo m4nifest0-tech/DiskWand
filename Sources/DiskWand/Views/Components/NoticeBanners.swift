@@ -4,7 +4,7 @@ import SwiftUI
 struct NoticeBanners: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var monitor: AppMonitor
-    @Environment(\.openURL) private var openURL
+    @EnvironmentObject private var updater: AppUpdater
     @Binding var selection: AppSection?
 
     var body: some View {
@@ -18,14 +18,14 @@ struct NoticeBanners: View {
                 Button(settings.t("menubar.open_smart_clean")) { selection = .smartClean }
             }
         }
-        if let version = monitor.availableUpdate {
+        if updater.state.isNotice {
             banner(
                 systemImage: "arrow.down.circle.fill",
                 color: settings.accentTheme.color,
-                title: settings.t("appupdate.available"),
-                message: "DiskWand \(version)"
+                title: "DiskWand",
+                message: updater.message(settings)
             ) {
-                Button(settings.t("appupdate.open_release")) { openURL(AppUpdateChecker.releasesPage) }
+                AppUpdateActions()
             }
         }
     }
