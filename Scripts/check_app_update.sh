@@ -50,30 +50,43 @@ stopped() { ! running; }
 downloaded() { grep -q 'GET /DiskWand.app.zip' "$WORK/server.log"; }
 prepared() { pgrep -x Autoupdate > /dev/null; }
 
-click_update() {
-  osascript <<'APPLESCRIPT'
-tell application "System Events" to tell process "DiskWand"
-  repeat with e in (entire contents of window 1)
-    try
-      if role of e is "AXButton" and ((name of e as text) is "Update and relaunch" or (description of e as text) is "Update and relaunch") then
+# <click|dump>: preme il pulsante, oppure elenca i controlli della finestra.
+buttons() {
+  osascript - "$1" <<'APPLESCRIPT'
+on run argv
+  set output to ""
+  tell application "System Events" to tell process "DiskWand"
+    -- Prima in una variabile: altrimenti ogni passo del ciclo rilegge tutta la finestra.
+    set elements to entire contents of window 1
+    repeat with e in elements
+      set identifier to ""
+      try
+        set identifier to value of attribute "AXIdentifier" of e as text
+      end try
+      if item 1 of argv is "dump" then
+        try
+          set output to output & (role of e) & " | " & (name of e as text) & " | " & (description of e as text) & " | " & identifier & linefeed
+        end try
+      else if identifier is "appupdate.install" then
         click e
-        return true
+        return "clicked"
       end if
-    end try
-  end repeat
-end tell
-return false
+    end repeat
+  end tell
+  return output
+end run
 APPLESCRIPT
 }
-clicked() { [ "$(click_update 2>/dev/null)" = true ]; }
+clicked() { [ "$(buttons click 2>/dev/null)" = clicked ]; }
 
 fail() {
   echo "::error::$1"
   echo "Versione installata: $(version)"
   cat "$WORK/server.log"
+  buttons dump 2>&1 | head -n 80 || true
   screencapture -x screenshot/aggiornamento.png || true
   log show --last 3m --style compact --predicate 'process == "DiskWand" OR process == "Autoupdate" OR process == "Updater"' \
-    | grep -i 'sparkle\|aggiornament\|error' | tail -n 60 || true
+    | grep -i 'sparkle\|aggiornament' | tail -n 60 || true
   exit 1
 }
 

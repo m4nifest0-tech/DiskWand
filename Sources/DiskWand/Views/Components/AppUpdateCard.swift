@@ -39,6 +39,8 @@ struct AppUpdateActions: View {
         switch updater.state {
         case .available, .ready:
             Button(settings.t("appupdate.install")) { updater.install() }
+                // Usato dalla prova in Scripts/check_app_update.sh.
+                .accessibilityIdentifier("appupdate.install")
         case .downloading(let fraction?):
             ProgressView(value: fraction)
                 .frame(width: 90)
