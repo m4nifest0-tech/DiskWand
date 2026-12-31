@@ -10,7 +10,9 @@ APP_NAME="DiskWand"
 # Resta quello di quando l'app si chiamava PuliziaMac: cambiandolo, macOS la tratterebbe come
 # un'app nuova e si perderebbero impostazioni, statistiche e registro di Ripristina.
 BUNDLE_ID="it.rpm2000.PuliziaMac"
-BUILD_DIR="$ROOT_DIR/.build/$CONFIG"
+# publish_release.sh usa una cartella diversa per ogni SDK: i file compilati non si mescolano.
+SCRATCH_DIR="${SCRATCH_DIR:-$ROOT_DIR/.build}"
+BUILD_DIR="$SCRATCH_DIR/$CONFIG"
 APP_BUNDLE="$ROOT_DIR/dist/$APP_NAME.app"
 
 # La versione del bundle è quella dell'ultima release nel CHANGELOG ("## [X.Y.Z] - data"):
@@ -23,7 +25,7 @@ fi
 echo "==> Versione $VERSION"
 
 echo "==> swift build -c $CONFIG"
-swift build -c "$CONFIG"
+swift build -c "$CONFIG" --scratch-path "$SCRATCH_DIR"
 
 echo "==> Assemblo $APP_BUNDLE"
 rm -rf "$APP_BUNDLE"
@@ -31,6 +33,19 @@ mkdir -p "$APP_BUNDLE/Contents/MacOS"
 mkdir -p "$APP_BUNDLE/Contents/Resources"
 
 cp "$BUILD_DIR/$APP_NAME" "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
+
+# macOS sceglie aspetto e comportamenti dell'app dalla versione dell'SDK scritta
+# nell'eseguibile. Swift 6.4 con SDKROOT vi scrive invece la versione minima di macOS (14.0):
+# qui si riporta quella dell'SDK usato davvero. Va fatto prima della firma.
+BINARY="$APP_BUNDLE/Contents/MacOS/$APP_NAME"
+SDK_PATH="${SDKROOT:-$(xcrun --sdk macosx --show-sdk-path)}"
+SDK_VERSION="$(xcrun --sdk "$SDK_PATH" --show-sdk-version)"
+LINKED="$(otool -l "$BINARY" | awk '$1 == "minos" {m=$2} $1 == "sdk" {print m, $2; exit}')"
+MIN_VERSION="${LINKED% *}"
+echo "==> SDK $SDK_VERSION (scritto dal linker: ${LINKED#* }), macOS minimo $MIN_VERSION"
+vtool -set-build-version macos "$MIN_VERSION" "$SDK_VERSION" -replace -output "$BINARY.nuovo" "$BINARY"
+cat "$BINARY.nuovo" > "$BINARY"
+rm "$BINARY.nuovo"
 
 if [ -f "$ROOT_DIR/Sources/DiskWand/Resources/AppIcon.icns" ]; then
   cp "$ROOT_DIR/Sources/DiskWand/Resources/AppIcon.icns" "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
@@ -65,6 +80,9 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<PLIST
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>NSHighResolutionCapable</key>
+    <true/>
+    <!-- Mantiene l'aspetto di macOS 15. Vale solo compilando con l'SDK 26: dal 27 è ignorata. -->
+    <key>UIDesignRequiresCompatibility</key>
     <true/>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
