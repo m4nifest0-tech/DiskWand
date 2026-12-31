@@ -3,7 +3,7 @@
 A native macOS app that frees up disk space and keeps your Mac clean, in the style of
 CleanMyMac. The interface is in English by default and also available in Italian.
 
-See the [CHANGELOG](CHANGELOG.md) (in Italian) for the version history.
+See the [CHANGELOG](CHANGELOG.md) for the version history.
 
 ## Download
 
@@ -13,12 +13,12 @@ Download `DiskWand.app.zip` from the latest
 [release](https://github.com/m4nifest0-tech/DiskWand/releases/latest), unzip it and move
 `DiskWand.app` to Applications.
 
-Up to version 1.7.0 the app was named PuliziaMac, and so were its downloads. When you update
-from one of those versions:
+Version 1.7.0 and earlier had a different app name, so DiskWand does not replace them. When you
+update from one of those versions:
 
-1. Quit PuliziaMac, also from the menu bar.
-2. Move `PuliziaMac.app` from Applications to the Trash. Do not delete its preferences:
-   DiskWand keeps using them, so your settings, statistics and Restore list carry over.
+1. Quit the old app, also from the menu bar.
+2. Move the old app from Applications to the Trash. Do not delete its preferences: DiskWand
+   keeps using them, so your settings, statistics and Restore list carry over.
 3. Open DiskWand and check that it is enabled in Full Disk Access (see
    [Required permissions](#required-permissions)).
 

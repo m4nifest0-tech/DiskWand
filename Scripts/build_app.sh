@@ -7,7 +7,7 @@ cd "$ROOT_DIR"
 
 CONFIG="release"
 APP_NAME="DiskWand"
-# Resta quello di quando l'app si chiamava PuliziaMac: cambiandolo, macOS la tratterebbe come
+# Resta quello delle prime versioni: cambiandolo, macOS la tratterebbe come
 # un'app nuova e si perderebbero impostazioni, statistiche e registro di Ripristina.
 BUNDLE_ID="it.rpm2000.PuliziaMac"
 # publish_release.sh usa una cartella diversa per ogni SDK: i file compilati non si mescolano.
@@ -35,7 +35,7 @@ else
 fi
 
 # La versione del bundle è quella dell'ultima release nel CHANGELOG ("## [X.Y.Z] - data"):
-# la sezione "Non rilasciato" viene saltata.
+# la sezione "Unreleased" viene saltata.
 VERSION="$(sed -n '/^## \[[0-9]/{s/^## \[\([^]]*\)\].*/\1/p;q;}' "$ROOT_DIR/CHANGELOG.md")"
 if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   echo "Errore: nessuna versione X.Y.Z valida in cima al CHANGELOG.md (trovato: '$VERSION')" >&2
