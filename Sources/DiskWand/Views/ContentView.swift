@@ -4,6 +4,7 @@ import AppKit
 struct ContentView: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var nav: NavigationState
+    @EnvironmentObject private var permissions: PermissionCenter
 
     private var selection: Binding<AppSection?> {
         Binding(get: { nav.selection }, set: { nav.selection = $0 })
@@ -56,6 +57,10 @@ struct ContentView: View {
         }
         .background(DockVisibilityTracker(hidesDockIcon: settings.hideDockIcon))
         .onAppear { applyAppearance(settings.colorSchemePreference) }
+        // Rientrando da Impostazioni di Sistema lo stato dei permessi può essere cambiato.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            permissions.refresh()
+        }
         .onChange(of: settings.colorSchemePreference) { _, newValue in applyAppearance(newValue) }
     }
 

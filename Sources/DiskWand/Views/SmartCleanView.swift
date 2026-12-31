@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Pulizia con un click: esegue la stessa scansione sicura di "Cache e File
-/// Temporanei" (più il flush della cache DNS), ma seleziona già tutto tranne il
+/// Temporanei" (più il flush della cache DNS, facoltativo), ma seleziona già tutto tranne il
 /// Cestino, così l'utente deve solo controllare l'elenco e confermare — niente
 /// selezione manuale categoria per categoria. Resta comunque richiesta UNA conferma
 /// esplicita prima di spostare qualunque cosa nel Cestino: coerente con il principio
@@ -14,7 +14,8 @@ struct SmartCleanView: View {
     @State private var scanResult: CacheScanner.ScanResult?
     @State private var isScanning = false
     @State private var selection: Set<URL> = []
-    @State private var flushDNS = true
+    /// Spento di default: è l'unica voce che chiede la password, e non libera spazio.
+    @State private var flushDNS = false
     @State private var isCleaning = false
     @State private var showCleanConfirmation = false
     @State private var lastFailures: [TrashService.Failure] = []

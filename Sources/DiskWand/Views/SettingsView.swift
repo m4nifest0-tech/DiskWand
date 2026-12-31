@@ -32,6 +32,10 @@ struct SettingsView: View {
                 accentColorGrid
             }
 
+            Section(settings.t("settings.permissions_header")) {
+                PermissionsSettings()
+            }
+
             Section(settings.t("settings.exclusions_header")) {
                 exclusionsList
             }
