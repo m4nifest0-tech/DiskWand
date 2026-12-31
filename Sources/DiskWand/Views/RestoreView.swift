@@ -47,7 +47,6 @@ struct RestoreView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            header
             Text(settings.t("restore.explanation"))
                 .font(Typography.bodySm)
                 .foregroundStyle(Palette.inkMuted)
@@ -59,49 +58,30 @@ struct RestoreView: View {
 
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .actionBar(isVisible: !items.isEmpty, summary: selectionSummary) { actions }
                 .panel()
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .navigationTitle(settings.t(AppSection.restore.titleKey))
+        .scanToolbar(settings.t("restore.refresh_button"), isBusy: isBusy) { clearMessages(); Task { await runScan() } }
         .task { await runScan() }
     }
 
-    private var header: some View {
-        HStack {
-            Button {
-                clearMessages()
-                Task { await runScan() }
-            } label: {
-                Label(settings.t("restore.refresh_button"), systemImage: "arrow.clockwise")
-            }
-            .disabled(isBusy)
-
-            if !items.isEmpty {
-                Button(settings.t(allSelected ? "restore.deselect_all" : "restore.select_all")) {
-                    selection = allSelected ? [] : Set(items.map(\.id))
-                }
-                .disabled(isBusy)
-            }
-
-            if isBusy {
-                ProgressView().controlSize(.small)
-            }
-
-            Spacer()
-
-            if !selection.isEmpty {
-                Text(selectionSummary)
-                    .foregroundStyle(Palette.inkMuted)
-            }
-
-            Button {
-                restore(items.filter { selection.contains($0.id) }, onConflict: .skip)
-            } label: {
-                Label(settings.t("restore.button"), systemImage: "arrow.uturn.backward")
-            }
-            .disabled(selection.isEmpty || isBusy)
+    @ViewBuilder
+    private var actions: some View {
+        Button(settings.t(allSelected ? "restore.deselect_all" : "restore.select_all")) {
+            selection = allSelected ? [] : Set(items.map(\.id))
         }
+        .disabled(isBusy)
+
+        Button {
+            restore(items.filter { selection.contains($0.id) }, onConflict: .skip)
+        } label: {
+            Label(settings.t("restore.button"), systemImage: "arrow.uturn.backward")
+        }
+        .buttonStyle(PrimaryButtonStyle(accent: settings.accentTheme))
+        .disabled(selection.isEmpty || isBusy)
     }
 
     @ViewBuilder
@@ -155,8 +135,11 @@ struct RestoreView: View {
             }
             .buttonStyle(.plain)
 
+            AppOwnerIcon(path: item.originalURL, currentPath: item.record.trashedURL)
+
             VStack(alignment: .leading) {
                 Text(item.originalURL.lastPathComponent)
+                    .fontWeight(.medium)
                 Text(item.originalURL.path)
                     .font(Typography.path)
                     .foregroundStyle(Palette.inkMuted)

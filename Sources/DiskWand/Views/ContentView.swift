@@ -17,7 +17,6 @@ struct ContentView: View {
             detail
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .designSurface()
-                .toolbarBackground(Palette.surface0, for: .windowToolbar)
         }
         .background(DockVisibilityTracker(hidesDockIcon: settings.hideDockIcon))
         .onAppear { applyAppearance(settings.colorSchemePreference) }

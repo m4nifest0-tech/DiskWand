@@ -36,7 +36,6 @@ struct BrowserCleanerView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            header
             explanation
 
             if (scanResult?.permissionIssues ?? 0) > 0 {
@@ -50,6 +49,7 @@ struct BrowserCleanerView: View {
 
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .actionBar(isVisible: !items.isEmpty, summary: selectionSummary) { actions }
                 .panel()
 
             BrowserPrivacySection()
@@ -57,6 +57,7 @@ struct BrowserCleanerView: View {
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .navigationTitle(settings.t(AppSection.browserCleaner.titleKey))
+        .scanToolbar(settings.t("cache.scan"), isBusy: isScanning) { Task { await runScan() } }
         .task {
             if scanResult == nil { await runScan() }
         }
@@ -70,37 +71,19 @@ struct BrowserCleanerView: View {
         }
     }
 
-    private var header: some View {
-        HStack {
-            Button {
-                Task { await runScan() }
-            } label: {
-                Label(settings.t("cache.scan"), systemImage: "arrow.clockwise")
-            }
-            .disabled(isScanning)
-
-            if isScanning {
-                ProgressView().controlSize(.small)
-            }
-
-            Spacer()
-
-            if !selection.isEmpty {
-                Text(selectionSummary)
-                    .foregroundStyle(Palette.inkMuted)
-            }
-
-            DryRunButton(isDisabled: selection.isEmpty) {
-                CleanupPreview(moving: items.filter { selection.contains($0.id) }.map { ($0.path, $0.sizeBytes) }, category: "browserCache")
-            }
-
-            Button(role: .destructive) {
-                showCleanConfirmation = true
-            } label: {
-                Label(settings.t("cache.clean_selected"), systemImage: "trash")
-            }
-            .disabled(selection.isEmpty)
+    @ViewBuilder
+    private var actions: some View {
+        DryRunButton(isDisabled: selection.isEmpty) {
+            CleanupPreview(moving: items.filter { selection.contains($0.id) }.map { ($0.path, $0.sizeBytes) }, category: "browserCache")
         }
+
+        Button(role: .destructive) {
+            showCleanConfirmation = true
+        } label: {
+            Label(settings.t("cache.clean_selected"), systemImage: "trash")
+        }
+        .buttonStyle(PrimaryButtonStyle(accent: settings.accentTheme))
+        .disabled(selection.isEmpty)
     }
 
     private var explanation: some View {
@@ -135,8 +118,7 @@ struct BrowserCleanerView: View {
             }
             .buttonStyle(.plain)
 
-            Image(systemName: "globe")
-                .foregroundStyle(Palette.inkMuted)
+            AppOwnerIcon(path: item.path)
 
             Text(item.browserName)
 

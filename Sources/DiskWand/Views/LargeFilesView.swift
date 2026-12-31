@@ -51,6 +51,7 @@ struct LargeFilesView: View {
 
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .actionBar(isVisible: !files.isEmpty && !isScanning, summary: selectionSummary) { actions }
                 .panel()
         }
         .padding()
@@ -116,23 +117,22 @@ struct LargeFilesView: View {
             }
 
             Spacer()
-
-            if !selection.isEmpty {
-                Text(selectionSummary)
-                    .foregroundStyle(Palette.inkMuted)
-            }
-
-            DryRunButton(isDisabled: selection.isEmpty) {
-                CleanupPreview(moving: files.filter { selection.contains($0.id) }.map { ($0.path, $0.sizeBytes) }, category: "largeFile")
-            }
-
-            Button(role: .destructive) {
-                showCleanConfirmation = true
-            } label: {
-                Label(settings.t("cache.clean_selected"), systemImage: "trash")
-            }
-            .disabled(selection.isEmpty)
         }
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        DryRunButton(isDisabled: selection.isEmpty) {
+            CleanupPreview(moving: files.filter { selection.contains($0.id) }.map { ($0.path, $0.sizeBytes) }, category: "largeFile")
+        }
+
+        Button(role: .destructive) {
+            showCleanConfirmation = true
+        } label: {
+            Label(settings.t("cache.clean_selected"), systemImage: "trash")
+        }
+        .buttonStyle(PrimaryButtonStyle(accent: settings.accentTheme))
+        .disabled(selection.isEmpty)
     }
 
     @ViewBuilder
@@ -163,6 +163,8 @@ struct LargeFilesView: View {
                 SelectionMark(isSelected: selection.contains(file.id))
             }
             .buttonStyle(.plain)
+
+            AppOwnerIcon(path: file.path, size: 20)
 
             Text(file.path.path)
                 .font(Typography.path)

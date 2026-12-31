@@ -63,7 +63,6 @@ struct StorageView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            header
             Text(settings.t("storage.explanation"))
                 .font(Typography.bodySm)
                 .foregroundStyle(Palette.inkMuted)
@@ -80,11 +79,12 @@ struct StorageView: View {
 
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .panel()
+                .actionBar(isVisible: !items.isEmpty, summary: selectionSummary) { actions }
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .navigationTitle(settings.t(AppSection.storage.titleKey))
+        .scanToolbar(settings.t("cache.scan"), isBusy: isBusy) { Task { await runScan() } }
         .task {
             if scanResult == nil { await runScan() }
         }
@@ -96,44 +96,26 @@ struct StorageView: View {
         }
     }
 
-    private var header: some View {
-        HStack {
-            Button {
-                Task { await runScan() }
-            } label: {
-                Label(settings.t("cache.scan"), systemImage: "arrow.clockwise")
-            }
-            .disabled(isBusy)
-
-            if isBusy {
-                ProgressView().controlSize(.small)
-            }
-
-            Spacer()
-
-            if !selection.isEmpty {
-                Text(selectionSummary)
-                    .foregroundStyle(Palette.inkMuted)
-            }
-
-            DryRunButton(isDisabled: selection.isEmpty || isBusy) {
-                CleanupPreview(entries: selectedItems.map {
-                    .init(
-                        path: $0.path,
-                        sizeBytes: $0.sizeBytes,
-                        action: $0.isPermanentDeletion ? .deletePermanently : .moveToTrash,
-                        category: $0.group.rawValue
-                    )
-                })
-            }
-
-            Button(role: .destructive) {
-                showCleanConfirmation = true
-            } label: {
-                Label(settings.t("storage.remove_selected"), systemImage: "trash")
-            }
-            .disabled(selection.isEmpty || isBusy)
+    @ViewBuilder
+    private var actions: some View {
+        DryRunButton(isDisabled: selection.isEmpty || isBusy) {
+            CleanupPreview(entries: selectedItems.map {
+                .init(
+                    path: $0.path,
+                    sizeBytes: $0.sizeBytes,
+                    action: $0.isPermanentDeletion ? .deletePermanently : .moveToTrash,
+                    category: $0.group.rawValue
+                )
+            })
         }
+
+        Button(role: .destructive) {
+            showCleanConfirmation = true
+        } label: {
+            Label(settings.t("storage.remove_selected"), systemImage: "trash")
+        }
+        .buttonStyle(PrimaryButtonStyle(accent: settings.accentTheme))
+        .disabled(selection.isEmpty || isBusy)
     }
 
     private var personalDataToggle: some View {
@@ -160,21 +142,20 @@ struct StorageView: View {
         } else if items.isEmpty {
             ContentUnavailableView(settings.t("storage.empty"), systemImage: "checkmark.circle")
         } else {
-            List {
+            GroupedScroll {
                 ForEach(groupedItems, id: \.0) { group, items in
                     Section {
                         Text(settings.t(group.noteKey))
                             .font(Typography.caption)
                             .foregroundStyle(Palette.inkMuted)
+                            .padding(.horizontal, Spacing.space4)
+                            .padding(.bottom, Spacing.space2)
                         ForEach(items) { item in
                             itemRow(item)
+                                .groupedRow(isFirst: item.id == items.first?.id, isLast: item.id == items.last?.id)
                         }
                     } header: {
-                        HStack {
-                            Text(settings.t(group.titleKey))
-                            Spacer()
-                            SizeBadge(bytes: items.reduce(0) { $0 + $1.sizeBytes })
-                        }
+                        GroupHeader(title: settings.t(group.titleKey), bytes: items.reduce(0) { $0 + $1.sizeBytes })
                     }
                 }
             }
@@ -196,9 +177,12 @@ struct StorageView: View {
                     .help(settings.t("storage.report_only"))
             }
 
+            AppOwnerIcon(path: item.path)
+
             VStack(alignment: .leading) {
                 HStack {
                     Text(settings.t(item.title))
+                        .fontWeight(.medium)
                     if let detail = item.detail {
                         Text(detail).foregroundStyle(Palette.inkMuted)
                     }

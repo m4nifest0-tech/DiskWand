@@ -17,6 +17,10 @@ enum Localization {
     private static let table: [String: Entry] = [
         // MARK: Sidebar / sezioni
         "sidebar.dashboard": Entry(it: "Panoramica", en: "Overview"),
+        "sidebar.group.cleaning": Entry(it: "Pulizia", en: "Cleaning"),
+        "sidebar.group.space": Entry(it: "Spazio", en: "Space"),
+        "sidebar.group.apps": Entry(it: "App", en: "Apps"),
+        "sidebar.group.mac": Entry(it: "Mac", en: "Mac"),
         "sidebar.smartClean": Entry(it: "Pulizia Automatica", en: "Smart Clean"),
         "sidebar.diskExplorer": Entry(it: "Esplora Disco", en: "Disk Explorer"),
         "sidebar.storage": Entry(it: "Spazio Nascosto", en: "Hidden Space"),
@@ -309,6 +313,14 @@ enum Localization {
 
         // MARK: Dashboard
         "dashboard.disk_usage": Entry(it: "Spazio su disco", en: "Disk Usage"),
+        "dashboard.free_space": Entry(it: "Spazio libero", en: "Free space"),
+        "dashboard.start_clean": Entry(it: "Avvia Pulizia Automatica", en: "Start Smart Clean"),
+        "dashboard.hint.smartClean": Entry(it: "Cache, log e installer", en: "Caches, logs and installers"),
+        "dashboard.hint.diskExplorer": Entry(it: "Cosa occupa spazio", en: "What takes up space"),
+        "dashboard.hint.duplicateFinder": Entry(it: "Copie identiche", en: "Identical copies"),
+        "dashboard.hint.uninstaller": Entry(it: "App e file rimasti", en: "Apps and leftovers"),
+        "dashboard.hint.storage": Entry(it: "Backup, Xcode, Docker", en: "Backups, Xcode, Docker"),
+        "dashboard.hint.updateManager": Entry(it: "App e DiskWand", en: "Apps and DiskWand"),
         "dashboard.used": Entry(it: "Usati", en: "Used"),
         "dashboard.free": Entry(it: "Liberi", en: "Free"),
         "dashboard.total_freed": Entry(it: "Spazio liberato da DiskWand", en: "Space freed by DiskWand"),
@@ -317,7 +329,6 @@ enum Localization {
         "dashboard.system_info": Entry(it: "Informazioni di sistema", en: "System Information"),
         "dashboard.processor": Entry(it: "Processore", en: "Processor"),
         "dashboard.memory": Entry(it: "Memoria", en: "Memory"),
-        "dashboard.storage": Entry(it: "Archiviazione", en: "Storage"),
         "dashboard.battery": Entry(it: "Batteria", en: "Battery"),
         "dashboard.network": Entry(it: "Rete", en: "Network"),
         "dashboard.battery_charging": Entry(it: "in carica", en: "charging"),

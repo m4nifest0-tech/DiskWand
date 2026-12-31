@@ -82,6 +82,8 @@ private struct DryRunSheet: View {
             Section {
                 ForEach(entries) { entry in
                     HStack {
+                        AppOwnerIcon(path: entry.path, size: 20)
+
                         Text(entry.path.path)
                             .font(Typography.path)
                             .lineLimit(1)

@@ -63,11 +63,30 @@ struct ViewRenderingTests {
                 Button {} label: { SelectionMark(isSelected: entry.isDirectory) }
                     .buttonStyle(.plain)
                 AppIconView(path: entry.path, size: 20)
+                AppOwnerIcon(path: entry.path)
                 Text(entry.name)
                 SizeBadge(bytes: entry.sizeBytes)
                 QuickLookButton(url: entry.path)
             }
         })
+    }
+
+    @Test func groupedRowsWithActionBar() {
+        render(GroupedScroll {
+            Section {
+                ForEach(entries) { entry in
+                    Text(entry.name)
+                        .groupedRow(isFirst: entry.id == entries.first?.id, isLast: entry.id == entries.last?.id)
+                }
+            } header: {
+                GroupHeader(title: "Gruppo", bytes: 3_000_001_000)
+            }
+        }
+        .actionBar(isVisible: true, summary: "1 selezionato") {
+            Button("Pulisci") {}
+                .buttonStyle(PrimaryButtonStyle(accent: settings.accentTheme))
+        }
+        .scanToolbar("Scansiona", isBusy: true) {})
     }
 
     @Test func spaceBreakdown() {

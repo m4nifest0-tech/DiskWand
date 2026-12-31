@@ -92,6 +92,8 @@ struct BrowserPrivacySection: View {
             .buttonStyle(.plain)
             .disabled(isRunning)
 
+            AppOwnerIcon(path: item.database.url)
+
             Text(item.browserName)
             Text(settings.t(item.kind.titleKey))
             if let profile = item.profile {

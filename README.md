@@ -40,7 +40,7 @@ You only need to do this once. Apple also
 ## Features
 
 1. **Overview**: disk space (used/free, with a ring gauge), total space freed by
-   DiskWand over time, quick access to every other section, and PDF report export with a
+   DiskWand over time, quick access to the most used sections, and PDF report export with a
    preview before saving. The sidebar has a search field that finds a feature by name or
    synonym (for example, "copies" finds Duplicate Files).
 2. **Menu bar**: an icon showing free and freed space at a glance, with quick access to the

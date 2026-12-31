@@ -1,6 +1,7 @@
 import Testing
 @testable import DiskWand
 
+@MainActor
 struct AppSectionTests {
     @Test func allSectionsHaveTitleKeys() {
         for section in AppSection.allCases {
@@ -12,6 +13,22 @@ struct AppSectionTests {
         for section in AppSection.allCases {
             for language in AppLanguage.allCases {
                 #expect(Localization.string(section.titleKey, language: language) != section.titleKey)
+            }
+        }
+    }
+
+    /// Una sezione nuova dimenticata nei gruppi sparirebbe dalla sidebar.
+    @Test func everySectionIsInExactlyOneSidebarGroup() {
+        let grouped = AppSection.Group.allCases.flatMap(\.sections)
+        #expect(grouped.count == AppSection.allCases.count)
+        #expect(Set(grouped) == Set(AppSection.allCases))
+    }
+
+    @Test func sidebarGroupsAndQuickAccessAreLocalized() {
+        let keys = AppSection.Group.allCases.compactMap(\.titleKey) + DashboardView.quickAccess.map(\.hintKey)
+        for key in keys {
+            for language in AppLanguage.allCases {
+                #expect(Localization.string(key, language: language) != key)
             }
         }
     }

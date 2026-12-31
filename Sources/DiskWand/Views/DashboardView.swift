@@ -11,24 +11,43 @@ struct DashboardView: View {
     @State private var showReportPreview = false
     @State private var exportBanner: String?
 
-    private let quickAccessSections: [AppSection] = [.smartClean, .cacheCleaner, .archScanner, .duplicateFinder, .largeFiles, .diskExplorer, .systemData, .diskHealth, .memoryCleaner, .browserCleaner, .mailAttachments, .uninstaller, .loginItems, .updateManager]
+    /// Le sezioni più usate: le altre sono nella sidebar, sempre visibile.
+    static let quickAccess: [(section: AppSection, hintKey: String)] = [
+        (.smartClean, "dashboard.hint.smartClean"),
+        (.diskExplorer, "dashboard.hint.diskExplorer"),
+        (.duplicateFinder, "dashboard.hint.duplicateFinder"),
+        (.uninstaller, "dashboard.hint.uninstaller"),
+        (.storage, "dashboard.hint.storage"),
+        (.updateManager, "dashboard.hint.updateManager")
+    ]
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: Spacing.space4) {
                 if let exportBanner {
                     exportBannerView(exportBanner)
                 }
                 NoticeBanners(selection: $selection)
                 FullDiskAccessReminder()
-                diskUsageCard
-                freedSpaceCard
-                systemInfoCard
+                HStack(spacing: Spacing.space3) {
+                    diskUsageCard
+                    freedSpaceCard
+                }
+                .fixedSize(horizontal: false, vertical: true)
                 quickAccessGrid
+                systemInfoCard
             }
             .padding()
         }
         .navigationTitle(settings.t(AppSection.dashboard.titleKey))
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button(action: exportReport) {
+                    Label(settings.t("dashboard.export_button"), systemImage: "square.and.arrow.up")
+                }
+                .help(settings.t("dashboard.export_button"))
+            }
+        }
         .onAppear {
             disk = DiskOverview.current()
             system = SystemInfoProvider.current()
@@ -62,124 +81,144 @@ struct DashboardView: View {
         .banner(Palette.success)
     }
 
+    private func exportReport() {
+        if let url = ReportExporter.renderTempPDF(disk: disk, totalFreed: stats.totalBytesFreed, language: settings.language) {
+            reportPreviewURL = url
+            showReportPreview = true
+        }
+    }
+
     @ViewBuilder
     private var diskUsageCard: some View {
         if let disk {
-            HStack(spacing: 24) {
+            HStack(spacing: Spacing.space6) {
                 diskUsageGauge(disk)
 
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(settings.t("dashboard.disk_usage"))
-                        .font(Typography.headingSm)
-
-                    HStack(spacing: 6) {
-                        Circle().fill(settings.accentTheme.color).frame(width: 8, height: 8)
-                        Text("\(settings.t("dashboard.used")): \(disk.usedBytes.formattedFileSize)")
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(settings.t("dashboard.free_space"))
+                        .foregroundStyle(Palette.inkMuted)
+                    Text(disk.freeBytes.formattedFileSize)
+                        .font(Typography.display)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    Text(usageText(disk))
+                        .font(Typography.bodySm)
+                        .foregroundStyle(Palette.inkMuted)
+                    Button {
+                        selection = .smartClean
+                    } label: {
+                        Label(settings.t("dashboard.start_clean"), systemImage: "wand.and.sparkles")
                     }
-                    HStack(spacing: 6) {
-                        Circle().fill(Palette.borderStrong).frame(width: 8, height: 8)
-                        Text("\(settings.t("dashboard.free")): \(disk.freeBytes.formattedFileSize)")
-                    }
+                    .buttonStyle(PrimaryButtonStyle(accent: settings.accentTheme))
+                    .controlSize(.large)
+                    .padding(.top, Spacing.space3)
                 }
-                .font(Typography.bodySm)
 
-                Spacer()
+                Spacer(minLength: 0)
             }
-            .card()
+            .frame(maxHeight: .infinity)
+            .card(padding: Spacing.space5)
         }
     }
 
-    /// Anello di avanzamento invece della barra rettangolare: meno "squadrato", con
-    /// estremità arrotondate e la percentuale al centro.
+    private func usageText(_ disk: DiskOverview) -> String {
+        settings.language == .italian
+            ? "\(disk.usedBytes.formattedFileSize) usati su \(disk.totalBytes.formattedFileSize)"
+            : "\(disk.usedBytes.formattedFileSize) used of \(disk.totalBytes.formattedFileSize)"
+    }
+
     private func diskUsageGauge(_ disk: DiskOverview) -> some View {
         ZStack {
             Circle()
-                .stroke(Palette.surface2, lineWidth: 14)
+                .stroke(Palette.surface2, lineWidth: 18)
             Circle()
                 .trim(from: 0, to: max(disk.usedFraction, 0.015))
-                .stroke(settings.accentTheme.color, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                .stroke(settings.accentTheme.color, style: StrokeStyle(lineWidth: 18, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-            VStack(spacing: 1) {
+            VStack(spacing: 0) {
                 Text("\(Int((disk.usedFraction * 100).rounded()))%")
-                    .font(Typography.headingMd)
+                    .font(.system(size: 32, weight: .bold))
                     .monospacedDigit()
                 Text(settings.t("dashboard.used"))
-                    .font(Typography.caption)
+                    .font(Typography.bodySm)
                     .foregroundStyle(Palette.inkMuted)
             }
         }
-        .frame(width: 108, height: 108)
+        // Il tratto sporge di metà del suo spessore.
+        .padding(9)
+        .frame(width: 168, height: 168)
         .animation(.easeInOut(duration: 0.4), value: disk.usedFraction)
+        .accessibilityElement(children: .combine)
     }
 
     private var freedSpaceCard: some View {
-        HStack {
-            Image(systemName: "sparkles")
-                .font(.title2)
-                .foregroundStyle(settings.accentTheme.color)
-            VStack(alignment: .leading) {
-                Text(settings.t("dashboard.total_freed"))
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.inkMuted)
-                Text(stats.totalBytesFreed.formattedFileSize)
-                    .font(Typography.headingMd)
-            }
-            Spacer()
-
-            Button {
-                if let url = ReportExporter.renderTempPDF(disk: disk, totalFreed: stats.totalBytesFreed, language: settings.language) {
-                    reportPreviewURL = url
-                    showReportPreview = true
-                }
-            } label: {
-                Label(settings.t("dashboard.export_button"), systemImage: "square.and.arrow.up")
-            }
+        VStack(alignment: .leading, spacing: 2) {
+            iconCircle("sparkles", size: 40)
+            Spacer(minLength: Spacing.space4)
+            Text(stats.totalBytesFreed.formattedFileSize)
+                .font(.system(size: 28, weight: .bold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(settings.t("dashboard.total_freed"))
+                .font(Typography.bodySm)
+                .foregroundStyle(Palette.inkMuted)
         }
-        .card()
+        .frame(width: 190, alignment: .leading)
+        .frame(maxHeight: .infinity)
+        .card(padding: Spacing.space5)
+    }
+
+    private func iconCircle(_ systemImage: String, size: CGFloat) -> some View {
+        Image(systemName: systemImage)
+            .font(.system(size: size * 0.45))
+            .foregroundStyle(settings.accentTheme.color)
+            .frame(width: size, height: size)
+            .background(settings.accentTheme.color.opacity(0.16), in: Circle())
+            .accessibilityHidden(true)
     }
 
     @ViewBuilder
     private var systemInfoCard: some View {
         if let system {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Spacing.space2) {
                 Text(settings.t("dashboard.system_info"))
                     .font(Typography.headingSm)
 
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .leading), count: 2), spacing: 14) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.space4, alignment: .topLeading), count: 3), alignment: .leading, spacing: Spacing.space4) {
                     systemInfoRow(icon: "cpu", title: settings.t("dashboard.processor"), value: processorSummary(system))
                     systemInfoRow(icon: "memorychip", title: settings.t("dashboard.memory"), value: system.memoryBytes.formattedMemorySize)
-
-                    if let disk {
-                        systemInfoRow(icon: "internaldrive", title: settings.t("dashboard.storage"), value: disk.totalBytes.formattedFileSize)
-                    }
                     if let batteryPercentage = system.batteryPercentage {
                         systemInfoRow(icon: batteryIcon(percentage: batteryPercentage, isCharging: system.isCharging), title: settings.t("dashboard.battery"), value: batterySummary(percentage: batteryPercentage, isCharging: system.isCharging))
                     }
-
+                    systemInfoRow(icon: "desktopcomputer", title: system.computerName, value: system.modelIdentifier)
+                    systemInfoRow(icon: "macwindow", title: "macOS", value: system.macOSVersion)
                     systemInfoRow(icon: "wifi", title: settings.t("dashboard.network"), value: system.networkDescription ?? settings.t("dashboard.network_unavailable"))
-                    systemInfoRow(icon: "desktopcomputer", title: system.computerName, value: "\(system.modelIdentifier) · macOS \(system.macOSVersion)")
                 }
+                .card()
             }
-            .card()
         }
     }
 
     private func systemInfoRow(icon: String, title: String, value: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(spacing: 10) {
             Image(systemName: icon)
                 .font(.title3)
                 .foregroundStyle(settings.accentTheme.color)
-                .frame(width: 22)
+                .frame(width: 24)
 
             VStack(alignment: .leading, spacing: 2) {
+                // Una riga sola: un nome lungo sfalserebbe le altre colonne.
                 Text(title)
                     .font(Typography.caption)
                     .foregroundStyle(Palette.inkMuted)
                 Text(value)
-                    .font(Typography.code)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                    .font(Typography.value)
             }
+            .lineLimit(1)
+            .truncationMode(.middle)
+            .help(value)
         }
     }
 
@@ -207,27 +246,28 @@ struct DashboardView: View {
     }
 
     private var quickAccessGrid: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Spacing.space2) {
             Text(settings.t("dashboard.quick_access"))
                 .font(Typography.headingSm)
 
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
-                ForEach(quickAccessSections) { section in
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.space3), count: 3), spacing: Spacing.space3) {
+                ForEach(Self.quickAccess, id: \.section) { item in
                     Button {
-                        selection = section
+                        selection = item.section
                     } label: {
-                        VStack(spacing: 8) {
-                            Image(systemName: section.systemImage)
-                                .font(.title2)
-                                .foregroundStyle(settings.accentTheme.color)
-                            Text(settings.t(section.titleKey))
+                        VStack(alignment: .leading, spacing: 2) {
+                            iconCircle(item.section.systemImage, size: 34)
+                                .padding(.bottom, Spacing.space2)
+                            Text(settings.t(item.section.titleKey))
+                                .fontWeight(.semibold)
+                            Text(settings.t(item.hintKey))
                                 .font(Typography.caption)
-                                .multilineTextAlignment(.center)
-                                .foregroundStyle(.primary)
+                                .foregroundStyle(Palette.inkMuted)
                         }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
-                        .card(padding: 0, radius: Radius.md)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .card()
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }

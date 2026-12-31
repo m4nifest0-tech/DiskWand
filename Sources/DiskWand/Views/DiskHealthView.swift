@@ -9,7 +9,6 @@ struct DiskHealthView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                header
                 explanation
 
                 if let health {
@@ -32,24 +31,9 @@ struct DiskHealthView: View {
             .padding()
         }
         .navigationTitle(settings.t(AppSection.diskHealth.titleKey))
+        .scanToolbar(settings.t("diskhealth.refresh"), isBusy: isLoading) { Task { await load() } }
         .task {
             if health == nil { await load() }
-        }
-    }
-
-    private var header: some View {
-        HStack {
-            Button {
-                Task { await load() }
-            } label: {
-                Label(settings.t("diskhealth.refresh"), systemImage: "arrow.clockwise")
-            }
-            .disabled(isLoading)
-
-            if isLoading {
-                ProgressView().controlSize(.small)
-            }
-            Spacer()
         }
     }
 
@@ -102,7 +86,7 @@ struct DiskHealthView: View {
                     .font(Typography.caption)
                     .foregroundStyle(Palette.inkMuted)
                 Text(value)
-                    .font(Typography.code)
+                    .font(Typography.value)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
