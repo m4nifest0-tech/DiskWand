@@ -1,181 +1,184 @@
 # Changelog
 
-Tutte le modifiche rilevanti a questo progetto sono documentate qui. Il formato
-segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/).
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Non rilasciato]
+## [Unreleased]
 
 ## [1.10.0] - 2026-12-31
 
-### Aggiunte
-- **Icona dell'app** — le sezioni che liberano spazio, Ripristina e l'anteprima di Simula mostrano l'icona dell'app a cui appartiene ogni voce. Se l'app non è riconoscibile con certezza, resta l'icona del file o della cartella.
-- **Nome dell'app** — in Pulizia Automatica e in Cache il nome dell'app sostituisce sigle come "com.azienda.app"; il percorso completo resta sotto.
+### Added
+- **App icons** — the sections that free up space, Restore and the Dry Run preview show the icon of the app each item belongs to. If the app cannot be identified with certainty, the file or folder icon stays.
+- **App names** — in Smart Clean and Cache & Temp Files the app name replaces identifiers such as "com.company.app"; the full path stays below it.
 
-### Modificate
-- **Grafica Liquid Glass** — su macOS 26 e successivi barra laterale, barra degli strumenti e pulsanti usano il vetro di macOS. Colori e accenti restano quelli di m4nifest0 Design; titoli e numeri usano il font di sistema, i percorsi JetBrains Mono. Su macOS 14 e 15 l'app usa i materiali di quelle versioni.
-- **Barra laterale** — sezioni divise in gruppi, con i nomi per intero.
-- **Panoramica** — spazio libero in primo piano con accesso diretto a Pulizia Automatica, informazioni di sistema allineate e accesso rapido alle sei sezioni più usate.
-- **Barra delle azioni** — nelle sezioni di pulizia, selezione, Simula e Pulisci sono in una barra flottante sotto l'elenco. Il pulsante per ripetere l'analisi è nella barra degli strumenti.
+### Changed
+- **Liquid Glass design** — on macOS 26 and later the sidebar, toolbar and buttons use the macOS glass material. Colors and accents are still those of m4nifest0 Design; titles and numbers use the system font, paths use JetBrains Mono. On macOS 14 and 15 the app uses the materials of those versions.
+- **Sidebar** — sections are arranged in groups, with their full names.
+- **Overview** — free space comes first, with direct access to Smart Clean, aligned system information and quick access to the six most used sections.
+- **Action bar** — in the cleaning sections, selection, Dry Run and Clean are in a floating bar below the list. The button that repeats the scan is in the toolbar.
 
 ## [1.9.1] - 2026-12-31
 
-### Corrette
-- **Chiusura improvvisa della 1.9.0** — l'app si chiudeva da sola aprendo le sezioni con le caselle di selezione, appena comparivano dei risultati. Prima di ogni Release un nuovo controllo cerca questo errore in tutte le schermate e disegna i componenti comuni con dati finti.
+### Fixed
+- **Crash in 1.9.0** — the app quit by itself when you opened a section with checkboxes, as soon as results appeared. Before every release, a new check now looks for this error in all screens and draws the shared components with sample data.
 
 ## [1.9.0] - 2026-12-31
 
-### Aggiunte
-- **DiskWand si aggiorna da sola** — "Aggiorna e riavvia", in Panoramica, Aggiornamenti e barra dei menù, scarica la nuova versione, ne verifica la firma, sostituisce l'app e la riapre. Dalle Impostazioni si può attivare l'installazione automatica alla chiusura dell'app. Dalla 1.8.0 a questa versione si passa ancora a mano.
-- **Permessi nelle Impostazioni** — mostra se Accesso completo al disco è attivo, a cosa servono i permessi e quando vengono chiesti. Un promemoria in Panoramica, che si può chiudere, spiega i passaggi giusti per la versione di macOS in uso, compresa la 27.3 che li ha cambiati.
-- **Permesso perso dopo un aggiornamento** — DiskWand se ne accorge e spiega come concederlo di nuovo.
+### Added
+- **DiskWand updates itself** — "Update and relaunch", in Overview, Updates and the menu bar, downloads the new version, checks its signature, replaces the app and reopens it. In Settings you can turn on automatic installation when you quit the app. Moving from 1.8.0 to this version is still a manual step.
+- **Permissions in Settings** — shows whether Full Disk Access is active, what the permissions are for and when they are requested. A reminder in Overview, which you can dismiss, explains the right steps for your macOS version, including 27.3, which changed them.
+- **Permission lost after an update** — DiskWand notices it and explains how to grant it again.
 
-### Modificate
-- **Nuova grafica** — colori, bordi, titoli e percorsi seguono m4nifest0 Design, in chiaro e in scuro. Titoli, percorsi e dimensioni usano JetBrains Mono, incluso nell'app.
-- **Accento m4nifest0** — nuovo colore predefinito per chi non ne ha mai scelto uno; gli altri restano nelle Impostazioni.
-- **Contrasto** — se in macOS è attivo Aumenta contrasto, testi secondari e bordi diventano più marcati. In Salute SSD lo stato ha un'icona diversa per ogni livello, non solo un colore.
-- **Firma stabile** — le Release sono firmate sempre con lo stesso certificato, così macOS riconosce DiskWand e conserva Accesso completo al disco tra una versione e l'altra. Passando a questa versione va concesso di nuovo un'ultima volta: togli DiskWand dall'elenco con − e aggiungila di nuovo.
-- **Meno richieste di password** — in Pulizia Automatica la cache DNS non è più selezionata in partenza, il disinstallatore chiede la password una volta sola anche quando elimina le ricevute, e se il blocco dipende da Gestione app la password, inutile, non viene più chiesta.
-- **Motivo delle richieste** — la finestra della password e quelle per Scrivania, Documenti, Download e dischi esterni dicono perché DiskWand chiede l'accesso.
+### Changed
+- **New design** — colors, borders, titles and paths follow m4nifest0 Design, in light and dark mode. Titles, paths and sizes use JetBrains Mono, bundled with the app.
+- **m4nifest0 accent** — the new default color for anyone who never chose one; the others are still available in Settings.
+- **Contrast** — if Increase Contrast is on in macOS, secondary text and borders become more prominent. In SSD Health each status level has its own icon, not just a color.
+- **Stable signature** — releases are always signed with the same certificate, so macOS recognizes DiskWand and keeps Full Disk Access from one version to the next. When you move to this version you need to grant it one last time: remove DiskWand from the list with − and add it again.
+- **Fewer password requests** — in Smart Clean the DNS cache is no longer preselected, the uninstaller asks for the password only once even when it deletes receipts, and the password is no longer requested when App Management is what blocks the operation, because it would not help.
+- **Reason for each request** — the password dialog and the requests for Desktop, Documents, Downloads and external disks say why DiskWand needs access.
 
-### Corrette
-- **Avviso sulle cartelle non accessibili** — con Accesso completo al disco già attivo, l'app chiedeva comunque di concederlo.
+### Fixed
+- **Inaccessible folders warning** — the app asked for Full Disk Access even when it was already active.
 
 ## [1.8.0] - 2026-12-30
 
-### Modificate
-- **L'app ora si chiama DiskWand** — prima si chiamava PuliziaMac. Impostazioni, statistiche ed elenco di Ripristina restano. Per aggiornare: esci da PuliziaMac, anche dalla barra dei menù, sposta `PuliziaMac.app` nel Cestino e metti `DiskWand.app` in Applicazioni. Controlla poi che DiskWand sia abilitata in Accesso completo al disco.
-- **Inglese come lingua predefinita** — vale per chi non ha mai scelto una lingua; chi l'ha scelta mantiene la propria. L'italiano resta disponibile nelle Impostazioni.
-- **Il repository ora si chiama DiskWand** — i vecchi indirizzi portano a quello nuovo, anche per il controllo aggiornamenti della versione 1.7.0.
-- **Nascondi icona dal Dock** — ora vale a finestra chiusa: finché la finestra è aperta l'icona resta nel Dock, perché senza macOS non mostra i menù dell'app.
+### Changed
+- **The app is now called DiskWand** — settings, statistics and the Restore list carry over. To update: quit the previous version, also from the menu bar, move it from Applications to the Trash and put `DiskWand.app` in Applications. Then check that DiskWand is enabled in Full Disk Access.
+- **English is the default language** — this applies if you never chose a language; if you did, your choice is kept. Italian is still available in Settings.
+- **The repository is now called DiskWand** — the previous addresses redirect to the new one, also for the update check in version 1.7.0.
+- **Hide Dock icon** — it now applies when the window is closed: while the window is open the icon stays in the Dock, because without it macOS does not show the app's menus.
 
-### Corrette
-- **Barra dei menù di un'altra app** — con l'icona nel Dock nascosta, in alto restavano nome e menù dell'app precedente, e cliccandoli si tornava a quell'app.
+### Fixed
+- **Menu bar of another app** — with the Dock icon hidden, the menu bar kept the name and menus of the previous app, and clicking them switched back to it.
 
 ## [1.7.0] - 2026-12-30
 
-### Aggiunte
-- **Interrompi** — le scansioni di File Duplicati ed Esplora Disco si possono interrompere, e si fermano da sole quando si cambia cartella o sezione.
-- **Nuove versioni di PuliziaMac** — Aggiornamenti confronta la versione in uso con l'ultima Release su GitHub, e la segnala anche in Panoramica e nella barra dei menù. Il controllo giornaliero si disattiva dalle Impostazioni; download e installazione restano manuali.
-- **Selezione automatica dei duplicati** — propone le copie da eliminare tenendo la più vecchia o la più recente, e ne lascia sempre almeno una per gruppo. Non elimina nulla da sola. Se selezioni a mano tutte le copie di un file, la conferma lo segnala.
-- **Avviso di spazio in esaurimento** — notifica quando lo spazio libero scende sotto una soglia (20 GB, modificabile o disattivabile dalle Impostazioni).
-- **Ripristina** — nuova sezione che riporta nella posizione originale ciò che PuliziaMac ha spostato nel Cestino, finché non viene svuotato. Non sovrascrive mai: se la posizione è occupata si può ripristinare con un altro nome. Vale per gli elementi puliti da questa versione in poi.
-- **Simula** — nelle sezioni di pulizia mostra cosa verrebbe spostato nel Cestino o eliminato definitivamente, senza toccare nulla, ed esporta l'elenco in CSV o JSON.
-- **Spazio Nascosto** — nuova sezione con backup di iPhone e iPad, supporto dispositivi e simulatori di Xcode, cache dei gestori di pacchetti (Gradle, Maven, Cargo, pnpm…). Docker, Mail e Messaggi sono solo segnalati. Niente è preselezionato, e i dati personali si analizzano solo se li attivi.
-- **Privacy del browser** — nella sezione Browser, cronologia e cookie di Safari, Chrome, Brave ed Edge e cookie di Firefox. Disattivata di default e disponibile solo a browser chiuso.
-- **Disinstallatore completo** — trova anche contenitori di gruppo, script, cookie, preferenze ByHost, servizi di avvio, strumenti con privilegi, file in `/Library` e quelli installati dallo stesso pacchetto `.pkg`. Sono preselezionati solo i residui certi: gli altri hanno una nota che spiega perché controllarli.
+### Added
+- **Stop** — Duplicate Files and Disk Explorer scans can be stopped, and they stop by themselves when you change folder or section.
+- **New versions of the app** — Updates compares the version in use with the latest release on GitHub, and also reports it in Overview and in the menu bar. The daily check can be turned off in Settings; download and installation are still manual.
+- **Auto-select for duplicates** — suggests which copies to delete, keeping the oldest or the newest one, and always leaves at least one per group. It deletes nothing by itself. If you select every copy of a file by hand, the confirmation tells you.
+- **Low disk space alert** — a notification when free space drops below a threshold (20 GB, which you can change or turn off in Settings).
+- **Restore** — a new section that puts back in its original location what the app moved to the Trash, until the Trash is emptied. It never overwrites: if the location is taken, you can restore the item under another name. It works for items cleaned with this version or later.
+- **Dry Run** — in the cleaning sections, shows what would be moved to the Trash or permanently deleted, without touching anything, and exports the list as CSV or JSON.
+- **Hidden Space** — a new section with iPhone and iPad backups, Xcode device support and simulators, and package manager caches (Gradle, Maven, Cargo, pnpm…). Docker, Mail and Messages are only reported. Nothing is preselected, and personal data is scanned only if you turn it on.
+- **Browser privacy** — in the Browsers section, history and cookies of Safari, Chrome, Brave and Edge, and Firefox cookies. Off by default and available only while the browser is closed.
+- **Complete uninstaller** — also finds group containers, scripts, cookies, ByHost preferences, launch services, privileged helpers, files in `/Library` and files installed by the same `.pkg` package. Only certain leftovers are preselected: the others have a note explaining why you should check them.
 
-### Modificate
-- **File Duplicati più veloce** — i file della stessa dimensione vengono confrontati prima sui primi 64 KB e letti per intero solo se questi coincidono.
-- **Scansioni più leggere** — duplicati, Esplora Disco, app, cache e allegati Mail analizzano pochi elementi alla volta e con priorità più bassa, per non rallentare l'interfaccia.
-- **Licenza** — la licenza proprietaria ora dice con precisione cosa è permesso: consultare il codice e usare le release ufficiali per scopi personali e non commerciali. Uso commerciale, modifica, riuso e ridistribuzione richiedono un'autorizzazione scritta.
-- **README in inglese** — il README è ora in inglese ed elenca le azioni che non si possono annullare dal Cestino. La nuova `SECURITY.md` spiega come segnalare una vulnerabilità in privato.
+### Changed
+- **Faster Duplicate Files** — files of the same size are first compared on their first 64 KB, and read in full only if those match.
+- **Lighter scans** — duplicates, Disk Explorer, apps, caches and Mail attachments scan a few items at a time and at a lower priority, so the interface stays responsive.
+- **License** — the proprietary license now states precisely what is allowed: reading the code and using the official releases for personal, non-commercial purposes. Commercial use, modification, reuse and redistribution require written permission.
+- **README in English** — the README is now in English and lists the actions that cannot be undone from the Trash. The new `SECURITY.md` explains how to report a vulnerability privately.
 
-### Corrette
-- **Hardlink e cloni APFS nei duplicati** — più hardlink allo stesso file risultavano copie da eliminare, gonfiando lo spazio recuperabile. Ora contano come un file solo; i cloni APFS restano in elenco, segnalati, ma non sono più contati come spazio recuperabile.
-- **File duplicato di sé stesso** — scegliendo una cartella e una sua sottocartella, ogni file in comune risultava duplicato. Anche i file con errori di lettura potevano risultare uguali tra loro: ora vengono ignorati.
-- **Blocchi con i comandi esterni** — un comando con molto output (es. un aggiornamento Homebrew) poteva restare bloccato per sempre. I comandi di sola lettura ora hanno anche un tempo massimo.
-- **Esplora Disco** — cambiando cartella durante un'analisi, potevano comparire le voci della cartella precedente.
-- **Dimensioni dei pacchetti** — il calcolo delle dimensioni delle cartelle ignorava il contenuto dei pacchetti (`.app`, `.xcarchive`, `.photoslibrary`…), che risultavano di 0 byte: cache, Cestino, Archivi Xcode e file residui apparivano più piccoli del reale.
-- **Svuota Cestino** — selezionando la voce "Cestino" in Pulizia Automatica o Cache e File Temporanei, `~/.Trash` veniva "spostato nel Cestino" (senza svuotarlo) ma contato comunque come spazio liberato. Ora il Cestino viene davvero svuotato (eliminazione permanente, con avviso nella conferma) e lo spazio liberato conta solo i byte effettivamente eliminati.
-- **Cache eliminate insieme al Cestino** — selezionando il Cestino insieme ad altre voci, queste venivano prima spostate nel Cestino e poi eliminate definitivamente con il resto. Ora il Cestino viene svuotato per primo e le altre voci restano recuperabili.
-- **Spazio liberato contato due volte** — ciò che PuliziaMac sposta nel Cestino è contato una sola volta, non di nuovo quando il Cestino viene svuotato dall'app.
-- **Errori e permessi del Cestino** — in Pulizia Automatica e Cache e File Temporanei gli elementi non eliminati e l'esito della cache DNS sparivano subito, azzerati dalla nuova scansione. Se manca Accesso completo al disco, ora il Cestino viene segnalato come non leggibile invece di non comparire.
-- **Omonimi nel Cestino** — disinstallando un'app o disattivando un elemento di avvio con privilegi di amministratore, un elemento con lo stesso nome già nel Cestino veniva eliminato definitivamente. Ora vengono tenuti entrambi.
-- **Residui di app con identificatore non valido** — un'app con identificatore vuoto o contenente un percorso poteva far proporre come residuo un'intera cartella, per esempio tutta `~/Library/Caches`.
-- **Versione dell'app** — il bundle riportava sempre la versione 1.0: ora `Scripts/build_app.sh` usa quella dell'ultima release nel CHANGELOG.
+### Fixed
+- **Hard links and APFS clones in duplicates** — several hard links to the same file were listed as copies to delete, inflating the reclaimable space. They now count as a single file; APFS clones are still listed and flagged, but no longer counted as reclaimable space.
+- **File listed as a duplicate of itself** — if you chose a folder and one of its subfolders, every shared file was listed as a duplicate. Files with read errors could also be treated as identical to each other: they are now ignored.
+- **Hangs with external commands** — a command with a lot of output (such as a Homebrew update) could hang forever. Read-only commands now also have a time limit.
+- **Disk Explorer** — when you changed folder during a scan, entries of the previous folder could appear.
+- **Package sizes** — folder sizes ignored the content of packages (`.app`, `.xcarchive`, `.photoslibrary`…), which were counted as 0 bytes: caches, Trash, Xcode archives and leftover files looked smaller than they were.
+- **Empty Trash** — if you selected "Trash" in Smart Clean or Cache & Temp Files, `~/.Trash` was "moved to the Trash" (without being emptied) but still counted as freed space. The Trash is now really emptied (permanent deletion, with a warning in the confirmation), and freed space counts only the bytes actually deleted.
+- **Caches deleted together with the Trash** — if you selected the Trash along with other items, those were first moved to the Trash and then permanently deleted with the rest. The Trash is now emptied first, and the other items can still be recovered.
+- **Freed space counted twice** — what the app moves to the Trash is counted once, not again when the app empties the Trash.
+- **Trash errors and permissions** — in Smart Clean and Cache & Temp Files, the items that could not be deleted and the DNS cache result disappeared at once, cleared by the new scan. If Full Disk Access is missing, the Trash is now reported as unreadable instead of not being listed.
+- **Items with the same name in the Trash** — when you uninstalled an app or disabled a login item with administrator privileges, an item with the same name already in the Trash was permanently deleted. Both are now kept.
+- **Leftovers of apps with an invalid identifier** — an app whose identifier was empty or contained a path could cause a whole folder to be listed as a leftover, for example all of `~/Library/Caches`.
+- **App version** — the bundle always reported version 1.0: `Scripts/build_app.sh` now uses the version of the latest release in the CHANGELOG.
 
 ## [1.6.0] - 2026-10-15
 
-### Aggiunte
-- **Memoria** — nuova sezione: panoramica della RAM (wired/attiva/compressa/inattiva/libera) e azione "Libera memoria inattiva" (`purge`, con privilegi di amministratore).
-- **Browser** — nuova sezione: cache di Safari, Chrome, Brave, Firefox ed Edge (solo le cartelle ricreabili dal browser stesso, mai cronologia/cookie/password/preferiti).
+### Added
+- **Memory** — a new section: RAM overview (wired/active/compressed/inactive/free) and a "Free Inactive Memory" action (`purge`, with administrator privileges).
+- **Browsers** — a new section: Safari, Chrome, Brave, Firefox and Edge caches (only the folders the browser can recreate by itself, never history, cookies, passwords or bookmarks).
 
 ## [1.5.0] - 2026-09-09
 
-### Aggiunte
-- **Dati di Sistema** — nuova sezione: snapshot locali APFS (Time Machine) con eliminazione immediata, cache anteprime QuickLook e CoreSimulator, ricostruzione dell'indice di Spotlight.
-- **Salute SSD** — nuova sezione: stato dell'unità interna con semaforo verde/giallo/rosso basato su SMART, modello, TRIM e spazio disponibile; temperatura, TBW e ore di accensione se `smartctl` (smartmontools) è installato.
+### Added
+- **System Data** — a new section: local APFS snapshots (Time Machine) with immediate deletion, QuickLook thumbnail and CoreSimulator caches, and Spotlight index rebuild.
+- **SSD Health** — a new section: internal drive status with a green/yellow/red indicator based on SMART, model, TRIM and available space; temperature, TBW and power-on hours if `smartctl` (smartmontools) is installed.
 
 ## [1.4.0] - 2026-09-02
 
-### Aggiunte
-- **Informazioni di sistema** (Panoramica) — nuova sezione con processore (modello e core Performance/Efficienza), memoria, capacità di archiviazione, batteria e rete.
+### Added
+- **System information** (Overview) — a new section with processor (model and Performance/Efficiency cores), memory, storage capacity, battery and network.
 
-### Corrette
-- "Apri PuliziaMac" dalla barra dei menù apriva una seconda finestra invece di riportare in primo piano quella già aperta, quando l'icona Dock era nascosta.
-- Il pannello della barra dei menù non mostrava alcuna evidenziazione al passaggio del mouse sulle voci.
+### Fixed
+- Opening the app from the menu bar opened a second window instead of bringing the existing one to the front when the Dock icon was hidden.
+- The menu bar panel showed no highlight when the pointer was over its items.
 
 ## [1.3.0] - 2026-09-02
 
-### Aggiunte
-- **Anteprima Quick Look** — pulsante di anteprima (occhio) accanto ai file in Allegati Mail, File di Grandi Dimensioni, File Duplicati ed Esplora Disco: apre il pannello Quick Look nativo di macOS per vedere il contenuto del file prima di deciderne l'eliminazione.
+### Added
+- **Quick Look preview** — a preview button (eye) next to files in Mail Attachments, Large Files, Duplicate Files and Disk Explorer: it opens the native macOS Quick Look panel, so you can see the content of a file before deciding to delete it.
 
 ## [1.2.0] - 2026-09-02
 
-### Aggiunte
-- **Ricerca nella sidebar** — trova rapidamente una sezione digitando il nome o un sinonimo (es. "duplicati", "copie").
-- **Esporta report PDF** (Panoramica) — anteprima del PDF prima del salvataggio, con logo, spazio disco, totale liberato e info di sistema (modello Mac, versione macOS); notifica in-app al termine dell'esportazione.
-- **Ricerca in App Intel su ARM** — filtra l'elenco delle app per nome.
+### Added
+- **Sidebar search** — quickly finds a section by name or synonym (for example, "duplicates" or "copies").
+- **PDF report export** (Overview) — a preview of the PDF before saving, with logo, disk space, total space freed and system information (Mac model, macOS version); an in-app notification when the export is complete.
+- **Search in Intel Apps on ARM** — filters the list of apps by name.
 
-### Modificate
-- **Esplora Disco** — la vista Grafica ora mostra un anello proporzionale con estremità arrotondate e legenda interattiva (selezione/navigazione), al posto del treemap a rettangoli.
+### Changed
+- **Disk Explorer** — the Graphic view now shows a proportional ring with rounded ends and an interactive legend (select/navigate) instead of the rectangle treemap.
 
 ## [1.1.0] - 2026-09-02
 
-### Aggiunte
-- **Esplora Disco** — navigazione del disco cartella per cartella, vista Elenco o Grafica (treemap: rettangoli con area proporzionale alla dimensione).
-- **Allegati Mail** — sezione dedicata (prima categoria dentro Cache) per la cache degli allegati Mail.app.
-- **Barra dei menù** — spazio libero/liberato a colpo d'occhio, accesso rapido alla finestra principale o a Pulizia Automatica.
-- **Nascondi icona dal Dock** (Impostazioni) — l'app resta accessibile dalla barra dei menù.
-- **Scorciatoie da tastiera** — ⌘1–⌘9 per le sezioni, ⌘, per Impostazioni.
+### Added
+- **Disk Explorer** — browse the disk folder by folder, in List or Graphic view (treemap: rectangles with an area proportional to size).
+- **Mail Attachments** — a dedicated section (previously a category in Cache) for the Mail.app attachment cache.
+- **Menu bar** — free and freed space at a glance, with quick access to the main window or to Smart Clean.
+- **Hide Dock icon** (Settings) — the app stays accessible from the menu bar.
+- **Keyboard shortcuts** — ⌘1–⌘9 for the sections, ⌘, for Settings.
 
 ## [1.0.3] - 2026-08-31
 
-### Aggiunte
-- **Panoramica** — spazio su disco (usato/libero), spazio totale liberato da PuliziaMac nel tempo, accesso rapido a tutte le sezioni.
-- **Pulizia Automatica** — la stessa scansione sicura della Cache (più il flush della cache DNS di sistema), con tutto già selezionato tranne il Cestino: basta controllare e confermare una volta.
-- **File di Grandi Dimensioni** — trova i file più pesanti in cartelle a scelta, con soglia minima selezionabile (100MB–5GB).
-- **Elementi di Avvio** — elenca e disattiva gli agenti di avvio (LaunchAgents utente e sistema).
-- **Cartelle escluse** (in Impostazioni) — cartelle che cache/duplicati/file grandi non toccano mai.
+### Added
+- **Overview** — disk space (used/free), total space freed by the app over time, quick access to all sections.
+- **Smart Clean** — the same safe scan as Cache (plus the system DNS cache flush), with everything preselected except the Trash: just review and confirm once.
+- **Large Files** — finds the largest files in the folders you choose, with a selectable minimum size (100 MB–5 GB).
+- **Login Items** — lists launch agents (user and system LaunchAgents) and lets you disable them.
+- **Excluded folders** (in Settings) — folders that the cache, duplicate and large file scans never touch.
 
-### Corrette
-- Il Disinstallatore falliva silenziosamente sulle app di proprietà di root (comuni tra quelle scaricate dal Mac App Store), senza errore visibile e senza un modo per completare l'operazione. Ora, se lo spostamento normale fallisce per permessi, ritenta con privilegi di amministratore — e il messaggio d'errore resta visibile invece di sparire subito.
-- Diverse sezioni (Aggiornamenti, Cache, Duplicati, File Grandi, App Intel, Elementi di Avvio) centravano l'intero contenuto — inclusa la barra dei pulsanti in alto — invece di ancorare i pulsanti in alto e centrare solo il contenuto sottostante.
-- La larghezza della sidebar è ora vincolata esplicitamente, così una sezione con un layout interno largo (es. il Disinstallatore) non può più schiacciarla sotto una larghezza leggibile.
-- Il controllo aggiornamenti mostra una percentuale reale di avanzamento (controlli completati/totali), non un'animazione indeterminata.
+### Fixed
+- The Uninstaller failed silently on apps owned by root (common among those downloaded from the Mac App Store), with no visible error and no way to complete the operation. Now, if the normal move fails because of permissions, it retries with administrator privileges, and the error message stays visible instead of disappearing at once.
+- Several sections (Updates, Cache, Duplicates, Large Files, Intel Apps, Login Items) centered all their content, including the button bar at the top, instead of keeping the buttons at the top and centering only the content below.
+- The sidebar width is now constrained explicitly, so a section with a wide layout (such as the Uninstaller) can no longer squeeze it below a readable width.
+- The update check shows a real progress percentage (completed/total checks), not an indeterminate animation.
 
 ## [1.0.2] - 2026-08-31
 
-### Corrette
-- L'aspetto (Sistema/Chiaro/Scuro) restava bloccato sull'ultimo valore forzato quando si tornava su "Sistema", per un conflitto tra `.preferredColorScheme()` (SwiftUI) e `NSApp.appearance` (AppKit) che gestivano entrambi lo stesso stato.
+### Fixed
+- The appearance (System/Light/Dark) stayed locked on the last forced value when you went back to "System", because `.preferredColorScheme()` (SwiftUI) and `NSApp.appearance` (AppKit) both managed the same state.
 
 ## [1.0.1] - 2026-08-31
 
-### Corrette
-- Cambiare l'aspetto (Sistema/Chiaro/Scuro) dalle Impostazioni non applicava davvero il tema: ora viene impostato a livello di sistema (`NSApp.appearance`).
-- Il colore d'accento scelto non si rifletteva nella selezione della sidebar, che restava sempre blu (colore di sistema).
+### Fixed
+- Changing the appearance (System/Light/Dark) in Settings did not actually apply the theme: it is now set at system level (`NSApp.appearance`).
+- The chosen accent color was not applied to the sidebar selection, which always stayed blue (the system color).
 
 ## [1.0.0] - 2026-08-31
 
-### Aggiunte
-- Prima release: app nativa macOS (SwiftUI, Apple Silicon) per liberare spazio e mantenere pulito il Mac.
-- **Cache e file temporanei** — cache per-app, log, Cestino, DerivedData/Archives Xcode, cache npm/pip, installer scaricati.
-- **App Intel su ARM** — trova le app senza slice `arm64` e permette di rimuovere la parte Intel dalle app universali per risparmiare spazio.
-- **File duplicati** — rilevamento tramite hash SHA256 in cartelle a scelta.
-- **Disinstallatore** — rimuove un'app e i suoi file residui noti.
-- **Aggiornamenti** — controllo/applicazione per pacchetti Homebrew e app Mac App Store (via `mas-cli`).
-- **Impostazioni** — lingua (Italiano/English) e tema (Sistema/Chiaro/Scuro + colore d'accento).
-- Nessuna cancellazione permanente automatica: ogni pulizia sposta gli elementi nel Cestino.
+### Added
+- First release: a native macOS app (SwiftUI, Apple silicon) that frees up space and keeps your Mac clean.
+- **Cache and temporary files** — per-app caches, logs, Trash, Xcode DerivedData/Archives, npm/pip caches, downloaded installers.
+- **Intel Apps on ARM** — finds apps without an `arm64` slice and can remove the Intel part of universal apps to save space.
+- **Duplicate files** — detection by SHA256 hash in the folders you choose.
+- **Uninstaller** — removes an app and its known leftover files.
+- **Updates** — checks for and installs updates for Homebrew packages and Mac App Store apps (through `mas-cli`).
+- **Settings** — language (Italian/English) and theme (System/Light/Dark plus accent color).
+- No automatic permanent deletion: every cleanup moves items to the Trash.
 
+[1.10.0]: https://github.com/m4nifest0-tech/DiskWand/releases/tag/v1.10.0
+[1.9.1]: https://github.com/m4nifest0-tech/DiskWand/releases/tag/v1.9.1
+[1.9.0]: https://github.com/m4nifest0-tech/DiskWand/releases/tag/v1.9.0
 [1.8.0]: https://github.com/m4nifest0-tech/DiskWand/releases/tag/v1.8.0
 [1.7.0]: https://github.com/m4nifest0-tech/DiskWand/releases/tag/v1.7.0
 [1.6.0]: https://github.com/m4nifest0-tech/DiskWand/releases/tag/v1.6.0
 [1.5.0]: https://github.com/m4nifest0-tech/DiskWand/releases/tag/v1.5.0
 [1.4.0]: https://github.com/m4nifest0-tech/DiskWand/releases/tag/v1.4.0
-[1.3.0]: https://github.com/m4nifest0-tech/PuliziaMac/releases/tag/v1.3.0
-[1.2.0]: https://github.com/m4nifest0-tech/PuliziaMac/releases/tag/v1.2.0
-[1.1.0]: https://github.com/m4nifest0-tech/PuliziaMac/releases/tag/v1.1.0
-[1.0.3]: https://github.com/m4nifest0-tech/PuliziaMac/releases/tag/v1.0.3
-[1.0.2]: https://github.com/m4nifest0-tech/PuliziaMac/releases/tag/v1.0.2
-[1.0.1]: https://github.com/m4nifest0-tech/PuliziaMac/releases/tag/v1.0.1
-[1.0.0]: https://github.com/m4nifest0-tech/PuliziaMac/releases/tag/v1.0.0
+[1.3.0]: https://github.com/m4nifest0-tech/DiskWand/releases/tag/v1.3.0
+[1.2.0]: https://github.com/m4nifest0-tech/DiskWand/releases/tag/v1.2.0
+[1.1.0]: https://github.com/m4nifest0-tech/DiskWand/releases/tag/v1.1.0
+[1.0.3]: https://github.com/m4nifest0-tech/DiskWand/releases/tag/v1.0.3
+[1.0.2]: https://github.com/m4nifest0-tech/DiskWand/releases/tag/v1.0.2
+[1.0.1]: https://github.com/m4nifest0-tech/DiskWand/releases/tag/v1.0.1
+[1.0.0]: https://github.com/m4nifest0-tech/DiskWand/releases/tag/v1.0.0

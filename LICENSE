@@ -7,9 +7,9 @@ published for transparency and reference only.
 
 1. Definitions
 
-"Software" means the DiskWand application, named PuliziaMac up to version 1.7.0,
-and everything in this repository, including source code, scripts, documentation,
-icons and images.
+"Software" means the DiskWand application, including versions released under an
+earlier name, and everything in this repository, including source code,
+scripts, documentation, icons and images.
 "Official Build" means a compiled copy of the application that the copyright
 holder publishes on the Releases page of this repository.
 "You" means the person or entity accessing or using the Software.
