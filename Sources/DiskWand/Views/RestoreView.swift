@@ -49,8 +49,8 @@ struct RestoreView: View {
         VStack(alignment: .leading, spacing: 12) {
             header
             Text(settings.t("restore.explanation"))
-                .font(.callout)
-                .foregroundStyle(.secondary)
+                .font(Typography.bodySm)
+                .foregroundStyle(Palette.inkMuted)
 
             if let scanResult, !scanResult.unreadable.isEmpty {
                 PermissionBanner(missingCount: scanResult.unreadable.count)
@@ -59,6 +59,7 @@ struct RestoreView: View {
 
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .panel()
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -91,7 +92,7 @@ struct RestoreView: View {
 
             if !selection.isEmpty {
                 Text(selectionSummary)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.inkMuted)
             }
 
             Button {
@@ -107,14 +108,14 @@ struct RestoreView: View {
     private var messages: some View {
         if restoredCount > 0 {
             Text(restoredText)
-                .font(.callout)
-                .foregroundStyle(.secondary)
+                .font(Typography.bodySm)
+                .foregroundStyle(Palette.inkMuted)
         }
         if !conflicts.isEmpty {
             HStack {
                 Text(conflictsText)
-                    .font(.callout)
-                    .foregroundStyle(.orange)
+                    .font(Typography.bodySm)
+                    .foregroundStyle(Palette.warning)
                 Button(settings.t("restore.rename_button")) {
                     restore(conflicts, onConflict: .rename(suffix: settings.t("restore.rename_suffix")))
                 }
@@ -123,8 +124,8 @@ struct RestoreView: View {
         }
         if !failures.isEmpty {
             Text(failuresText)
-                .font(.callout)
-                .foregroundStyle(.red)
+                .font(Typography.bodySm)
+                .foregroundStyle(Palette.danger)
         }
     }
 
@@ -150,33 +151,30 @@ struct RestoreView: View {
             Button {
                 toggle(item)
             } label: {
-                Image(systemName: selection.contains(item.id) ? "checkmark.square.fill" : "square")
+                SelectionMark(isSelected: selection.contains(item.id))
             }
             .buttonStyle(.plain)
 
             VStack(alignment: .leading) {
                 Text(item.originalURL.lastPathComponent)
                 Text(item.originalURL.path)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.path)
+                    .foregroundStyle(Palette.inkMuted)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
 
             if item.hasConflict {
                 Text(settings.t("restore.conflict_badge"))
-                    .font(.caption)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Color.orange.opacity(0.2), in: Capsule())
-                    .foregroundStyle(.orange)
+                    .font(Typography.caption)
+                    .badge(Palette.warning)
                     .help(settings.t("restore.conflict_tooltip"))
             }
 
             Spacer()
             Text(item.record.trashedAt, format: .dateTime.day().month().year().hour().minute())
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.inkMuted)
             SizeBadge(bytes: item.sizeBytes)
 
             Button {

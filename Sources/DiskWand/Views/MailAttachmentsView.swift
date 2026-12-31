@@ -45,12 +45,13 @@ struct MailAttachmentsView: View {
             }
             if !lastFailures.isEmpty {
                 Text(failuresText)
-                    .font(.callout)
-                    .foregroundStyle(.red)
+                    .font(Typography.bodySm)
+                    .foregroundStyle(Palette.danger)
             }
 
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .panel()
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -85,7 +86,7 @@ struct MailAttachmentsView: View {
 
             if !selection.isEmpty {
                 Text(selectionSummary)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.inkMuted)
             }
 
             DryRunButton(isDisabled: selection.isEmpty) {
@@ -103,8 +104,8 @@ struct MailAttachmentsView: View {
 
     private var explanation: some View {
         Text(settings.t("mailattachments.explanation"))
-            .font(.callout)
-            .foregroundStyle(.secondary)
+            .font(Typography.bodySm)
+            .foregroundStyle(Palette.inkMuted)
     }
 
     @ViewBuilder
@@ -129,15 +130,15 @@ struct MailAttachmentsView: View {
             Button {
                 toggle(item)
             } label: {
-                Image(systemName: selection.contains(item.id) ? "checkmark.square.fill" : "square")
+                SelectionMark(isSelected: selection.contains(item.id))
             }
             .buttonStyle(.plain)
 
             VStack(alignment: .leading) {
                 Text(item.name)
                 Text(item.path.path)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.path)
+                    .foregroundStyle(Palette.inkMuted)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }

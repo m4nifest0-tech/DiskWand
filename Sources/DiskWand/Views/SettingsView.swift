@@ -8,58 +8,61 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section(settings.t("settings.language_header")) {
-                Picker(settings.t("settings.language_header"), selection: $settings.language) {
-                    ForEach(AppLanguage.allCases) { language in
-                        Text(language.displayName).tag(language)
+            Group {
+                Section(settings.t("settings.language_header")) {
+                    Picker(settings.t("settings.language_header"), selection: $settings.language) {
+                        ForEach(AppLanguage.allCases) { language in
+                            Text(language.displayName).tag(language)
+                        }
                     }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-            }
 
-            Section(settings.t("settings.appearance_header")) {
-                Picker(settings.t("settings.appearance_header"), selection: $settings.colorSchemePreference) {
-                    Text(settings.t("settings.appearance_system")).tag(ColorSchemePreference.system)
-                    Text(settings.t("settings.appearance_light")).tag(ColorSchemePreference.light)
-                    Text(settings.t("settings.appearance_dark")).tag(ColorSchemePreference.dark)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-            }
-
-            Section(settings.t("settings.accent_header")) {
-                accentColorGrid
-            }
-
-            Section(settings.t("settings.exclusions_header")) {
-                exclusionsList
-            }
-
-            Section(settings.t("settings.menubar_header")) {
-                Toggle(settings.t("settings.hide_dock_icon"), isOn: $settings.hideDockIcon)
-                Text(settings.t("settings.hide_dock_icon_hint"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Section(settings.t("settings.notices_header")) {
-                Toggle(settings.t("settings.low_space_alert"), isOn: $settings.lowSpaceAlertEnabled)
-                Picker(settings.t("settings.low_space_threshold"), selection: $settings.lowSpaceThresholdGB) {
-                    ForEach(LowSpaceAlert.thresholdChoicesGB, id: \.self) { gigabytes in
-                        Text("\(gigabytes) GB").tag(gigabytes)
+                Section(settings.t("settings.appearance_header")) {
+                    Picker(settings.t("settings.appearance_header"), selection: $settings.colorSchemePreference) {
+                        Text(settings.t("settings.appearance_system")).tag(ColorSchemePreference.system)
+                        Text(settings.t("settings.appearance_light")).tag(ColorSchemePreference.light)
+                        Text(settings.t("settings.appearance_dark")).tag(ColorSchemePreference.dark)
                     }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
                 }
-                .disabled(!settings.lowSpaceAlertEnabled)
-                Text(settings.t("settings.low_space_hint"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
 
-                Toggle(settings.t("settings.check_app_updates"), isOn: $settings.checksForAppUpdates)
-                Text(settings.t("settings.check_app_updates_hint"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Section(settings.t("settings.accent_header")) {
+                    accentColorGrid
+                }
+
+                Section(settings.t("settings.exclusions_header")) {
+                    exclusionsList
+                }
+
+                Section(settings.t("settings.menubar_header")) {
+                    Toggle(settings.t("settings.hide_dock_icon"), isOn: $settings.hideDockIcon)
+                    Text(settings.t("settings.hide_dock_icon_hint"))
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.inkMuted)
+                }
+
+                Section(settings.t("settings.notices_header")) {
+                    Toggle(settings.t("settings.low_space_alert"), isOn: $settings.lowSpaceAlertEnabled)
+                    Picker(settings.t("settings.low_space_threshold"), selection: $settings.lowSpaceThresholdGB) {
+                        ForEach(LowSpaceAlert.thresholdChoicesGB, id: \.self) { gigabytes in
+                            Text("\(gigabytes) GB").tag(gigabytes)
+                        }
+                    }
+                    .disabled(!settings.lowSpaceAlertEnabled)
+                    Text(settings.t("settings.low_space_hint"))
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.inkMuted)
+
+                    Toggle(settings.t("settings.check_app_updates"), isOn: $settings.checksForAppUpdates)
+                    Text(settings.t("settings.check_app_updates_hint"))
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.inkMuted)
+                }
             }
+            .listRowBackground(Palette.surface1)
         }
         .formStyle(.grouped)
         .onChange(of: settings.lowSpaceAlertEnabled) { monitor.checkFreeSpace() }
@@ -70,19 +73,20 @@ struct SettingsView: View {
     private var exclusionsList: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(settings.t("settings.exclusions_explanation"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.inkMuted)
 
             if exclusions.excludedFolders.isEmpty {
                 Text(settings.t("settings.exclusions_empty"))
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.bodySm)
+                    .foregroundStyle(Palette.inkMuted)
             } else {
                 ForEach(exclusions.excludedFolders, id: \.self) { folder in
                     HStack {
                         Image(systemName: "folder")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Palette.inkMuted)
                         Text(folder.path)
+                            .font(Typography.path)
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Spacer()
@@ -115,7 +119,7 @@ struct SettingsView: View {
     }
 
     private var accentColorGrid: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 16) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 5), spacing: 16) {
             ForEach(AccentTheme.allCases) { theme in
                 accentSwatch(theme)
             }
@@ -141,12 +145,12 @@ struct SettingsView: View {
                         if isSelected {
                             Image(systemName: "checkmark")
                                 .font(.caption.bold())
-                                .foregroundStyle(.white)
+                                .foregroundStyle(theme.onColor)
                         }
                     }
                 Text(settings.t(theme.displayNameKey))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
             }
         }
         .buttonStyle(.plain)

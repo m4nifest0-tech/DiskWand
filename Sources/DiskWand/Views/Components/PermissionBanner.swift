@@ -16,23 +16,23 @@ struct PermissionBanner: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "lock.shield")
-                .foregroundStyle(.orange)
+                .foregroundStyle(Palette.warning)
             VStack(alignment: .leading, spacing: 4) {
                 Text(titleText)
                     .fontWeight(.semibold)
                 Text(settings.t("permission.body"))
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.bodySm)
+                    .foregroundStyle(Palette.inkMuted)
                 Button(settings.t("common.open_system_settings")) {
                     if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
                         NSWorkspace.shared.open(url)
                     }
                 }
                 .buttonStyle(.link)
+                .foregroundStyle(settings.accentTheme.color)
             }
             Spacer()
         }
-        .padding(10)
-        .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+        .banner(Palette.warning)
     }
 }

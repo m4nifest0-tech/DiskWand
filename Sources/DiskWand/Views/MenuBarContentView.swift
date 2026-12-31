@@ -22,7 +22,7 @@ struct MenuBarContentView: View {
                     Spacer()
                     Text(disk.freeBytes.formattedFileSize).monospacedDigit()
                 }
-                .foregroundStyle(monitor.isLowOnSpace ? Color.orange : Color.primary)
+                .foregroundStyle(monitor.isLowOnSpace ? Palette.warning : Palette.ink)
                 HStack {
                     Label(settings.t("dashboard.used"), systemImage: "chart.pie")
                     Spacer()
@@ -60,6 +60,8 @@ struct MenuBarContentView: View {
         }
         .padding(14)
         .frame(width: 260)
+        .foregroundStyle(Palette.ink, Palette.inkMuted)
+        .background(Palette.surface1)
         .onAppear {
             disk = DiskOverview.current()
             monitor.checkFreeSpace()
@@ -91,8 +93,8 @@ private struct MenuRow: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)
                 .background(
-                    isHovering ? Color.primary.opacity(0.08) : Color.clear,
-                    in: RoundedRectangle(cornerRadius: 6)
+                    isHovering ? Palette.surface2 : Color.clear,
+                    in: RoundedRectangle(cornerRadius: Radius.md)
                 )
         }
         .buttonStyle(.plain)

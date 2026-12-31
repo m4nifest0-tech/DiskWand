@@ -58,7 +58,7 @@ final class AppSettings: ObservableObject {
         self.defaults = defaults
         language = defaults.string(forKey: Keys.language).flatMap(AppLanguage.init(rawValue:)) ?? AppLanguage.defaultLanguage
         colorSchemePreference = defaults.string(forKey: Keys.colorScheme).flatMap(ColorSchemePreference.init(rawValue:)) ?? .system
-        accentTheme = defaults.string(forKey: Keys.accentTheme).flatMap(AccentTheme.init(rawValue:)) ?? .blue
+        accentTheme = defaults.string(forKey: Keys.accentTheme).flatMap(AccentTheme.init(rawValue:)) ?? .m4nifest0
         hideDockIcon = defaults.bool(forKey: Keys.hideDockIcon)
         lowSpaceAlertEnabled = defaults.object(forKey: Keys.lowSpaceAlertEnabled) as? Bool ?? true
         let threshold = defaults.integer(forKey: Keys.lowSpaceThresholdGB)

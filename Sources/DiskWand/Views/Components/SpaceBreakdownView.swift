@@ -58,7 +58,7 @@ struct SpaceBreakdownView: View {
             Button {
                 onToggleSelection(entry)
             } label: {
-                Image(systemName: selected ? "checkmark.square.fill" : "square")
+                SelectionMark(isSelected: selected)
             }
             .buttonStyle(.plain)
             .disabled(excluded)
@@ -69,13 +69,13 @@ struct SpaceBreakdownView: View {
 
             if excluded {
                 Image(systemName: "lock")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
             }
             if entry.isNavigable {
                 Image(systemName: "chevron.right")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
             }
 
             Spacer()
@@ -83,7 +83,7 @@ struct SpaceBreakdownView: View {
         }
         .padding(.vertical, 4)
         .padding(.horizontal, 8)
-        .background(selected ? color.opacity(0.12) : Color.clear, in: RoundedRectangle(cornerRadius: 6))
+        .background(selected ? color.opacity(0.12) : Color.clear, in: RoundedRectangle(cornerRadius: Radius.md))
         .contentShape(Rectangle())
         .onTapGesture {
             guard entry.isNavigable || !excluded else { return }

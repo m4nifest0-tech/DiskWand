@@ -48,12 +48,14 @@ struct UninstallerView: View {
                     VStack(alignment: .leading) {
                         Text(app.name)
                         Text(app.sizeBytes.formattedFileSize)
-                            .font(.caption)
+                            .font(Typography.caption)
                             .foregroundStyle(.secondary)
                     }
                 }
                 .tag(app)
             }
+            // Colori di sistema: si invertono da soli sulla riga selezionata.
+            .foregroundStyle(Color.primary, Color.secondary)
         }
         .frame(minWidth: 240, idealWidth: 280)
         .onChange(of: selectedApp) { _, newValue in
@@ -99,10 +101,10 @@ struct UninstallerView: View {
             HStack {
                 AppIconView(path: candidate.app.bundleURL, size: 40)
                 VStack(alignment: .leading) {
-                    Text(candidate.app.name).font(.title2).bold()
+                    Text(candidate.app.name).font(Typography.headingMd)
                     Text(candidate.app.bundleIdentifier ?? "—")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.inkMuted)
                 }
                 Spacer()
                 SizeBadge(bytes: candidate.app.sizeBytes)
@@ -110,53 +112,55 @@ struct UninstallerView: View {
 
             if !lastFailures.isEmpty {
                 Text(failuresText)
-                    .font(.callout)
-                    .foregroundStyle(.red)
+                    .font(Typography.bodySm)
+                    .foregroundStyle(Palette.danger)
 
                 if showsAppManagementHint {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(settings.t("arch.app_management_hint"))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .font(Typography.caption)
+                            .foregroundStyle(Palette.inkMuted)
                         Button(settings.t("common.open_system_settings")) {
                             if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AppBundles") {
                                 NSWorkspace.shared.open(url)
                             }
                         }
                         .buttonStyle(.link)
+                        .foregroundStyle(settings.accentTheme.color)
                     }
                 }
             }
 
             Text(settings.t("uninstall.leftovers_header"))
-                .font(.headline)
+                .font(Typography.headingSm)
 
             if isLoadingLeftovers {
                 ProgressView(settings.t("uninstall.searching_leftovers"))
             } else if candidate.leftovers.isEmpty {
                 Text(settings.t("uninstall.no_leftovers"))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.inkMuted)
             } else {
                 Text(settings.t(candidate.hasOtherCopy ? "uninstall.other_copy" : "uninstall.review_hint"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
                 List(candidate.leftovers) { leftover in
                     HStack {
                         Button {
                             toggle(leftover)
                         } label: {
-                            Image(systemName: selectedLeftovers.contains(leftover.id) ? "checkmark.square.fill" : "square")
+                            SelectionMark(isSelected: selectedLeftovers.contains(leftover.id))
                         }
                         .buttonStyle(.plain)
 
                         VStack(alignment: .leading) {
                             Text(leftover.path.path)
+                                .font(Typography.path)
                                 .lineLimit(1)
                                 .truncationMode(.middle)
                             if let labelKey = leftover.confidence.labelKey {
                                 Text(settings.t(labelKey))
-                                    .font(.caption)
-                                    .foregroundStyle(.orange)
+                                    .font(Typography.caption)
+                                    .foregroundStyle(Palette.warning)
                             }
                         }
                         Spacer()
@@ -165,6 +169,7 @@ struct UninstallerView: View {
                     .contentShape(Rectangle())
                     .onTapGesture { toggle(leftover) }
                 }
+                .panel()
             }
 
             Spacer()

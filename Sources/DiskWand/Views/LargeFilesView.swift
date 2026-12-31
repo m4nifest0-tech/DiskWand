@@ -45,12 +45,13 @@ struct LargeFilesView: View {
 
             if !lastFailures.isEmpty {
                 Text(failuresText)
-                    .font(.callout)
-                    .foregroundStyle(.red)
+                    .font(Typography.bodySm)
+                    .foregroundStyle(Palette.danger)
             }
 
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .panel()
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -68,12 +69,12 @@ struct LargeFilesView: View {
     private var folderPicker: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(settings.t("dup.folders_header"))
-                .font(.headline)
+                .font(Typography.headingSm)
             HStack {
                 ForEach(selectedFolders, id: \.self) { folder in
                     Text(folder.lastPathComponent)
                         .padding(.horizontal, 8).padding(.vertical, 4)
-                        .background(.quaternary, in: Capsule())
+                        .background(Palette.surface2, in: RoundedRectangle(cornerRadius: Radius.sm))
                 }
                 Button {
                     addFolder()
@@ -89,7 +90,7 @@ struct LargeFilesView: View {
         HStack {
             Text(settings.t("largefiles.threshold_header"))
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.inkMuted)
             Picker("", selection: $threshold) {
                 ForEach(LargeFileThreshold.allCases) { option in
                     Text(option.rawValue.formattedFileSize).tag(option)
@@ -118,7 +119,7 @@ struct LargeFilesView: View {
 
             if !selection.isEmpty {
                 Text(selectionSummary)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.inkMuted)
             }
 
             DryRunButton(isDisabled: selection.isEmpty) {
@@ -159,11 +160,12 @@ struct LargeFilesView: View {
             Button {
                 toggle(file)
             } label: {
-                Image(systemName: selection.contains(file.id) ? "checkmark.square.fill" : "square")
+                SelectionMark(isSelected: selection.contains(file.id))
             }
             .buttonStyle(.plain)
 
             Text(file.path.path)
+                .font(Typography.path)
                 .lineLimit(1)
                 .truncationMode(.middle)
 

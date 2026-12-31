@@ -58,6 +58,7 @@ struct ArchScannerView: View {
             resultBanner
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .panel()
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -119,7 +120,7 @@ struct ArchScannerView: View {
 
             if !intelOnlyApps.isEmpty {
                 Text(intelOnlySummary)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.inkMuted)
             }
         }
     }
@@ -133,8 +134,8 @@ struct ArchScannerView: View {
 
     private var explanation: some View {
         Text(settings.t("arch.explanation"))
-            .font(.callout)
-            .foregroundStyle(.secondary)
+            .font(Typography.bodySm)
+            .foregroundStyle(Palette.inkMuted)
     }
 
     @ViewBuilder
@@ -143,7 +144,7 @@ struct ArchScannerView: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Image(systemName: lastThinResult.success ? "checkmark.circle" : "exclamationmark.triangle")
-                        .foregroundStyle(lastThinResult.success ? .green : .red)
+                        .foregroundStyle(lastThinResult.success ? Palette.success : Palette.danger)
                     Text(resultBannerText(lastThinResult))
                     Spacer()
                     Button {
@@ -157,20 +158,20 @@ struct ArchScannerView: View {
                 if lastThinResult.requiresAppManagementPermission {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(settings.t("arch.app_management_hint"))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .font(Typography.caption)
+                            .foregroundStyle(Palette.inkMuted)
                         Button(settings.t("common.open_system_settings")) {
                             if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AppBundles") {
                                 NSWorkspace.shared.open(url)
                             }
                         }
                         .buttonStyle(.link)
+                        .foregroundStyle(settings.accentTheme.color)
                     }
                 }
             }
-            .font(.callout)
-            .padding(8)
-            .background((lastThinResult.success ? Color.green : Color.red).opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+            .font(Typography.bodySm)
+            .banner(lastThinResult.success ? Palette.success : Palette.danger)
         }
     }
 
@@ -221,14 +222,14 @@ struct ArchScannerView: View {
                 HStack(spacing: 6) {
                     Text(app.name)
                     if app.isIntelOnly {
-                        badge(settings.t("arch.badge_intel"), color: .orange)
+                        badge(settings.t("arch.badge_intel"), color: Palette.warning)
                     } else if app.isUniversal {
-                        badge(settings.t("arch.badge_universal"), color: .blue)
+                        badge(settings.t("arch.badge_universal"), color: Palette.inkMuted)
                     }
                 }
                 Text([app.version, app.architectures.joined(separator: ", ")].compactMap { $0 }.joined(separator: " · "))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
             }
 
             Spacer()
@@ -252,8 +253,8 @@ struct ArchScannerView: View {
     private func thinButton(for app: AppBundleInfo) -> some View {
         if app.isMacAppStoreApp {
             Text(settings.t("arch.mas_unavailable"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.inkMuted)
                 .help(settings.t("arch.mas_unavailable_help"))
         } else if thinningAppID == app.id {
             ProgressView().controlSize(.small)
@@ -263,17 +264,14 @@ struct ArchScannerView: View {
             Button(settings.t("arch.remove_intel_button")) {
                 startThinFlow(for: app)
             }
-            .font(.caption)
+            .font(Typography.caption)
         }
     }
 
     private func badge(_ text: String, color: Color) -> some View {
         Text(text)
-            .font(.caption)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(color.opacity(0.2), in: Capsule())
-            .foregroundStyle(color)
+            .font(Typography.caption)
+            .badge(color)
     }
 
     private func startThinFlow(for app: AppBundleInfo) {

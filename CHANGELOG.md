@@ -5,6 +5,11 @@ segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/).
 
 ## [Non rilasciato]
 
+### Modificate
+- **Nuova grafica** — colori, bordi, titoli e percorsi seguono m4nifest0 Design, in chiaro e in scuro. Titoli, percorsi e dimensioni usano JetBrains Mono, incluso nell'app.
+- **Accento m4nifest0** — nuovo colore predefinito per chi non ne ha mai scelto uno; gli altri restano nelle Impostazioni.
+- **Contrasto** — se in macOS è attivo Aumenta contrasto, testi secondari e bordi diventano più marcati. In Salute SSD lo stato ha un'icona diversa per ogni livello, non solo un colore.
+
 ## [1.8.0] - 2026-12-30
 
 ### Modificate

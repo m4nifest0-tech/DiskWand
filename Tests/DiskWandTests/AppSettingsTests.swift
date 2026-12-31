@@ -8,11 +8,11 @@ struct AppSettingsTests {
         return UserDefaults(suiteName: suiteName)!
     }
 
-    @Test func defaultsToEnglishSystemAppearanceAndBlueAccent() {
+    @Test func defaultsToEnglishSystemAppearanceAndBrandAccent() {
         let settings = AppSettings(defaults: freshDefaults())
         #expect(settings.language == .english)
         #expect(settings.colorSchemePreference == .system)
-        #expect(settings.accentTheme == .blue)
+        #expect(settings.accentTheme == .m4nifest0)
         #expect(settings.hideDockIcon == false)
         #expect(settings.lowSpaceAlertEnabled)
         #expect(settings.lowSpaceThresholdGB == 20)

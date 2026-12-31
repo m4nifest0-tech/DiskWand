@@ -44,8 +44,8 @@ private struct DryRunSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(settings.t("dryrun.title")).font(.headline)
-                Text(settings.t("dryrun.subtitle")).foregroundStyle(.secondary)
+                Text(settings.t("dryrun.title")).font(Typography.headingSm)
+                Text(settings.t("dryrun.subtitle")).foregroundStyle(Palette.inkMuted)
                 if !preview.entries.isEmpty { Text(summary) }
                 if preview.flushesDNS { Text(settings.t("dryrun.dns")) }
             }
@@ -54,11 +54,12 @@ private struct DryRunSheet: View {
                 section(.deletePermanently, titleKey: "dryrun.permanent")
                 section(.moveToTrash, titleKey: "dryrun.to_trash")
             }
+            .panel()
 
             if let exportError {
                 Text(exportError)
-                    .font(.callout)
-                    .foregroundStyle(.red)
+                    .font(Typography.bodySm)
+                    .foregroundStyle(Palette.danger)
             }
 
             HStack {
@@ -71,6 +72,7 @@ private struct DryRunSheet: View {
         }
         .padding()
         .frame(minWidth: 640, minHeight: 460)
+        .designSurface()
     }
 
     @ViewBuilder
@@ -81,6 +83,7 @@ private struct DryRunSheet: View {
                 ForEach(entries) { entry in
                     HStack {
                         Text(entry.path.path)
+                            .font(Typography.path)
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Spacer()

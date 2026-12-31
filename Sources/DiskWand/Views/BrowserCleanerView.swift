@@ -44,12 +44,13 @@ struct BrowserCleanerView: View {
             }
             if !lastFailures.isEmpty {
                 Text(failuresText)
-                    .font(.callout)
-                    .foregroundStyle(.red)
+                    .font(Typography.bodySm)
+                    .foregroundStyle(Palette.danger)
             }
 
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .panel()
 
             BrowserPrivacySection()
         }
@@ -86,7 +87,7 @@ struct BrowserCleanerView: View {
 
             if !selection.isEmpty {
                 Text(selectionSummary)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.inkMuted)
             }
 
             DryRunButton(isDisabled: selection.isEmpty) {
@@ -104,8 +105,8 @@ struct BrowserCleanerView: View {
 
     private var explanation: some View {
         Text(settings.t("browser.explanation"))
-            .font(.callout)
-            .foregroundStyle(.secondary)
+            .font(Typography.bodySm)
+            .foregroundStyle(Palette.inkMuted)
     }
 
     @ViewBuilder
@@ -130,12 +131,12 @@ struct BrowserCleanerView: View {
             Button {
                 toggle(item)
             } label: {
-                Image(systemName: selection.contains(item.id) ? "checkmark.square.fill" : "square")
+                SelectionMark(isSelected: selection.contains(item.id))
             }
             .buttonStyle(.plain)
 
             Image(systemName: "globe")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.inkMuted)
 
             Text(item.browserName)
 

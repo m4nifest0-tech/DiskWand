@@ -17,8 +17,8 @@ struct DiskHealthView: View {
                     metricsCard(health)
                     if !health.hasExtraSmartData {
                         Text(settings.t("diskhealth.extra_data_hint"))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .font(Typography.caption)
+                            .foregroundStyle(Palette.inkMuted)
                     }
                 } else if isLoading {
                     ProgressView(settings.t("diskhealth.checking"))
@@ -54,32 +54,30 @@ struct DiskHealthView: View {
 
     private var explanation: some View {
         Text(settings.t("diskhealth.explanation"))
-            .font(.callout)
-            .foregroundStyle(.secondary)
+            .font(Typography.bodySm)
+            .foregroundStyle(Palette.inkMuted)
     }
 
     private func statusCard(_ health: DiskHealthInfo) -> some View {
         HStack(spacing: 16) {
-            Circle()
-                .fill(color(for: health.healthLevel))
-                .frame(width: 20, height: 20)
-                .shadow(color: color(for: health.healthLevel).opacity(0.5), radius: 6)
+            Image(systemName: statusIcon(for: health.healthLevel))
+                .font(.title)
+                .foregroundStyle(color(for: health.healthLevel))
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(statusLabel(for: health.healthLevel))
-                    .font(.title3.bold())
+                    .font(Typography.headingMd)
                 Text(smartStatusLabel(health.smartStatus))
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.bodySm)
+                    .foregroundStyle(Palette.inkMuted)
             }
             Spacer()
         }
-        .padding()
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
+        .card()
     }
 
     private func metricsCard(_ health: DiskHealthInfo) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 2), spacing: 14) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .leading), count: 2), spacing: 14) {
             metricRow(icon: "cpu", title: settings.t("diskhealth.model"), value: health.modelName)
             metricRow(icon: "internaldrive", title: settings.t("diskhealth.available_space"), value: "\(health.availableBytes.formattedFileSize) / \(health.totalBytes.formattedFileSize)")
             metricRow(icon: "thermometer.medium", title: settings.t("diskhealth.temperature"), value: health.temperatureCelsius.map { "\($0)°C" } ?? settings.t("diskhealth.not_available_metric"))
@@ -88,8 +86,7 @@ struct DiskHealthView: View {
             metricRow(icon: "clock", title: settings.t("diskhealth.power_on_hours"), value: health.powerOnHours.map { "\($0) h" } ?? settings.t("diskhealth.not_available_metric"))
             metricRow(icon: "bolt", title: settings.t("diskhealth.trim"), value: trimLabel(health.trimSupported))
         }
-        .padding()
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
+        .card()
     }
 
     private func metricRow(icon: String, title: String, value: String) -> some View {
@@ -101,10 +98,10 @@ struct DiskHealthView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
                 Text(value)
-                    .font(.callout)
+                    .font(Typography.code)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
@@ -113,9 +110,17 @@ struct DiskHealthView: View {
 
     private func color(for level: DiskHealthLevel) -> Color {
         switch level {
-        case .good: return .green
-        case .warning: return .yellow
-        case .critical: return .red
+        case .good: return Palette.success
+        case .warning: return Palette.warning
+        case .critical: return Palette.danger
+        }
+    }
+
+    private func statusIcon(for level: DiskHealthLevel) -> String {
+        switch level {
+        case .good: return "checkmark.circle.fill"
+        case .warning: return "exclamationmark.triangle.fill"
+        case .critical: return "xmark.octagon.fill"
         }
     }
 

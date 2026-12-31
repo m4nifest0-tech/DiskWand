@@ -50,8 +50,8 @@ struct MemoryView: View {
 
     private var explanation: some View {
         Text(settings.t("memory.explanation"))
-            .font(.callout)
-            .foregroundStyle(.secondary)
+            .font(Typography.bodySm)
+            .foregroundStyle(Palette.inkMuted)
     }
 
     private func overviewCard(_ memory: MemoryInfo) -> some View {
@@ -66,7 +66,7 @@ struct MemoryView: View {
                     breakdownRow(color: .gray.opacity(0.5), label: settings.t("memory.inactive"), bytes: memory.inactiveBytes)
                     breakdownRow(color: .gray.opacity(0.25), label: settings.t("memory.free"), bytes: memory.freeBytes)
                 }
-                .font(.callout)
+                .font(Typography.bodySm)
 
                 Spacer()
             }
@@ -89,13 +89,12 @@ struct MemoryView: View {
 
                 if let purgeMessage {
                     Text(purgeMessage)
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
+                        .font(Typography.bodySm)
+                        .foregroundStyle(Palette.inkMuted)
                 }
             }
         }
-        .padding()
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
+        .card()
     }
 
     private func breakdownRow(color: Color, label: String, bytes: Int64) -> some View {
@@ -108,18 +107,18 @@ struct MemoryView: View {
     private func gauge(_ memory: MemoryInfo) -> some View {
         ZStack {
             Circle()
-                .stroke(Color.gray.opacity(0.15), lineWidth: 14)
+                .stroke(Palette.surface2, lineWidth: 14)
             Circle()
                 .trim(from: 0, to: max(memory.usedFraction, 0.015))
                 .stroke(settings.accentTheme.color, style: StrokeStyle(lineWidth: 14, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             VStack(spacing: 1) {
                 Text("\(Int((memory.usedFraction * 100).rounded()))%")
-                    .font(.title2.bold())
+                    .font(Typography.headingMd)
                     .monospacedDigit()
                 Text(settings.t("memory.used"))
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
             }
         }
         .frame(width: 108, height: 108)

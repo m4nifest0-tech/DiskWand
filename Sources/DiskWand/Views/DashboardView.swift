@@ -48,7 +48,7 @@ struct DashboardView: View {
     private func exportBannerView(_ message: String) -> some View {
         HStack {
             Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(.green)
+                .foregroundStyle(Palette.success)
             Text(message)
             Spacer()
             Button {
@@ -58,8 +58,7 @@ struct DashboardView: View {
             }
             .buttonStyle(.borderless)
         }
-        .padding(10)
-        .background(Color.green.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+        .banner(Palette.success)
     }
 
     @ViewBuilder
@@ -70,23 +69,22 @@ struct DashboardView: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text(settings.t("dashboard.disk_usage"))
-                        .font(.headline)
+                        .font(Typography.headingSm)
 
                     HStack(spacing: 6) {
                         Circle().fill(settings.accentTheme.color).frame(width: 8, height: 8)
                         Text("\(settings.t("dashboard.used")): \(disk.usedBytes.formattedFileSize)")
                     }
                     HStack(spacing: 6) {
-                        Circle().fill(Color.gray.opacity(0.35)).frame(width: 8, height: 8)
+                        Circle().fill(Palette.borderStrong).frame(width: 8, height: 8)
                         Text("\(settings.t("dashboard.free")): \(disk.freeBytes.formattedFileSize)")
                     }
                 }
-                .font(.callout)
+                .font(Typography.bodySm)
 
                 Spacer()
             }
-            .padding()
-            .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
+            .card()
         }
     }
 
@@ -95,18 +93,18 @@ struct DashboardView: View {
     private func diskUsageGauge(_ disk: DiskOverview) -> some View {
         ZStack {
             Circle()
-                .stroke(Color.gray.opacity(0.15), lineWidth: 14)
+                .stroke(Palette.surface2, lineWidth: 14)
             Circle()
                 .trim(from: 0, to: max(disk.usedFraction, 0.015))
                 .stroke(settings.accentTheme.color, style: StrokeStyle(lineWidth: 14, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             VStack(spacing: 1) {
                 Text("\(Int((disk.usedFraction * 100).rounded()))%")
-                    .font(.title2.bold())
+                    .font(Typography.headingMd)
                     .monospacedDigit()
                 Text(settings.t("dashboard.used"))
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
             }
         }
         .frame(width: 108, height: 108)
@@ -121,9 +119,9 @@ struct DashboardView: View {
             VStack(alignment: .leading) {
                 Text(settings.t("dashboard.total_freed"))
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.inkMuted)
                 Text(stats.totalBytesFreed.formattedFileSize)
-                    .font(.title2).bold()
+                    .font(Typography.headingMd)
             }
             Spacer()
 
@@ -136,8 +134,7 @@ struct DashboardView: View {
                 Label(settings.t("dashboard.export_button"), systemImage: "square.and.arrow.up")
             }
         }
-        .padding()
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
+        .card()
     }
 
     @ViewBuilder
@@ -145,9 +142,9 @@ struct DashboardView: View {
         if let system {
             VStack(alignment: .leading, spacing: 14) {
                 Text(settings.t("dashboard.system_info"))
-                    .font(.headline)
+                    .font(Typography.headingSm)
 
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 2), spacing: 14) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .leading), count: 2), spacing: 14) {
                     systemInfoRow(icon: "cpu", title: settings.t("dashboard.processor"), value: processorSummary(system))
                     systemInfoRow(icon: "memorychip", title: settings.t("dashboard.memory"), value: system.memoryBytes.formattedMemorySize)
 
@@ -162,8 +159,7 @@ struct DashboardView: View {
                     systemInfoRow(icon: "desktopcomputer", title: system.computerName, value: "\(system.modelIdentifier) · macOS \(system.macOSVersion)")
                 }
             }
-            .padding()
-            .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
+            .card()
         }
     }
 
@@ -176,10 +172,10 @@ struct DashboardView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
                 Text(value)
-                    .font(.callout)
+                    .font(Typography.code)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
@@ -212,7 +208,7 @@ struct DashboardView: View {
     private var quickAccessGrid: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(settings.t("dashboard.quick_access"))
-                .font(.headline)
+                .font(Typography.headingSm)
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
                 ForEach(quickAccessSections) { section in
@@ -224,13 +220,13 @@ struct DashboardView: View {
                                 .font(.title2)
                                 .foregroundStyle(settings.accentTheme.color)
                             Text(settings.t(section.titleKey))
-                                .font(.caption)
+                                .font(Typography.caption)
                                 .multilineTextAlignment(.center)
                                 .foregroundStyle(.primary)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
-                        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
+                        .card(padding: 0, radius: Radius.md)
                     }
                     .buttonStyle(.plain)
                 }

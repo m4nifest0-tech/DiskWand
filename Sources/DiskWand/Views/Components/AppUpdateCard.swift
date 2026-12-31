@@ -38,15 +38,14 @@ struct AppUpdateCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                 Text(message)
-                    .font(.caption)
-                    .foregroundStyle(monitor.updateStatus == .failed ? Color.red : Color.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(monitor.updateStatus == .failed ? Palette.danger : Palette.inkMuted)
             }
             Spacer()
             if showsReleaseButton {
                 Button(settings.t("appupdate.open_release")) { openURL(AppUpdateChecker.releasesPage) }
             }
         }
-        .padding(10)
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+        .card(padding: Spacing.space3)
     }
 }

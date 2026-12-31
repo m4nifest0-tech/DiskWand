@@ -28,13 +28,17 @@ struct SidebarView: View {
                             .lineLimit(1)
                     } icon: {
                         Image(systemName: section.systemImage)
-                            .foregroundStyle(settings.accentTheme.color)
+                            // Sulla riga selezionata il colore di sistema resta leggibile.
+                            .foregroundStyle(section == selection ? AnyShapeStyle(.primary) : AnyShapeStyle(settings.accentTheme.color))
                     }
                     .tag(section)
                 }
                 .listStyle(.sidebar)
+                .scrollContentBackground(.hidden)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Palette.surface1)
         .navigationTitle("DiskWand")
         .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 260)
         .searchable(text: $searchText, placement: .sidebar, prompt: settings.t("sidebar.search_prompt"))

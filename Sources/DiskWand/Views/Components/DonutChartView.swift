@@ -43,11 +43,11 @@ struct DonutChartView: View {
 
             VStack(spacing: 2) {
                 Text(totalValue)
-                    .font(.title2.bold())
+                    .font(Typography.headingMd)
                     .monospacedDigit()
                 Text(totalLabel)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
             }
         }
     }

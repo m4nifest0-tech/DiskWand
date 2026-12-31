@@ -76,17 +76,18 @@ struct SmartCleanView: View {
             }
             if !lastFailures.isEmpty {
                 Text(failuresText)
-                    .font(.callout)
-                    .foregroundStyle(.red)
+                    .font(Typography.bodySm)
+                    .foregroundStyle(Palette.danger)
             }
             if let dnsResultMessage {
                 Text(dnsResultMessage)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.bodySm)
+                    .foregroundStyle(Palette.inkMuted)
             }
 
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .panel()
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -128,14 +129,15 @@ struct SmartCleanView: View {
             } label: {
                 Label(settings.t("smartclean.clean_button"), systemImage: "wand.and.sparkles")
             }
+            .buttonStyle(PrimaryButtonStyle(accent: settings.accentTheme))
             .disabled(!hasSomethingToClean || isCleaning || isScanning)
         }
     }
 
     private var explanation: some View {
         Text(settings.t("smartclean.explanation"))
-            .font(.callout)
-            .foregroundStyle(.secondary)
+            .font(Typography.bodySm)
+            .foregroundStyle(Palette.inkMuted)
     }
 
     @ViewBuilder
@@ -182,15 +184,15 @@ struct SmartCleanView: View {
             Button {
                 flushDNS.toggle()
             } label: {
-                Image(systemName: flushDNS ? "checkmark.square.fill" : "square")
+                SelectionMark(isSelected: flushDNS)
             }
             .buttonStyle(.plain)
 
             VStack(alignment: .leading) {
                 Text(settings.t("smartclean.dns_row_title"))
                 Text(settings.t("smartclean.dns_row_subtitle"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
             }
             Spacer()
         }
@@ -203,15 +205,15 @@ struct SmartCleanView: View {
             Button {
                 toggle(item)
             } label: {
-                Image(systemName: selection.contains(item.id) ? "checkmark.square.fill" : "square")
+                SelectionMark(isSelected: selection.contains(item.id))
             }
             .buttonStyle(.plain)
 
             VStack(alignment: .leading) {
                 Text(item.name)
                 Text(item.path.path)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.path)
+                    .foregroundStyle(Palette.inkMuted)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }

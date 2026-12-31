@@ -25,6 +25,7 @@ struct UpdateManagerView: View {
             // subito sotto il pulsante.
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .panel()
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -57,8 +58,8 @@ struct UpdateManagerView: View {
                 ProgressView(value: scanProgress)
                     .frame(width: 90)
                 Text("\(Int(scanProgress * 100))%")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
                     .monospacedDigit()
             }
 
@@ -106,22 +107,22 @@ struct UpdateManagerView: View {
         if case .notInstalled = masAvailability {
             HStack {
                 Text(settings.t("updates.mas_missing"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
 
                 if case .available = brewAvailability {
                     if isInstallingMas {
                         ProgressView().controlSize(.small)
                     } else {
                         Button(settings.t("updates.install_mas_button")) { showInstallMasConfirmation = true }
-                            .font(.caption)
+                            .font(Typography.caption)
                     }
                 }
             }
             if let masInstallError {
                 Text(masInstallError)
-                    .font(.caption)
-                    .foregroundStyle(.red)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.danger)
             }
         }
     }
@@ -133,14 +134,14 @@ struct UpdateManagerView: View {
             } else {
                 Image(systemName: item.source == .homebrew ? "shippingbox" : "bag")
                     .frame(width: 24, height: 24)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.inkMuted)
             }
 
             VStack(alignment: .leading) {
                 Text(item.name)
                 Text("\(item.source.title) · \(item.installedVersion ?? "?") → \(item.availableVersion ?? "?")")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
             }
             Spacer()
             if upgradingIDs.contains(item.id) {
