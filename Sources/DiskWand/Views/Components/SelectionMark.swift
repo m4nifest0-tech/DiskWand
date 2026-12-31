@@ -6,7 +6,7 @@ struct SelectionMark: View {
     let isSelected: Bool
 
     var body: some View {
-        SelectionMark(isSelected: isSelected)
+        Image(systemName: isSelected ? "checkmark.square.fill" : "square")
             .foregroundStyle(isSelected ? settings.accentTheme.color : Palette.borderStrong)
     }
 }

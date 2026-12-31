@@ -5,6 +5,11 @@ segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/).
 
 ## [Non rilasciato]
 
+## [1.9.1] - 2026-12-31
+
+### Corrette
+- **Chiusura improvvisa della 1.9.0** — l'app si chiudeva da sola aprendo le sezioni con le caselle di selezione, appena comparivano dei risultati. Prima di ogni Release un nuovo controllo cerca questo errore in tutte le schermate e disegna i componenti comuni con dati finti.
+
 ## [1.9.0] - 2026-12-31
 
 ### Aggiunte
