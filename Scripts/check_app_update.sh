@@ -12,7 +12,13 @@ ID="it.rpm2000.DiskWandProva"
 PORT=8765
 CI_RUN="${GITHUB_ACTIONS:-false}"
 
-[ -d dist/DiskWand.app ] || { echo "Prima lancia Scripts/publish_release.sh --prova" >&2; exit 1; }
+# Una build vecchia, magari senza Sparkle, non mostrerebbe mai il pulsante.
+VERSION="$(sed -n '/^## \[[0-9]/{s/^## \[\([^]]*\)\].*/\1/p;q;}' CHANGELOG.md)"
+BUILT="$(plutil -extract CFBundleShortVersionString raw dist/DiskWand.app/Contents/Info.plist 2>/dev/null || true)"
+if [ "$BUILT" != "$VERSION" ] || [ ! -d dist/DiskWand.app/Contents/Frameworks/Sparkle.framework ]; then
+  echo "dist/DiskWand.app manca o non è la $VERSION: lancia prima Scripts/publish_release.sh --prova" >&2
+  exit 1
+fi
 if pgrep -x DiskWand > /dev/null; then
   echo "DiskWand è aperta: chiudila, anche dalla barra dei menù, e rilancia la prova" >&2
   exit 1
