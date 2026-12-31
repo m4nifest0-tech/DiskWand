@@ -2,7 +2,7 @@ import SwiftUI
 
 struct UpdateManagerView: View {
     @EnvironmentObject private var settings: AppSettings
-    @EnvironmentObject private var monitor: AppMonitor
+    @EnvironmentObject private var updater: AppUpdater
     @State private var brewAvailability: ToolAvailability = .notInstalled
     @State private var masAvailability: ToolAvailability = .notInstalled
     @State private var items: [UpdateItem] = []
@@ -182,11 +182,10 @@ struct UpdateManagerView: View {
         await refresh()
     }
 
-    /// DiskWand in parallelo: una rete lenta non ritarda Homebrew e Mac App Store.
+    /// Il controllo di DiskWand procede da sé: non ritarda Homebrew e Mac App Store.
     private func refreshAll() async {
-        async let appCheck: Void = monitor.checkForUpdate()
+        updater.check()
         await refresh()
-        await appCheck
     }
 
     private func refresh() async {

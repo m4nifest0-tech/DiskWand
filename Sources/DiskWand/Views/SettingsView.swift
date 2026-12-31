@@ -5,6 +5,7 @@ struct SettingsView: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var exclusions: ExclusionStore
     @EnvironmentObject private var monitor: AppMonitor
+    @EnvironmentObject private var updater: AppUpdater
 
     var body: some View {
         Form {
@@ -54,8 +55,13 @@ struct SettingsView: View {
                 Text(settings.t("settings.low_space_hint"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
 
-                Toggle(settings.t("settings.check_app_updates"), isOn: $settings.checksForAppUpdates)
+            Section(settings.t("settings.app_updates_header")) {
+                Toggle(settings.t("settings.check_app_updates"), isOn: $updater.checksAutomatically)
+                    .disabled(!updater.isSupported)
+                Toggle(settings.t("settings.install_app_updates"), isOn: $updater.installsAutomatically)
+                    .disabled(!updater.isSupported || !updater.checksAutomatically)
                 Text(settings.t("settings.check_app_updates_hint"))
                     .font(.caption)
                     .foregroundStyle(.secondary)

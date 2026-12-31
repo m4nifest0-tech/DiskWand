@@ -5,6 +5,9 @@ segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/).
 
 ## [Non rilasciato]
 
+### Aggiunte
+- **DiskWand si aggiorna da sola** — "Aggiorna e riavvia", in Panoramica, Aggiornamenti e barra dei menù, scarica la nuova versione, ne verifica la firma, sostituisce l'app e la riapre. Dalle Impostazioni si può attivare l'installazione automatica alla chiusura dell'app. Dalla 1.8.0 a questa versione si passa ancora a mano.
+
 ## [1.8.0] - 2026-12-30
 
 ### Modificate

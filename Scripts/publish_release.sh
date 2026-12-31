@@ -6,12 +6,17 @@
 #
 # La versione è quella in cima al CHANGELOG. La Release esce come Latest, con il tag vX.Y.Z
 # creato da GitHub sul commit compilato: non serve creare tag a mano.
+#
+# Zip ed elenco delle versioni (appcast.xml) vengono firmati con la chiave EdDSA nel Portachiavi
+# di questo Mac: le app installate accettano solo aggiornamenti con quella firma. La chiave si
+# crea una volta sola con Scripts/create_update_key.sh.
 # Compatibile con la bash 3.2 di macOS.
 set -euo pipefail
 
 REPO="m4nifest0-tech/DiskWand"
 # Con l'SDK 27 macOS ignora UIDesignRequiresCompatibility e l'app cambierebbe aspetto.
 SDK_MAJOR=26
+KEY_ACCOUNT="DiskWand"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
@@ -78,6 +83,7 @@ if $PUBLISH; then
   command -v gh >/dev/null || fail "manca gh: brew install gh"
   gh auth status --hostname github.com >/dev/null 2>&1 || fail "gh non ha accesso a GitHub: gh auth login"
   grep -q '[^[:space:]]' <<< "$NOTES" || fail "nessuna nota nel CHANGELOG per la versione $VERSION"
+  [ -s Scripts/update_public_key.txt ] || fail "manca la chiave per firmare gli aggiornamenti: Scripts/create_update_key.sh"
   check_publishable
 fi
 
@@ -108,6 +114,17 @@ BUILT_SDK="$(otool -l "$APP/Contents/MacOS/DiskWand" | awk '$1 == "sdk" {print $
 SHA="$(shasum -a 256 "$ZIP" | cut -d ' ' -f 1)"
 echo "Firma, architettura, versione $BUILT e SDK $BUILT_SDK corretti"
 
+# Prima della conferma: se manca la chiave, o è un'altra, le app installate rifiuterebbero tutto.
+APPCAST="$TMP/appcast.xml"
+if $PUBLISH; then
+  step "Firmo l'aggiornamento (macOS può chiederti l'accesso al Portachiavi)"
+  TOOLS="$SCRATCH_DIR/artifacts/sparkle/Sparkle/bin"
+  KEY="$("$TOOLS/generate_keys" --account "$KEY_ACCOUNT" -p)" || fail "la chiave di firma non è nel Portachiavi di questo Mac"
+  [ "$KEY" = "$(plutil -extract SUPublicEDKey raw "$APP/Contents/Info.plist")" ] || fail "la chiave nel Portachiavi non è quella dell'app"
+  Scripts/make_appcast.sh "$ZIP" "$VERSION" "https://github.com/$REPO/releases/download/$TAG/DiskWand.app.zip" \
+    "$APPCAST" "$TOOLS/sign_update" --account "$KEY_ACCOUNT"
+fi
+
 echo
 echo "Per provare l'app, chiudi quella già aperta e poi: open \"$ROOT_DIR/dist/DiskWand.app\""
 if ! $PUBLISH; then
@@ -125,7 +142,7 @@ check_publishable
 
 step "Pubblico $TAG"
 printf '%s\n' "$NOTES" > "$TMP/note.md"
-gh release create "$TAG" "$ZIP" --repo "$REPO" --target "$(git rev-parse HEAD)" --latest \
+gh release create "$TAG" "$ZIP" "$APPCAST" --repo "$REPO" --target "$(git rev-parse HEAD)" --latest \
   --title "DiskWand $VERSION" --notes-file "$TMP/note.md"
 
 LATEST="$(gh api "repos/$REPO/releases/latest" --jq .tag_name)"

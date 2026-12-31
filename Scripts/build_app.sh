@@ -14,6 +14,24 @@ BUNDLE_ID="it.rpm2000.PuliziaMac"
 SCRATCH_DIR="${SCRATCH_DIR:-$ROOT_DIR/.build}"
 BUILD_DIR="$SCRATCH_DIR/$CONFIG"
 APP_BUNDLE="$ROOT_DIR/dist/$APP_NAME.app"
+# Identità di firma del codice: "-" è la firma ad hoc.
+SIGN_IDENTITY="${SIGN_IDENTITY:--}"
+
+# Chiave pubblica con cui l'app verifica gli aggiornamenti (vedi publish_release.sh). Senza,
+# l'app funziona ma non si aggiorna da sola.
+PUBLIC_KEY_FILE="$ROOT_DIR/Scripts/update_public_key.txt"
+UPDATE_KEYS=""
+if [ -s "$PUBLIC_KEY_FILE" ]; then
+  PUBLIC_KEY="$(tr -d '[:space:]' < "$PUBLIC_KEY_FILE")"
+  if ! [[ "$PUBLIC_KEY" =~ ^[A-Za-z0-9+/]{43}=$ ]]; then
+    echo "Errore: $PUBLIC_KEY_FILE non contiene una chiave pubblica EdDSA valida" >&2
+    exit 1
+  fi
+  UPDATE_KEYS="<key>SUPublicEDKey</key>
+    <string>$PUBLIC_KEY</string>"
+else
+  echo "Attenzione: manca $PUBLIC_KEY_FILE, l'app non potrà aggiornarsi da sola" >&2
+fi
 
 # La versione del bundle è quella dell'ultima release nel CHANGELOG ("## [X.Y.Z] - data"):
 # la sezione "Non rilasciato" viene saltata.
@@ -33,6 +51,12 @@ mkdir -p "$APP_BUNDLE/Contents/MacOS"
 mkdir -p "$APP_BUNDLE/Contents/Resources"
 
 cp "$BUILD_DIR/$APP_NAME" "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
+
+FRAMEWORK="$APP_BUNDLE/Contents/Frameworks/Sparkle.framework"
+mkdir -p "$APP_BUNDLE/Contents/Frameworks"
+ditto "$BUILD_DIR/Sparkle.framework" "$FRAMEWORK"
+# La licenza MIT di Sparkle chiede di distribuirne il testo.
+cp "$SCRATCH_DIR/artifacts/sparkle/Sparkle/LICENSE" "$APP_BUNDLE/Contents/Resources/Sparkle-LICENSE.txt"
 
 # macOS sceglie aspetto e comportamenti dell'app dalla versione dell'SDK scritta
 # nell'eseguibile. Swift 6.4 con SDKROOT vi scrive invece la versione minima di macOS (14.0):
@@ -86,12 +110,31 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<PLIST
     <true/>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
+    <!-- Aggiornamenti: elenco delle versioni e zip devono avere la firma EdDSA di chi pubblica,
+         controllata prima di aprire lo zip. -->
+    <key>SUFeedURL</key>
+    <string>https://github.com/m4nifest0-tech/DiskWand/releases/latest/download/appcast.xml</string>
+    <key>SUEnableAutomaticChecks</key>
+    <true/>
+    <key>SUVerifyUpdateBeforeExtraction</key>
+    <true/>
+    <key>SURequireSignedFeed</key>
+    <true/>
+    <key>SURequireFeedBundleIdentifier</key>
+    <true/>
+    <key>SUAllowsPackageUpdates</key>
+    <false/>
+    $UPDATE_KEYS
 </dict>
 </plist>
 PLIST
 
-echo "==> Firma ad-hoc"
-codesign --force --deep --sign - "$APP_BUNDLE"
+# Dall'interno verso l'esterno: la firma dell'app copre quella del framework.
+echo "==> Firma ($SIGN_IDENTITY)"
+for item in "$FRAMEWORK"/Versions/B/XPCServices/*.xpc "$FRAMEWORK/Versions/B/Autoupdate" \
+  "$FRAMEWORK/Versions/B/Updater.app" "$FRAMEWORK" "$APP_BUNDLE"; do
+  codesign --force --sign "$SIGN_IDENTITY" "$item"
+done
 
 echo "==> Comprimo per la release"
 ZIP_PATH="$ROOT_DIR/dist/$APP_NAME.app.zip"

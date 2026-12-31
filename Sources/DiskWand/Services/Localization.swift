@@ -232,9 +232,30 @@ enum Localization {
         "lowspace.title": Entry(it: "Spazio su disco in esaurimento", en: "Low disk space"),
         "appupdate.available": Entry(it: "Nuova versione disponibile", en: "New version available"),
         "appupdate.up_to_date": Entry(it: "È l'ultima versione", en: "This is the latest version"),
-        "appupdate.unknown_version": Entry(it: "Versione in uso non riconosciuta. Ultima disponibile:", en: "Current version not recognized. Latest available:"),
         "appupdate.not_checked": Entry(it: "Aggiornamenti non ancora controllati", en: "Updates not checked yet"),
+        "appupdate.install": Entry(it: "Aggiorna e riavvia", en: "Update and relaunch"),
+        "appupdate.retry": Entry(it: "Riprova", en: "Try again"),
+        "appupdate.downloading": Entry(it: "Download in corso…", en: "Downloading…"),
+        "appupdate.preparing": Entry(it: "Verifica e installazione in corso…", en: "Verifying and installing…"),
+        "appupdate.ready": Entry(it: "pronta, si installa alla chiusura dell'app", en: "ready, installs when you quit the app"),
         "appupdate.failed": Entry(it: "Impossibile controllare le nuove versioni su GitHub", en: "Couldn't check for new versions on GitHub"),
+        "appupdate.failed_permission": Entry(
+            it: "macOS ha bloccato la sostituzione dell'app: abilita DiskWand in Gestione app, poi riprova",
+            en: "macOS blocked replacing the app: enable DiskWand in App Management, then try again"
+        ),
+        "appupdate.failed_location": Entry(
+            it: "Sposta DiskWand in Applicazioni e riaprila per poterla aggiornare",
+            en: "Move DiskWand to Applications and reopen it to update"
+        ),
+        "appupdate.failed_cancelled": Entry(it: "Aggiornamento annullato", en: "Update cancelled"),
+        "appupdate.failed_install": Entry(
+            it: "Aggiornamento non riuscito: resta installata la versione in uso",
+            en: "Update failed: the current version is still installed"
+        ),
+        "appupdate.unsupported": Entry(
+            it: "Questa build non può aggiornarsi da sola",
+            en: "This build can't update itself"
+        ),
         "appupdate.open_release": Entry(it: "Apri pagina di download", en: "Open download page"),
 
         // MARK: Barra dei menù
@@ -556,10 +577,12 @@ enum Localization {
             it: "Controllo ogni 10 minuti, finché DiskWand è aperta anche solo nella barra dei menù. Al primo avviso macOS chiede il permesso per le notifiche.",
             en: "Checked every 10 minutes while DiskWand is open, even just in the menu bar. On the first alert, macOS asks for permission to send notifications."
         ),
+        "settings.app_updates_header": Entry(it: "Aggiornamenti di DiskWand", en: "DiskWand updates"),
+        "settings.install_app_updates": Entry(it: "Scarica e installa da sola le nuove versioni", en: "Download and install new versions automatically"),
         "settings.check_app_updates": Entry(it: "Controlla ogni giorno le nuove versioni di DiskWand", en: "Check daily for new DiskWand versions"),
         "settings.check_app_updates_hint": Entry(
-            it: "Legge l'ultima Release da GitHub, senza inviare dati sul Mac. Il download resta manuale.",
-            en: "Reads the latest Release from GitHub, without sending data about your Mac. Downloading stays manual."
+            it: "Legge le Release da GitHub, senza inviare dati sul Mac, e accetta solo versioni con la firma di DiskWand. L'installazione automatica avviene quando chiudi l'app.",
+            en: "Reads Releases from GitHub, without sending data about your Mac, and only accepts versions carrying DiskWand's signature. Automatic installation happens when you quit the app."
         ),
 
         // MARK: Colori accento

@@ -64,6 +64,10 @@ jobs:
           fi
           pkill -x DiskWand
 
+      # Aggiornamenti veri tra due copie dell'app, con una chiave usa e getta.
+      - name: Aggiornamento dell'app
+        run: Scripts/check_app_update.sh
+
       # Con l'icona nel Dock nascosta, l'app deve avere comunque i suoi menù finché la
       # finestra è aperta, anche dopo averla chiusa e riaperta.
       - name: Barra dei menù

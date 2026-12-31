@@ -9,7 +9,7 @@ struct MenuBarContentView: View {
     @EnvironmentObject private var stats: StatsStore
     @EnvironmentObject private var nav: NavigationState
     @EnvironmentObject private var monitor: AppMonitor
-    @Environment(\.openURL) private var openURL
+    @EnvironmentObject private var updater: AppUpdater
     @Environment(\.openWindow) private var openWindow
 
     @State private var disk: DiskOverview?
@@ -38,9 +38,11 @@ struct MenuBarContentView: View {
 
             Divider()
 
-            if let version = monitor.availableUpdate {
-                MenuRow(title: "\(settings.t("appupdate.available")): \(version)", systemImage: "arrow.down.circle") {
-                    openURL(AppUpdateChecker.releasesPage)
+            if let version = updater.state.installableVersion {
+                MenuRow(title: "\(settings.t("appupdate.install")): \(version)", systemImage: "arrow.down.circle") {
+                    // La sezione Aggiornamenti mostra l'avanzamento e gli eventuali errori.
+                    open(.updateManager)
+                    updater.install()
                 }
             }
 

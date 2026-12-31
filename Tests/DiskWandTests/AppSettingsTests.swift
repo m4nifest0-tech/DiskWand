@@ -16,7 +16,6 @@ struct AppSettingsTests {
         #expect(settings.hideDockIcon == false)
         #expect(settings.lowSpaceAlertEnabled)
         #expect(settings.lowSpaceThresholdGB == 20)
-        #expect(settings.checksForAppUpdates)
     }
 
     @Test func personalDataIsOffUntilEnabled() {
@@ -38,7 +37,6 @@ struct AppSettingsTests {
         first.hideDockIcon = true
         first.lowSpaceAlertEnabled = false
         first.lowSpaceThresholdGB = 50
-        first.checksForAppUpdates = false
 
         let second = AppSettings(defaults: defaults)
         #expect(second.language == .italian)
@@ -47,7 +45,6 @@ struct AppSettingsTests {
         #expect(second.hideDockIcon == true)
         #expect(second.lowSpaceAlertEnabled == false)
         #expect(second.lowSpaceThresholdGB == 50)
-        #expect(second.checksForAppUpdates == false)
     }
 
     @Test func tReflectsCurrentLanguage() {

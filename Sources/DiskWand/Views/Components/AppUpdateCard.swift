@@ -1,33 +1,13 @@
 import SwiftUI
 
-/// Versione di DiskWand in uso e confronto con l'ultima Release, in cima ad Aggiornamenti.
+/// Versione di DiskWand in uso e stato dell'aggiornamento, in cima ad Aggiornamenti.
 struct AppUpdateCard: View {
     @EnvironmentObject private var settings: AppSettings
-    @EnvironmentObject private var monitor: AppMonitor
-    @Environment(\.openURL) private var openURL
+    @EnvironmentObject private var updater: AppUpdater
 
-    private var title: String {
-        monitor.currentVersion.map { "DiskWand \($0)" } ?? "DiskWand"
-    }
-
-    private var message: String {
-        switch monitor.updateStatus {
-        case .checking: return settings.t("updates.checking")
-        case .failed: return settings.t("appupdate.failed")
-        case .idle: break
-        }
-        guard let latest = monitor.latestVersion else { return settings.t("appupdate.not_checked") }
-        if monitor.availableUpdate != nil {
-            return "\(settings.t("appupdate.available")): \(latest)"
-        }
-        guard monitor.currentVersion != nil else {
-            return "\(settings.t("appupdate.unknown_version")) \(latest)"
-        }
-        return settings.t("appupdate.up_to_date")
-    }
-
-    private var showsReleaseButton: Bool {
-        monitor.availableUpdate != nil || (monitor.currentVersion == nil && monitor.latestVersion != nil)
+    private var isFailure: Bool {
+        if case .failed = updater.state { return true }
+        return false
     }
 
     var body: some View {
@@ -36,17 +16,69 @@ struct AppUpdateCard: View {
                 .foregroundStyle(settings.accentTheme.color)
                 .frame(width: 24, height: 24)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                Text(message)
+                Text(updater.currentVersion.map { "DiskWand \($0)" } ?? "DiskWand")
+                Text(updater.message(settings))
                     .font(.caption)
-                    .foregroundStyle(monitor.updateStatus == .failed ? Color.red : Color.secondary)
+                    .foregroundStyle(isFailure ? Color.red : Color.secondary)
             }
             Spacer()
-            if showsReleaseButton {
-                Button(settings.t("appupdate.open_release")) { openURL(AppUpdateChecker.releasesPage) }
-            }
+            AppUpdateActions()
         }
         .padding(10)
         .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+    }
+}
+
+/// Pulsante o avanzamento adatto allo stato dell'aggiornamento.
+struct AppUpdateActions: View {
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var updater: AppUpdater
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        switch updater.state {
+        case .available, .ready:
+            Button(settings.t("appupdate.install")) { updater.install() }
+        case .downloading(let fraction?):
+            ProgressView(value: fraction)
+                .frame(width: 90)
+        case .downloading, .preparing, .checking:
+            ProgressView()
+                .controlSize(.small)
+        case .failed(let failure):
+            if failure == .permission {
+                Button(settings.t("common.open_system_settings")) {
+                    openURL(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AppBundles")!)
+                }
+            }
+            Button(settings.t("appupdate.retry")) { updater.check() }
+            openPageButton
+        case .idle, .upToDate:
+            if !updater.isSupported { openPageButton }
+        }
+    }
+
+    private var openPageButton: some View {
+        Button(settings.t("appupdate.open_release")) { openURL(AppUpdater.releasesPage) }
+    }
+}
+
+extension AppUpdater {
+    func message(_ settings: AppSettings) -> String {
+        guard isSupported else { return settings.t("appupdate.unsupported") }
+        switch state {
+        case .idle: return settings.t("appupdate.not_checked")
+        case .checking: return settings.t("updates.checking")
+        case .upToDate: return settings.t("appupdate.up_to_date")
+        case .available(let version): return "\(settings.t("appupdate.available")): \(version)"
+        case .downloading: return settings.t("appupdate.downloading")
+        case .preparing: return settings.t("appupdate.preparing")
+        case .ready(let version): return "\(version): \(settings.t("appupdate.ready"))"
+        case .failed(.check): return settings.t("appupdate.failed")
+        case .failed(.permission): return settings.t("appupdate.failed_permission")
+        case .failed(.location): return settings.t("appupdate.failed_location")
+        case .failed(.cancelled): return settings.t("appupdate.failed_cancelled")
+        case .failed(.install): return settings.t("appupdate.failed_install")
+        }
     }
 }
