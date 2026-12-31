@@ -63,6 +63,7 @@ struct ViewRenderingTests {
                 Button {} label: { SelectionMark(isSelected: entry.isDirectory) }
                     .buttonStyle(.plain)
                 AppIconView(path: entry.path, size: 20)
+                AppOwnerIcon(path: entry.path)
                 Text(entry.name)
                 SizeBadge(bytes: entry.sizeBytes)
                 QuickLookButton(url: entry.path)

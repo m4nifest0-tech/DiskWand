@@ -210,6 +210,8 @@ struct DuplicateFinderView: View {
             }
             .buttonStyle(.plain)
 
+            AppOwnerIcon(path: file.path, size: 20)
+
             Text(file.path.path)
                 .font(Typography.path)
                 .lineLimit(1)

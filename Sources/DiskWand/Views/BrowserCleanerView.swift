@@ -135,8 +135,7 @@ struct BrowserCleanerView: View {
             }
             .buttonStyle(.plain)
 
-            Image(systemName: "globe")
-                .foregroundStyle(Palette.inkMuted)
+            AppOwnerIcon(path: item.path)
 
             Text(item.browserName)
 

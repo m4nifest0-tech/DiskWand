@@ -134,6 +134,8 @@ struct MailAttachmentsView: View {
             }
             .buttonStyle(.plain)
 
+            AppIconView(path: item.path, size: 24)
+
             VStack(alignment: .leading) {
                 Text(item.name)
                 Text(item.path.path)

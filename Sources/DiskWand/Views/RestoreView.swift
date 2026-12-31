@@ -155,6 +155,8 @@ struct RestoreView: View {
             }
             .buttonStyle(.plain)
 
+            AppOwnerIcon(path: item.originalURL, currentPath: item.record.trashedURL)
+
             VStack(alignment: .leading) {
                 Text(item.originalURL.lastPathComponent)
                 Text(item.originalURL.path)

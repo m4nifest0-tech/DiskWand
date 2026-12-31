@@ -210,6 +210,8 @@ struct SmartCleanView: View {
             }
             .buttonStyle(.plain)
 
+            AppOwnerIcon(path: item.path)
+
             VStack(alignment: .leading) {
                 Text(item.name)
                 Text(item.path.path)

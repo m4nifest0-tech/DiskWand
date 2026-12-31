@@ -196,6 +196,8 @@ struct StorageView: View {
                     .help(settings.t("storage.report_only"))
             }
 
+            AppOwnerIcon(path: item.path)
+
             VStack(alignment: .leading) {
                 HStack {
                     Text(settings.t(item.title))

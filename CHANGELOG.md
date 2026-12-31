@@ -5,6 +5,9 @@ segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/).
 
 ## [Non rilasciato]
 
+### Aggiunte
+- **Icona dell'app** — le sezioni che liberano spazio, Ripristina e l'anteprima di Simula mostrano l'icona dell'app a cui appartiene ogni voce. Se l'app non è riconoscibile con certezza, resta l'icona del file o della cartella.
+
 ## [1.9.1] - 2026-12-31
 
 ### Corrette
