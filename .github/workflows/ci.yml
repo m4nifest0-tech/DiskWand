@@ -1,9 +1,9 @@
 name: CI
 
-# Controllo sulle pull request: build, test e avvio dell'app. Non pubblica nulla: le Release
-# si fanno da un Mac con Scripts/publish_release.sh.
+# Build, test e avvio dell'app. Parte solo a mano: le prove si fanno sul Mac di chi pubblica, con
+# Scripts/publish_release.sh --prova e Scripts/check_app_update.sh. Non pubblica nulla.
 on:
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read

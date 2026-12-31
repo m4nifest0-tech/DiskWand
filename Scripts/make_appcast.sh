@@ -16,7 +16,7 @@ cat > "$OUT" <<XML
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>
         <title>DiskWand</title>
-        <sparkle:bundleIdentifier>it.rpm2000.PuliziaMac</sparkle:bundleIdentifier>
+        <sparkle:bundleIdentifier>${BUNDLE_ID:-it.rpm2000.PuliziaMac}</sparkle:bundleIdentifier>
         <item>
             <title>DiskWand $VERSION</title>
             <sparkle:version>$VERSION</sparkle:version>
