@@ -68,12 +68,13 @@ struct DiskExplorerView: View {
 
             if !lastFailures.isEmpty {
                 Text(failuresText)
-                    .font(.callout)
-                    .foregroundStyle(.red)
+                    .font(Typography.bodySm)
+                    .foregroundStyle(Palette.danger)
             }
 
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .panel()
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -103,10 +104,11 @@ struct DiskExplorerView: View {
             ForEach(shortcuts, id: \.1) { label, url in
                 Button(label) { navigate(to: url) }
                     .buttonStyle(.link)
+                    .foregroundStyle(settings.accentTheme.color)
             }
             Spacer()
         }
-        .font(.callout)
+        .font(Typography.bodySm)
     }
 
     private var breadcrumb: some View {
@@ -116,11 +118,11 @@ struct DiskExplorerView: View {
                 ForEach(Array(components.enumerated()), id: \.offset) { index, component in
                     Button(component.name) { navigate(to: component.url) }
                         .buttonStyle(.plain)
-                        .foregroundStyle(index == components.count - 1 ? .primary : .secondary)
+                        .foregroundStyle(index == components.count - 1 ? Palette.ink : Palette.inkMuted)
                     if index < components.count - 1 {
                         Image(systemName: "chevron.right")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
+                            .font(Typography.caption)
+                            .foregroundStyle(Palette.inkMuted)
                     }
                 }
             }
@@ -148,7 +150,7 @@ struct DiskExplorerView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .frame(maxWidth: 200)
+            .frame(maxWidth: 200, alignment: .leading)
 
             if isLoading {
                 ProgressView().controlSize(.small)
@@ -159,7 +161,7 @@ struct DiskExplorerView: View {
 
             if !selection.isEmpty {
                 Text(selectionSummary)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.inkMuted)
             }
 
             DryRunButton(isDisabled: selection.isEmpty) {
@@ -216,7 +218,7 @@ struct DiskExplorerView: View {
             Button {
                 toggle(entry)
             } label: {
-                Image(systemName: selection.contains(entry.id) ? "checkmark.square.fill" : "square")
+                SelectionMark(isSelected: selection.contains(entry.id))
             }
             .buttonStyle(.plain)
             .disabled(isExcluded)
@@ -230,8 +232,8 @@ struct DiskExplorerView: View {
 
             if isExcluded {
                 Image(systemName: "lock")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
             }
 
             Spacer()
@@ -239,8 +241,8 @@ struct DiskExplorerView: View {
 
             if entry.isNavigable {
                 Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
             } else {
                 QuickLookButton(url: entry.path)
             }

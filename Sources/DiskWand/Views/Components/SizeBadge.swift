@@ -5,7 +5,7 @@ struct SizeBadge: View {
 
     var body: some View {
         Text(bytes.formattedFileSize)
-            .font(.system(.body, design: .monospaced))
-            .foregroundStyle(.secondary)
+            .font(Typography.code)
+            .foregroundStyle(Palette.inkMuted)
     }
 }

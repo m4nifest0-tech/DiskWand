@@ -14,7 +14,7 @@ struct ReportPreviewSheet: View {
         VStack(spacing: 0) {
             HStack {
                 Text(settings.t("report.preview_title"))
-                    .font(.headline)
+                    .font(Typography.headingSm)
                 Spacer()
                 Button(settings.t("common.cancel")) {
                     cleanUpTempFile()
@@ -31,11 +31,12 @@ struct ReportPreviewSheet: View {
             }
             .padding()
 
-            Divider()
+            Divider().overlay(Palette.border)
 
             PDFKitView(url: tempURL)
         }
         .frame(minWidth: 560, minHeight: 680)
+        .designSurface()
     }
 
     private func cleanUpTempFile() {

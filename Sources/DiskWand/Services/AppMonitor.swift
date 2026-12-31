@@ -1,28 +1,11 @@
 import SwiftUI
 import UserNotifications
 
-/// Controlli periodici mentre l'app è aperta, anche solo nella barra dei menù: spazio
-/// libero sotto la soglia e nuove versioni di DiskWand.
+/// Controllo periodico dello spazio libero mentre l'app è aperta, anche solo nella barra dei menù.
 @MainActor
 final class AppMonitor: ObservableObject {
-    enum UpdateStatus: Equatable {
-        case idle
-        case checking
-        case failed
-    }
-
     @Published private(set) var isLowOnSpace = false
     @Published private(set) var freeBytes: Int64 = 0
-    @Published private(set) var latestVersion: AppVersion?
-    @Published private(set) var updateStatus: UpdateStatus = .idle
-
-    let currentVersion: AppVersion?
-
-    /// Nuova versione da proporre, solo se quella in uso è nota e più vecchia.
-    var availableUpdate: AppVersion? {
-        guard let currentVersion, let latestVersion, latestVersion > currentVersion else { return nil }
-        return latestVersion
-    }
 
     private let settings: AppSettings
     private let defaults: UserDefaults
@@ -30,19 +13,14 @@ final class AppMonitor: ObservableObject {
     private var loop: Task<Void, Never>?
 
     private static let interval: Duration = .seconds(10 * 60)
-    private static let updateCheckInterval: TimeInterval = 24 * 60 * 60
 
     private enum Keys {
         static let alertedThreshold = "lowSpaceAlertedThresholdGB"
-        static let lastUpdateCheck = "appUpdateLastCheck"
-        static let latestVersion = "appUpdateLatestVersion"
     }
 
-    init(settings: AppSettings, defaults: UserDefaults = .standard, currentVersion: AppVersion? = .current) {
+    init(settings: AppSettings, defaults: UserDefaults = .standard) {
         self.settings = settings
         self.defaults = defaults
-        self.currentVersion = currentVersion
-        latestVersion = defaults.string(forKey: Keys.latestVersion).flatMap(AppVersion.init)
     }
 
     func start() {
@@ -50,7 +28,6 @@ final class AppMonitor: ObservableObject {
         loop = Task { [weak self] in
             while !Task.isCancelled {
                 self?.checkFreeSpace()
-                await self?.checkForUpdateIfDue()
                 try? await Task.sleep(for: Self.interval)
             }
         }
@@ -83,32 +60,6 @@ final class AppMonitor: ObservableObject {
         settings.language == .italian
             ? "Restano \(freeBytes.formattedFileSize) liberi, sotto la soglia di \(settings.lowSpaceThresholdGB) GB."
             : "\(freeBytes.formattedFileSize) free, below the \(settings.lowSpaceThresholdGB) GB threshold."
-    }
-
-    private func checkForUpdateIfDue() async {
-        guard settings.checksForAppUpdates,
-              Self.isUpdateCheckDue(last: defaults.object(forKey: Keys.lastUpdateCheck) as? Date, now: Date()) else { return }
-        await checkForUpdate()
-    }
-
-    /// Un ultimo controllo nel futuro (orologio corretto all'indietro) non blocca i successivi.
-    static func isUpdateCheckDue(last: Date?, now: Date) -> Bool {
-        guard let last, last <= now else { return true }
-        return now.timeIntervalSince(last) >= updateCheckInterval
-    }
-
-    func checkForUpdate() async {
-        guard updateStatus != .checking else { return }
-        updateStatus = .checking
-        do {
-            let version = try await AppUpdateChecker.latestVersion()
-            latestVersion = version
-            defaults.set(version.description, forKey: Keys.latestVersion)
-            defaults.set(Date(), forKey: Keys.lastUpdateCheck)
-            updateStatus = .idle
-        } catch {
-            updateStatus = .failed
-        }
     }
 }
 

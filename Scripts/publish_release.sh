@@ -6,12 +6,18 @@
 #
 # La versione è quella in cima al CHANGELOG. La Release esce come Latest, con il tag vX.Y.Z
 # creato da GitHub sul commit compilato: non serve creare tag a mano.
+#
+# Zip ed elenco delle versioni (appcast.xml) vengono firmati con la chiave EdDSA nel Portachiavi
+# di questo Mac: le app installate accettano solo aggiornamenti con quella firma. La chiave si
+# crea una volta sola con Scripts/create_update_key.sh.
 # Compatibile con la bash 3.2 di macOS.
 set -euo pipefail
 
 REPO="m4nifest0-tech/DiskWand"
 # Con l'SDK 27 macOS ignora UIDesignRequiresCompatibility e l'app cambierebbe aspetto.
 SDK_MAJOR=26
+# Chiave EdDSA degli aggiornamenti nel Portachiavi.
+KEY_ACCOUNT="DiskWand"
 # Certificato creato da create_signing_identity.sh, con la chiave solo nel Portachiavi.
 CERT_NAME="${CERT_NAME:-DiskWand Code Signing}"
 
@@ -67,6 +73,16 @@ case "$(grep -c . <<< "$HASHES" || true)" in
   *) fail "ci sono più certificati \"$CERT_NAME\" nel Portachiavi: tieni solo quello usato per le Release" ;;
 esac
 export SIGN_IDENTITY
+mkdir -p dist
+# Subito, e non dopo minuti di test e build: se macOS non lascia usare la chiave si vede qui.
+if [ "$SIGN_IDENTITY" != - ]; then
+  cp /usr/bin/true dist/prova-firma
+  if ! codesign --force --sign "$SIGN_IDENTITY" dist/prova-firma 2> dist/prova-firma.log; then
+    cat dist/prova-firma.log >&2
+    fail "macOS non lascia usare la chiave del certificato: Scripts/create_signing_identity.sh --autorizza"
+  fi
+  rm -f dist/prova-firma dist/prova-firma.log
+fi
 
 VERSION="$(sed -n '/^## \[[0-9]/{s/^## \[\([^]]*\)\].*/\1/p;q;}' CHANGELOG.md)"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "nessuna versione X.Y.Z in cima al CHANGELOG.md (trovato: '$VERSION')"
@@ -91,11 +107,11 @@ if $PUBLISH; then
   command -v gh >/dev/null || fail "manca gh: brew install gh"
   gh auth status --hostname github.com >/dev/null 2>&1 || fail "gh non ha accesso a GitHub: gh auth login"
   grep -q '[^[:space:]]' <<< "$NOTES" || fail "nessuna nota nel CHANGELOG per la versione $VERSION"
+  [ -s Scripts/update_public_key.txt ] || fail "manca la chiave per firmare gli aggiornamenti: Scripts/create_update_key.sh"
   check_publishable
 fi
 
 # RealTrashTests usa il Cestino vero, quindi qui non gira mai: lo prova la CI.
-mkdir -p dist
 step "Test (la prima volta richiede qualche minuto)"
 quiet "$ROOT_DIR/dist/test.log" env -u GITHUB_ACTIONS swift test --scratch-path "$SCRATCH_DIR" --skip RealTrashTests
 grep -E 'Test run with' "$ROOT_DIR/dist/test.log" | tail -n 1 || true
@@ -127,6 +143,17 @@ BUILT_SDK="$(otool -l "$APP/Contents/MacOS/DiskWand" | awk '$1 == "sdk" {print $
 SHA="$(shasum -a 256 "$ZIP" | cut -d ' ' -f 1)"
 echo "Firma, architettura, versione $BUILT e SDK $BUILT_SDK corretti"
 
+# Prima della conferma: se manca la chiave, o è un'altra, le app installate rifiuterebbero tutto.
+APPCAST="$TMP/appcast.xml"
+if $PUBLISH; then
+  step "Firmo l'aggiornamento (macOS può chiederti l'accesso al Portachiavi)"
+  TOOLS="$SCRATCH_DIR/artifacts/sparkle/Sparkle/bin"
+  KEY="$("$TOOLS/generate_keys" --account "$KEY_ACCOUNT" -p)" || fail "la chiave di firma non è nel Portachiavi di questo Mac"
+  [ "$KEY" = "$(plutil -extract SUPublicEDKey raw "$APP/Contents/Info.plist")" ] || fail "la chiave nel Portachiavi non è quella dell'app"
+  Scripts/make_appcast.sh "$ZIP" "$VERSION" "https://github.com/$REPO/releases/download/$TAG/DiskWand.app.zip" \
+    "$APPCAST" "$TOOLS/sign_update" --account "$KEY_ACCOUNT"
+fi
+
 echo
 echo "Per provare l'app, chiudi quella già aperta e poi: open \"$ROOT_DIR/dist/DiskWand.app\""
 if ! $PUBLISH; then
@@ -144,7 +171,7 @@ check_publishable
 
 step "Pubblico $TAG"
 printf '%s\n' "$NOTES" > "$TMP/note.md"
-gh release create "$TAG" "$ZIP" --repo "$REPO" --target "$(git rev-parse HEAD)" --latest \
+gh release create "$TAG" "$ZIP" "$APPCAST" --repo "$REPO" --target "$(git rev-parse HEAD)" --latest \
   --title "DiskWand $VERSION" --notes-file "$TMP/note.md"
 
 LATEST="$(gh api "repos/$REPO/releases/latest" --jq .tag_name)"

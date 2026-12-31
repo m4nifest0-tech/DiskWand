@@ -49,6 +49,7 @@ administrator privileges. These problems are especially relevant:
   symbolic links or a file replaced between scan and cleanup;
 - tampering with the temporary scripts used for privileged operations;
 - exposing personal data through exported reports;
+- installing an update that does not carry the EdDSA signature of the DiskWand releases;
 - compromise of the build scripts or the release archive.
 
 The following are out of scope:

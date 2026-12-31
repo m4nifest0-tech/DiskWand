@@ -2,7 +2,7 @@ import SwiftUI
 
 struct UpdateManagerView: View {
     @EnvironmentObject private var settings: AppSettings
-    @EnvironmentObject private var monitor: AppMonitor
+    @EnvironmentObject private var updater: AppUpdater
     @State private var brewAvailability: ToolAvailability = .notInstalled
     @State private var masAvailability: ToolAvailability = .notInstalled
     @State private var items: [UpdateItem] = []
@@ -25,6 +25,7 @@ struct UpdateManagerView: View {
             // subito sotto il pulsante.
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .panel()
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -57,8 +58,8 @@ struct UpdateManagerView: View {
                 ProgressView(value: scanProgress)
                     .frame(width: 90)
                 Text("\(Int(scanProgress * 100))%")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
                     .monospacedDigit()
             }
 
@@ -82,22 +83,25 @@ struct UpdateManagerView: View {
                 description: Text(settings.t("updates.none_tools_desc"))
             )
         } else {
-            if isScanning && items.isEmpty {
-                VStack {
-                    Spacer()
-                    ProgressView(settings.t("updates.checking"))
-                    Spacer()
+            VStack(spacing: Spacing.space2) {
+                if isScanning && items.isEmpty {
+                    VStack {
+                        Spacer()
+                        ProgressView(settings.t("updates.checking"))
+                        Spacer()
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if items.isEmpty {
+                    ContentUnavailableView(settings.t("updates.none_available"), systemImage: "checkmark.circle")
+                } else {
+                    List(items) { item in
+                        itemRow(item)
+                    }
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if items.isEmpty {
-                ContentUnavailableView(settings.t("updates.none_available"), systemImage: "checkmark.circle")
-            } else {
-                List(items) { item in
-                    itemRow(item)
-                }
-            }
 
-            missingMasBanner
+                missingMasBanner
+            }
+            .padding(.bottom, Spacing.space2)
         }
     }
 
@@ -106,22 +110,22 @@ struct UpdateManagerView: View {
         if case .notInstalled = masAvailability {
             HStack {
                 Text(settings.t("updates.mas_missing"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
 
                 if case .available = brewAvailability {
                     if isInstallingMas {
                         ProgressView().controlSize(.small)
                     } else {
                         Button(settings.t("updates.install_mas_button")) { showInstallMasConfirmation = true }
-                            .font(.caption)
+                            .font(Typography.caption)
                     }
                 }
             }
             if let masInstallError {
                 Text(masInstallError)
-                    .font(.caption)
-                    .foregroundStyle(.red)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.danger)
             }
         }
     }
@@ -133,14 +137,14 @@ struct UpdateManagerView: View {
             } else {
                 Image(systemName: item.source == .homebrew ? "shippingbox" : "bag")
                     .frame(width: 24, height: 24)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.inkMuted)
             }
 
             VStack(alignment: .leading) {
                 Text(item.name)
                 Text("\(item.source.title) · \(item.installedVersion ?? "?") → \(item.availableVersion ?? "?")")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.inkMuted)
             }
             Spacer()
             if upgradingIDs.contains(item.id) {
@@ -182,11 +186,10 @@ struct UpdateManagerView: View {
         await refresh()
     }
 
-    /// DiskWand in parallelo: una rete lenta non ritarda Homebrew e Mac App Store.
+    /// Il controllo di DiskWand procede da sé: non ritarda Homebrew e Mac App Store.
     private func refreshAll() async {
-        async let appCheck: Void = monitor.checkForUpdate()
+        updater.check()
         await refresh()
-        await appCheck
     }
 
     private func refresh() async {

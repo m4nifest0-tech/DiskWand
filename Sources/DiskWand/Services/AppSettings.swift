@@ -26,10 +26,6 @@ final class AppSettings: ObservableObject {
     @Published var lowSpaceThresholdGB: Int {
         didSet { defaults.set(lowSpaceThresholdGB, forKey: Keys.lowSpaceThresholdGB) }
     }
-    /// Controllo giornaliero delle nuove versioni di DiskWand su GitHub.
-    @Published var checksForAppUpdates: Bool {
-        didSet { defaults.set(checksForAppUpdates, forKey: Keys.checksForAppUpdates) }
-    }
     /// Dati personali, disattivati di default: finché restano `false` i backup di iPhone,
     /// Mail e Messaggi (Spazio Nascosto) non vengono analizzati.
     @Published var scanPersonalData: Bool {
@@ -49,7 +45,6 @@ final class AppSettings: ObservableObject {
         static let hideDockIcon = "appHideDockIcon"
         static let lowSpaceAlertEnabled = "lowSpaceAlertEnabled"
         static let lowSpaceThresholdGB = "lowSpaceThresholdGB"
-        static let checksForAppUpdates = "appUpdateAutomaticCheck"
         static let scanPersonalData = "storageScanPersonalData"
         static let browserPrivacy = "browserPrivacyEnabled"
     }
@@ -58,12 +53,11 @@ final class AppSettings: ObservableObject {
         self.defaults = defaults
         language = defaults.string(forKey: Keys.language).flatMap(AppLanguage.init(rawValue:)) ?? AppLanguage.defaultLanguage
         colorSchemePreference = defaults.string(forKey: Keys.colorScheme).flatMap(ColorSchemePreference.init(rawValue:)) ?? .system
-        accentTheme = defaults.string(forKey: Keys.accentTheme).flatMap(AccentTheme.init(rawValue:)) ?? .blue
+        accentTheme = defaults.string(forKey: Keys.accentTheme).flatMap(AccentTheme.init(rawValue:)) ?? .m4nifest0
         hideDockIcon = defaults.bool(forKey: Keys.hideDockIcon)
         lowSpaceAlertEnabled = defaults.object(forKey: Keys.lowSpaceAlertEnabled) as? Bool ?? true
         let threshold = defaults.integer(forKey: Keys.lowSpaceThresholdGB)
         lowSpaceThresholdGB = LowSpaceAlert.thresholdChoicesGB.contains(threshold) ? threshold : LowSpaceAlert.defaultThresholdGB
-        checksForAppUpdates = defaults.object(forKey: Keys.checksForAppUpdates) as? Bool ?? true
         scanPersonalData = defaults.bool(forKey: Keys.scanPersonalData)
         browserPrivacyEnabled = defaults.bool(forKey: Keys.browserPrivacy)
     }

@@ -4,28 +4,28 @@ import SwiftUI
 struct NoticeBanners: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var monitor: AppMonitor
-    @Environment(\.openURL) private var openURL
+    @EnvironmentObject private var updater: AppUpdater
     @Binding var selection: AppSection?
 
     var body: some View {
         if monitor.isLowOnSpace {
             banner(
                 systemImage: "exclamationmark.triangle.fill",
-                color: .orange,
+                color: Palette.warning,
                 title: settings.t("lowspace.title"),
                 message: monitor.lowSpaceMessage
             ) {
                 Button(settings.t("menubar.open_smart_clean")) { selection = .smartClean }
             }
         }
-        if let version = monitor.availableUpdate {
+        if updater.state.isNotice {
             banner(
                 systemImage: "arrow.down.circle.fill",
                 color: settings.accentTheme.color,
-                title: settings.t("appupdate.available"),
-                message: "DiskWand \(version)"
+                title: "DiskWand",
+                message: updater.message(settings)
             ) {
-                Button(settings.t("appupdate.open_release")) { openURL(AppUpdateChecker.releasesPage) }
+                AppUpdateActions()
             }
         }
     }
@@ -43,13 +43,12 @@ struct NoticeBanners: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).fontWeight(.semibold)
                 Text(message)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.bodySm)
+                    .foregroundStyle(Palette.inkMuted)
             }
             Spacer()
             action()
         }
-        .padding(10)
-        .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+        .banner(color)
     }
 }

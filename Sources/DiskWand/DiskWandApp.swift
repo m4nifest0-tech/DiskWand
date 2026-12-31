@@ -8,15 +8,19 @@ struct DiskWandApp: App {
     @StateObject private var exclusions = ExclusionStore()
     @StateObject private var nav = NavigationState()
     @StateObject private var monitor: AppMonitor
+    @StateObject private var updater: AppUpdater
     @StateObject private var permissions = PermissionCenter()
 
     init() {
         let settings = AppSettings()
         let monitor = AppMonitor(settings: settings)
+        let updater = AppUpdater()
         // Parte qui e non da una view: i controlli servono anche con la finestra chiusa.
         monitor.start()
+        updater.start()
         _settings = StateObject(wrappedValue: settings)
         _monitor = StateObject(wrappedValue: monitor)
+        _updater = StateObject(wrappedValue: updater)
     }
 
     var body: some Scene {
@@ -35,6 +39,7 @@ struct DiskWandApp: App {
                 .environmentObject(exclusions)
                 .environmentObject(nav)
                 .environmentObject(monitor)
+                .environmentObject(updater)
                 .environmentObject(permissions)
                 .tint(settings.accentTheme.color)
         }
@@ -56,6 +61,7 @@ struct DiskWandApp: App {
                 .environmentObject(stats)
                 .environmentObject(nav)
                 .environmentObject(monitor)
+                .environmentObject(updater)
         }
         .menuBarExtraStyle(.window)
     }

@@ -65,8 +65,8 @@ struct StorageView: View {
         VStack(alignment: .leading, spacing: 12) {
             header
             Text(settings.t("storage.explanation"))
-                .font(.callout)
-                .foregroundStyle(.secondary)
+                .font(Typography.bodySm)
+                .foregroundStyle(Palette.inkMuted)
             personalDataToggle
 
             if let issues = scanResult?.permissionIssues, !issues.isEmpty {
@@ -74,12 +74,13 @@ struct StorageView: View {
             }
             if !lastFailures.isEmpty {
                 Text(failuresText)
-                    .font(.callout)
-                    .foregroundStyle(.red)
+                    .font(Typography.bodySm)
+                    .foregroundStyle(Palette.danger)
             }
 
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .panel()
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -112,7 +113,7 @@ struct StorageView: View {
 
             if !selection.isEmpty {
                 Text(selectionSummary)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.inkMuted)
             }
 
             DryRunButton(isDisabled: selection.isEmpty || isBusy) {
@@ -143,8 +144,8 @@ struct StorageView: View {
                     Task { await runScan() }
                 }
             Text(settings.t("storage.personal_hint"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.inkMuted)
         }
     }
 
@@ -163,8 +164,8 @@ struct StorageView: View {
                 ForEach(groupedItems, id: \.0) { group, items in
                     Section {
                         Text(settings.t(group.noteKey))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .font(Typography.caption)
+                            .foregroundStyle(Palette.inkMuted)
                         ForEach(items) { item in
                             itemRow(item)
                         }
@@ -186,12 +187,12 @@ struct StorageView: View {
                 Button {
                     toggle(item)
                 } label: {
-                    Image(systemName: selection.contains(item.id) ? "checkmark.square.fill" : "square")
+                    SelectionMark(isSelected: selection.contains(item.id))
                 }
                 .buttonStyle(.plain)
             } else {
                 Image(systemName: "info.circle")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.inkMuted)
                     .help(settings.t("storage.report_only"))
             }
 
@@ -199,12 +200,12 @@ struct StorageView: View {
                 HStack {
                     Text(settings.t(item.title))
                     if let detail = item.detail {
-                        Text(detail).foregroundStyle(.secondary)
+                        Text(detail).foregroundStyle(Palette.inkMuted)
                     }
                 }
                 Text(item.path.path)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Typography.path)
+                    .foregroundStyle(Palette.inkMuted)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }

@@ -18,6 +18,8 @@ enum ColorSchemePreference: String, CaseIterable, Identifiable, Codable {
 }
 
 enum AccentTheme: String, CaseIterable, Identifiable, Codable {
+    /// Accento di m4nifest0 Design, predefinito.
+    case m4nifest0
     case blue
     case orange
     case purple
@@ -31,6 +33,7 @@ enum AccentTheme: String, CaseIterable, Identifiable, Codable {
 
     var color: Color {
         switch self {
+        case .m4nifest0: return Palette.accent
         case .blue: return .blue
         case .orange: return .orange
         case .purple: return .purple
@@ -39,6 +42,15 @@ enum AccentTheme: String, CaseIterable, Identifiable, Codable {
         case .red: return .red
         case .teal: return .teal
         case .graphite: return Color(red: 0.42, green: 0.44, blue: 0.47)
+        }
+    }
+
+    /// Testo e simboli sopra `color`.
+    var onColor: Color {
+        switch self {
+        case .m4nifest0: return Palette.inkOnAccent
+        case .purple, .graphite: return .white
+        case .blue, .orange, .green, .pink, .red, .teal: return .black
         }
     }
 

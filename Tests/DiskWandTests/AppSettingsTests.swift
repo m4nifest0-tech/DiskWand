@@ -8,15 +8,14 @@ struct AppSettingsTests {
         return UserDefaults(suiteName: suiteName)!
     }
 
-    @Test func defaultsToEnglishSystemAppearanceAndBlueAccent() {
+    @Test func defaultsToEnglishSystemAppearanceAndBrandAccent() {
         let settings = AppSettings(defaults: freshDefaults())
         #expect(settings.language == .english)
         #expect(settings.colorSchemePreference == .system)
-        #expect(settings.accentTheme == .blue)
+        #expect(settings.accentTheme == .m4nifest0)
         #expect(settings.hideDockIcon == false)
         #expect(settings.lowSpaceAlertEnabled)
         #expect(settings.lowSpaceThresholdGB == 20)
-        #expect(settings.checksForAppUpdates)
     }
 
     @Test func personalDataIsOffUntilEnabled() {
@@ -38,7 +37,6 @@ struct AppSettingsTests {
         first.hideDockIcon = true
         first.lowSpaceAlertEnabled = false
         first.lowSpaceThresholdGB = 50
-        first.checksForAppUpdates = false
 
         let second = AppSettings(defaults: defaults)
         #expect(second.language == .italian)
@@ -47,7 +45,6 @@ struct AppSettingsTests {
         #expect(second.hideDockIcon == true)
         #expect(second.lowSpaceAlertEnabled == false)
         #expect(second.lowSpaceThresholdGB == 50)
-        #expect(second.checksForAppUpdates == false)
     }
 
     @Test func tReflectsCurrentLanguage() {

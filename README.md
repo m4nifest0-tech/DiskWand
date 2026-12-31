@@ -98,12 +98,13 @@ You only need to do this once. Apple also
     internal format that Apple does not document.
 16. **Updates**: checks for and installs updates for Homebrew packages and Mac App Store
     apps (through `mas-cli`, if installed). There is no generic, reliable way to check other
-    apps for updates: use each app's own menu. It also reports new versions of DiskWand by
-    reading the latest release from GitHub; downloading stays manual.
+    apps for updates: use each app's own menu. DiskWand also updates itself: one click
+    downloads the new version from GitHub, checks its signature, replaces the app and
+    relaunches it.
 17. **Settings**: language (Italian/English, applied to the whole interface without
     restarting), theme (System/Light/Dark plus a choice of 8 accent colors), folders
     excluded from scans, low disk space alert threshold, daily check for new DiskWand
-    versions, and an option to hide the Dock icon when the window is closed (the app stays
+    versions, their automatic installation when you quit the app, and an option to hide the Dock icon when the window is closed (the app stays
     accessible from the menu bar).
 18. **Restore**: lists the items DiskWand moved to the Trash and puts them back where they
     were, until the Trash is emptied. It never overwrites: if something else is now in the
@@ -162,9 +163,18 @@ Two more requests appear only when an operation needs them:
 To report a vulnerability, follow the [security policy](SECURITY.md). Please do not open a
 public issue.
 
+Updates are installed with [Sparkle](https://sparkle-project.org) only if they carry the EdDSA
+signature of the DiskWand releases. The private key is not in this repository.
+
 ## License
+
+DiskWand includes Sparkle, distributed under its own
+[MIT license](https://github.com/sparkle-project/Sparkle/blob/2.x/LICENSE).
 
 DiskWand is proprietary software: the source code is public for reference, but it is
 **not open source**. You may run the official releases for personal, non-commercial use.
 Commercial use, modification, code reuse and redistribution require prior written
 permission. See [LICENSE](LICENSE) for the full terms.
+
+The app bundles the [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) font,
+licensed under the [SIL Open Font License 1.1](Sources/DiskWand/Resources/Fonts/OFL.txt).
