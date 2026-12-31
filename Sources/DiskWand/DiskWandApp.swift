@@ -8,6 +8,7 @@ struct DiskWandApp: App {
     @StateObject private var exclusions = ExclusionStore()
     @StateObject private var nav = NavigationState()
     @StateObject private var monitor: AppMonitor
+    @StateObject private var permissions = PermissionCenter()
 
     init() {
         let settings = AppSettings()
@@ -34,6 +35,7 @@ struct DiskWandApp: App {
                 .environmentObject(exclusions)
                 .environmentObject(nav)
                 .environmentObject(monitor)
+                .environmentObject(permissions)
                 .tint(settings.accentTheme.color)
         }
         .windowResizability(.contentSize)

@@ -113,13 +113,27 @@ enum UninstallerService {
         return daemonCommands
     }
 
+    struct Outcome {
+        var failures: [TrashService.Failure] = []
+        var passwordCancelled = false
+        /// Vero se era stato chiesto di eliminare le ricevute e non è riuscito.
+        var receiptsNotForgotten = false
+    }
+
     /// Disinstalla l'app: sposta nel Cestino il bundle .app e tutti i residui indicati.
     ///
     /// Molte app del Mac App Store sono di proprietà di root (installate dal processo
     /// dell'App Store), quindi un semplice spostamento nel Cestino da un processo utente
     /// normale può fallire per permessi indipendentemente dal permesso "Gestione app".
     /// In quel caso ritentiamo con privilegi di amministratore solo i percorsi falliti.
-    static func uninstall(_ candidate: UninstallCandidate, removingLeftovers leftoverPaths: [URL]) async -> [TrashService.Failure] {
+    ///
+    /// Le ricevute si eliminano solo se è stato rimosso tutto, e nello stesso script dei
+    /// percorsi falliti: la password viene chiesta una volta sola.
+    static func uninstall(
+        _ candidate: UninstallCandidate,
+        removingLeftovers leftoverPaths: [URL],
+        forgettingReceipts receipts: [String] = []
+    ) async -> Outcome {
         await Task.detached(priority: .userInitiated) {
             let finder = LeftoverFinder()
             let refused = leftoverPaths.filter { !finder.isRemovable($0) }
@@ -129,10 +143,16 @@ enum UninstallerService {
 
             let allPaths = [candidate.app.bundleURL] + removable
             let failures = refused + TrashService.moveToTrash(allPaths)
-            guard !failures.isEmpty else { return [] }
+            guard !failures.isEmpty else {
+                guard !receipts.isEmpty else { return Outcome() }
+                let result = await ElevatedShell.run(PackageReceipts.forgetCommands(receipts), reason: .forgetReceipts)
+                return Outcome(passwordCancelled: result.cancelled, receiptsNotForgotten: !result.success)
+            }
 
-            let permissionFailures = failures.filter { UniversalAppThinner.isPermissionError($0.underlyingError) }
-            guard !permissionFailures.isEmpty else { return failures }
+            let permissionFailures = failures.filter {
+                UniversalAppThinner.isPermissionError($0.underlyingError) && !ElevatedShell.isMovableWithoutPassword($0.path)
+            }
+            guard !permissionFailures.isEmpty else { return Outcome(failures: failures) }
 
             let trashDir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash")
             let inodes = permissionFailures.map { TrashLedger.inode(of: $0.path) }
@@ -147,7 +167,12 @@ enum UninstallerService {
                 scriptLines.append("mv -n \(quotedSource) \(quotedDestination)")
             }
 
-            _ = await ElevatedShell.run(scriptLines)
+            let forgetsReceipts = !receipts.isEmpty && permissionFailures.count == failures.count
+            if forgetsReceipts {
+                scriptLines += forgetReceiptsLines(receipts, afterRemoving: permissionFailures.map(\.path))
+            }
+
+            let result = await ElevatedShell.run(scriptLines, reason: .uninstall)
             // Conta ciò che è successo sul disco, non l'esito dello script: se si interrompe
             // a metà, i primi elementi sono già nel Cestino.
             let moved = permissionFailures.indices.filter {
@@ -162,7 +187,20 @@ enum UninstallerService {
                 }
             })
             let movedPaths = Set(moved.map { permissionFailures[$0].path })
-            return failures.filter { !movedPaths.contains($0.path) }
+            return Outcome(
+                failures: failures.filter { !movedPaths.contains($0.path) },
+                passwordCancelled: result.cancelled,
+                receiptsNotForgotten: forgetsReceipts && !result.success
+            )
         }.value
+    }
+
+    /// `mv -n` può non spostare nulla senza dare errore: prima di eliminare le ricevute, non
+    /// recuperabili, lo script controlla che ogni percorso sia davvero sparito.
+    static func forgetReceiptsLines(_ receipts: [String], afterRemoving paths: [URL]) -> [String] {
+        paths.map {
+            let path = ElevatedShell.shellQuoted($0.path)
+            return "if [ -e \(path) ] || [ -L \(path) ]; then exit 1; fi"
+        } + PackageReceipts.forgetCommands(receipts)
     }
 }

@@ -103,11 +103,14 @@ enum UniversalAppThinner {
                 case .success:
                     outcome = Outcome(success: true, errorMessage: nil)
                 case .permissionDeniedBeforeAnyChange:
-                    // I permessi POSIX sembravano ok, ma macOS ha comunque bloccato la scrittura
-                    // (tipicamente il permesso "Gestione app" in Privacy e Sicurezza non è ancora
-                    // concesso a DiskWand). Nessun file è stato toccato: si può ritentare con
-                    // privilegi di amministratore in sicurezza.
-                    outcome = await removeIntelSliceElevated(binaries: binaries, bundleURL: app.bundleURL)
+                    // I permessi POSIX sono ok, ma macOS ha comunque bloccato la scrittura:
+                    // manca il permesso "Gestione app", che vale anche per root. Nessun file è
+                    // stato toccato, e chiedere la password sarebbe inutile.
+                    outcome = Outcome(
+                        success: false,
+                        errorMessage: t("svc.app_management_required"),
+                        requiresAppManagementPermission: true
+                    )
                 case .failure(let message):
                     outcome = Outcome(success: false, errorMessage: message)
                 }
@@ -124,8 +127,7 @@ enum UniversalAppThinner {
 
     private enum UnprivilegedAttempt {
         case success
-        /// Fallito sul primo binario, prima di aver modificato qualunque cosa: si può
-        /// ritentare con privilegi di amministratore senza rischio di stato incoerente.
+        /// Fallito sul primo binario, prima di aver modificato qualunque cosa.
         case permissionDeniedBeforeAnyChange
         case failure(String)
     }
@@ -206,9 +208,7 @@ enum UniversalAppThinner {
         defer { try? FileManager.default.removeItem(at: scriptFile) }
 
         let shellCommand = "/bin/bash " + shellQuoted(scriptFile.path)
-        let appleScriptSource = "do shell script \(appleScriptQuoted(shellCommand)) with administrator privileges"
-
-        let (exitCode, stderr) = await ElevatedShell.runAppleScript(appleScriptSource)
+        let (exitCode, stderr) = await ElevatedShell.runAppleScript(ElevatedShell.appleScript(for: shellCommand, reason: .thinApp))
         if exitCode == 0 {
             return Outcome(success: true, errorMessage: nil)
         }

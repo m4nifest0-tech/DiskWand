@@ -12,6 +12,8 @@ set -euo pipefail
 REPO="m4nifest0-tech/DiskWand"
 # Con l'SDK 27 macOS ignora UIDesignRequiresCompatibility e l'app cambierebbe aspetto.
 SDK_MAJOR=26
+# Certificato creato da create_signing_identity.sh, con la chiave solo nel Portachiavi.
+CERT_NAME="${CERT_NAME:-DiskWand Code Signing}"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
@@ -54,6 +56,17 @@ SCRATCH_DIR="$ROOT_DIR/.build/$(basename "$SDK" .sdk)"
 export SCRATCH_DIR
 echo "SDK: $SDK"
 swift --version 2>&1 | sed -n 1p
+
+# Con un certificato fisso macOS riconosce DiskWand da una versione all'altra e conserva
+# Accesso completo al disco. Senza, ogni aggiornamento obbligherebbe a concederlo di nuovo.
+HASHES="$(security find-identity -p codesigning | awk -v name="\"$CERT_NAME\"" 'index($0, name) {print $2}' | sort -u)"
+case "$(grep -c . <<< "$HASHES" || true)" in
+  1) SIGN_IDENTITY="$HASHES"; echo "Certificato: $CERT_NAME ($HASHES)" ;;
+  0) $PUBLISH && fail "manca il certificato \"$CERT_NAME\": Scripts/create_signing_identity.sh, oppure ripristina la sua copia .p12"
+     SIGN_IDENTITY="-"; echo "Certificato: assente, firma ad hoc (basta solo per --prova)" ;;
+  *) fail "ci sono più certificati \"$CERT_NAME\" nel Portachiavi: tieni solo quello usato per le Release" ;;
+esac
+export SIGN_IDENTITY
 
 VERSION="$(sed -n '/^## \[[0-9]/{s/^## \[\([^]]*\)\].*/\1/p;q;}' CHANGELOG.md)"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "nessuna versione X.Y.Z in cima al CHANGELOG.md (trovato: '$VERSION')"
@@ -99,6 +112,12 @@ trap 'rm -rf "$TMP"' EXIT
 ditto -x -k "$ZIP" "$TMP"
 APP="$TMP/DiskWand.app"
 codesign --verify --deep --strict "$APP" || fail "firma non valida"
+if [ "$SIGN_IDENTITY" != - ]; then
+  REQUIREMENT="$(codesign --display -r - "$APP" 2>/dev/null)"
+  if ! grep -q certificate <<< "$REQUIREMENT" || grep -q cdhash <<< "$REQUIREMENT"; then
+    fail "la firma non è legata al certificato: $REQUIREMENT"
+  fi
+fi
 [ "$(lipo -archs "$APP/Contents/MacOS/DiskWand")" = arm64 ] || fail "l'eseguibile non è arm64"
 BUILT="$(plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist")"
 [ "$BUILT" = "$VERSION" ] || fail "il bundle dichiara la versione $BUILT invece di $VERSION"

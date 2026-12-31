@@ -99,10 +99,54 @@ enum Localization {
         "dryrun.close": Entry(it: "Chiudi", en: "Close"),
 
         // MARK: Permission banner (Full Disk Access)
-        "permission.body": Entry(
-            it: "Per una scansione completa, apri Impostazioni di Sistema → Privacy e Sicurezza → Accesso completo al disco e abilita DiskWand.",
-            en: "For a complete scan, open System Settings → Privacy & Security → Full Disk Access and enable DiskWand."
+        "permission.steps": Entry(
+            it: "In Impostazioni di Sistema → Privacy e Sicurezza → Accesso completo al disco attiva DiskWand, o aggiungila con + se non c'è. Poi esci da DiskWand e riaprila.",
+            en: "In System Settings → Privacy & Security → Full Disk Access, turn on DiskWand, or add it with + if it isn't listed. Then quit DiskWand and open it again."
         ),
+        "permission.steps_manual_add": Entry(
+            it: "In Impostazioni di Sistema → Privacy e Sicurezza → Accesso completo al disco premi +, scegli DiskWand e conferma i passaggi per l'accesso completo. Se scegli solo alcune cartelle, DiskWand analizza solo quelle. Poi esci da DiskWand e riaprila.",
+            en: "In System Settings → Privacy & Security → Full Disk Access, click +, choose DiskWand and confirm the steps for full access. If you choose only some folders, DiskWand scans only those. Then quit DiskWand and open it again."
+        ),
+        "permission.lost_body": Entry(
+            it: "Il permesso c'era, ma ora macOS non lo applica: succede dopo un aggiornamento. Se DiskWand è già in elenco, toglila con − e aggiungila di nuovo.",
+            en: "The permission was there, but macOS no longer applies it: this happens after an update. If DiskWand is already listed, remove it with − and add it again."
+        ),
+        "permission.missing_title": Entry(it: "Accesso completo al disco non attivo", en: "Full Disk Access is off"),
+        "permission.lost_title": Entry(it: "Accesso completo al disco da concedere di nuovo", en: "Full Disk Access needs to be granted again"),
+        "permission.why": Entry(
+            it: "Serve ad analizzare Cestino, Safari, Mail e altre cartelle protette. Senza, DiskWand funziona ma le salta.",
+            en: "Needed to scan the Trash, Safari, Mail and other protected folders. Without it, DiskWand still works but skips them."
+        ),
+        "permission.still_protected": Entry(
+            it: "Accesso completo al disco è già attivo: macOS protegge comunque queste cartelle, e DiskWand le salta. Non devi fare nulla.",
+            en: "Full Disk Access is already on: macOS still protects these folders, and DiskWand skips them. There's nothing you need to do."
+        ),
+        "permission.reveal_app": Entry(it: "Mostra DiskWand nel Finder", en: "Show DiskWand in Finder"),
+        "permission.not_now": Entry(it: "Non ora", en: "Not Now"),
+        "permission.full_disk_access": Entry(it: "Accesso completo al disco", en: "Full Disk Access"),
+        "permission.status_granted": Entry(it: "Attivo", en: "On"),
+        "permission.status_missing": Entry(it: "Non attivo", en: "Off"),
+        "permission.status_unknown": Entry(it: "Non verificabile", en: "Can't be checked"),
+        "permission.app_management": Entry(it: "Gestione app", en: "App Management"),
+        "permission.app_management_why": Entry(
+            it: "Serve solo per disinstallare altre app o rimuoverne la parte Intel. Puoi concederlo quando macOS blocca una di queste operazioni.",
+            en: "Needed only to uninstall other apps or remove their Intel part. You can grant it when macOS blocks one of these operations."
+        ),
+        "permission.admin_password": Entry(it: "Password di amministratore", en: "Administrator password"),
+        "permission.admin_password_why": Entry(
+            it: "La chiede macOS solo per le operazioni sul sistema o su file di altri proprietari, indicando ogni volta il motivo. DiskWand non la vede e non la conserva.",
+            en: "macOS asks for it only for operations on the system or on files with another owner, stating the reason each time. DiskWand never sees or stores it."
+        ),
+
+        // MARK: Motivo mostrato nella richiesta di password
+        "elevation.flushDNS": Entry(it: "DiskWand vuole svuotare la cache DNS.", en: "DiskWand wants to flush the DNS cache."),
+        "elevation.purgeMemory": Entry(it: "DiskWand vuole liberare la memoria inattiva.", en: "DiskWand wants to free inactive memory."),
+        "elevation.rebuildSpotlight": Entry(it: "DiskWand vuole ricostruire l'indice di Spotlight.", en: "DiskWand wants to rebuild the Spotlight index."),
+        "elevation.uninstall": Entry(it: "DiskWand vuole rimuovere l'app e i file scelti che non appartengono al tuo utente.", en: "DiskWand wants to remove the app and the selected files that your user doesn't own."),
+        "elevation.forgetReceipts": Entry(it: "DiskWand vuole eliminare le ricevute di installazione dell'app rimossa.", en: "DiskWand wants to delete the removed app's installation receipts."),
+        "elevation.disableLoginItem": Entry(it: "DiskWand vuole disattivare un elemento di avvio di sistema.", en: "DiskWand wants to disable a system login item."),
+        "elevation.restore": Entry(it: "DiskWand vuole riportare gli elementi scelti nella posizione originale.", en: "DiskWand wants to put the selected items back in their original location."),
+        "elevation.thinApp": Entry(it: "DiskWand vuole rimuovere la parte Intel da un'app installata per tutti gli utenti.", en: "DiskWand wants to remove the Intel part from an app installed for all users."),
 
         // MARK: Arch Scanner
         "arch.scan_button": Entry(it: "Scansiona app installate", en: "Scan installed apps"),
@@ -275,8 +319,8 @@ enum Localization {
 
         // MARK: Pulizia automatica
         "smartclean.explanation": Entry(
-            it: "Analizza in automatico le categorie sicure (cache app, log, file sviluppatore, installer scaricati) e la cache DNS, selezionando già tutto tranne il Cestino. Controlla l'elenco e conferma: nessuna cancellazione permanente senza il tuo consenso.",
-            en: "Automatically scans the safe categories (app caches, logs, developer files, downloaded installers) and the DNS cache, pre-selecting everything except Trash. Review the list and confirm: nothing is permanently deleted without your consent."
+            it: "Analizza in automatico le categorie sicure (cache app, log, file sviluppatore, installer scaricati), selezionando già tutto tranne il Cestino. Puoi aggiungere la cache DNS, che richiede la password. Controlla l'elenco e conferma: nessuna cancellazione permanente senza il tuo consenso.",
+            en: "Automatically scans the safe categories (app caches, logs, developer files, downloaded installers), pre-selecting everything except Trash. You can add the DNS cache, which requires your password. Review the list and confirm: nothing is permanently deleted without your consent."
         ),
         "smartclean.clean_button": Entry(it: "Pulisci Ora", en: "Clean Now"),
         "smartclean.dns_row_title": Entry(it: "Cache DNS di sistema", en: "System DNS Cache"),
@@ -542,6 +586,7 @@ enum Localization {
             en: "The folders below are never suggested by the cache, duplicate, or large-file scans."
         ),
         "settings.exclusions_empty": Entry(it: "Nessuna cartella esclusa", en: "No excluded folders"),
+        "settings.permissions_header": Entry(it: "Permessi", en: "Permissions"),
         "settings.menubar_header": Entry(it: "Barra dei menù", en: "Menu Bar"),
         "settings.hide_dock_icon": Entry(it: "Nascondi icona dal Dock a finestra chiusa", en: "Hide Dock icon when the window is closed"),
         "settings.hide_dock_icon_hint": Entry(
@@ -585,8 +630,8 @@ enum Localization {
             en: "Couldn't prepare the operation with administrator privileges."
         ),
         "svc.elevation_cancelled": Entry(
-            it: "Operazione annullata: servono i permessi di amministratore per modificare questa app.",
-            en: "Operation cancelled: administrator privileges are needed to modify this app."
+            it: "Operazione annullata: richiede la password di amministratore.",
+            en: "Operation cancelled: it requires the administrator password."
         ),
         "svc.app_management_required": Entry(
             it: "A DiskWand manca il permesso \"Gestione app\": anche con privilegi di amministratore, macOS blocca la modifica dei file di altre app finché non lo concedi esplicitamente.",

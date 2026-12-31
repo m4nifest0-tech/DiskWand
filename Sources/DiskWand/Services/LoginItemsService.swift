@@ -81,7 +81,7 @@ enum LoginItemsService {
             "mkdir -p \(ElevatedShell.shellQuoted(trashDir.path))",
             "mv -n \(ElevatedShell.shellQuoted(item.plistPath.path)) \(ElevatedShell.shellQuoted(destination.path))"
         ]
-        let result = await ElevatedShell.run(scriptLines)
+        let result = await ElevatedShell.run(scriptLines, reason: .disableLoginItem)
         if result.success, let inode {
             TrashLedger.shared.record([
                 TrashRecord(trashedURL: destination, inode: inode, originalURL: item.plistPath, countedAsFreed: false)
